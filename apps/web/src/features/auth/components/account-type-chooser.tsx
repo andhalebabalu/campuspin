@@ -46,6 +46,7 @@ export function AccountTypeChooser({ mode, next }: { mode: 'login' | 'register';
     <div className="grid gap-4 sm:grid-cols-2">
       {CHOICES.map((choice) => (
         <Link
+          data-spotlight
           key={choice.key}
           href={hrefOf(choice.key)}
           className="group flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 transition-all hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-ring"

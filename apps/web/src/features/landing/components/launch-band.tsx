@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useId, useState, type FormEvent } from 'react';
+import { MapNetwork } from '@/components/motion/map-network';
 import { Icon } from '@/components/ui/icon';
 import { BRAND } from '@/constants/brand';
 import { ROUTES } from '@/constants/routes';
@@ -31,6 +32,7 @@ export function LaunchBand() {
       className="relative isolate overflow-hidden bg-linear-to-r from-primary-900 via-primary-800 to-accent-700 text-white"
     >
       <div aria-hidden="true" className="absolute inset-0 -z-10">
+        <MapNetwork tone="dark" />
         <div className="absolute -right-10 -bottom-24 size-80 rounded-full bg-accent-400/30 blur-3xl" />
         <div className="absolute -top-24 -left-10 size-80 rounded-full bg-primary-500/25 blur-3xl" />
       </div>

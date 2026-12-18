@@ -33,7 +33,10 @@ export function FeatureGate({
   note?: string;
 }) {
   return (
-    <div className="grid overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_24px_60px_-28px_rgb(4_35_73/0.35)] lg:grid-cols-[1.15fr_1fr]">
+    <div
+      data-spotlight
+      className="grid overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_24px_60px_-28px_rgb(4_35_73/0.35)] lg:grid-cols-[1.15fr_1fr]"
+    >
       <div className="flex flex-col gap-6 p-6 sm:p-10">
         <div className="flex flex-col gap-3">
           <p className="w-fit rounded-full bg-accent-50 px-2.5 py-1 text-[11px] font-bold tracking-[0.08em] text-accent-600 uppercase">

@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { MapNetwork } from '@/components/motion/map-network';
+import { Tilt } from '@/components/motion/tilt';
 import { Icon } from '@/components/ui/icon';
 import { ROUTES } from '@/constants/routes';
 import {
@@ -42,19 +44,19 @@ export function WhySection() {
             From finding a mess to booking a room, CampusPin brings everything you need: nearby,
             verified and in one easy-to-use platform.
           </p>
-          <Link href="#features" className={`${CTA_CLASSES} w-fit`}>
+          <Link href={ROUTES.features} className={`${CTA_CLASSES} w-fit`}>
             Explore All Features
             <Icon name="arrowRight" className="size-4" />
           </Link>
         </div>
 
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {PLATFORM_FEATURES.map((feature, index) => (
             <li key={feature.label} data-reveal style={stagger(index, 100)}>
               <Link
                 href={feature.href}
                 data-spotlight
-                className="flex h-full flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-xs transition-all hover:-translate-y-1 hover:shadow-lg"
+                className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-xs transition-all hover:-translate-y-1 hover:shadow-lg sm:gap-4 sm:p-5"
               >
                 <IconChip icon={feature.icon} tone={feature.tone} className="!rounded-full" />
                 <h3 className="text-base leading-snug font-bold text-primary-800">
@@ -80,6 +82,7 @@ export function StudentLifeSection() {
       className="relative isolate overflow-hidden bg-linear-to-br from-primary-900 via-primary-800 to-primary-700 text-white"
     >
       <div aria-hidden="true" className="absolute inset-0 -z-10">
+        <MapNetwork tone="dark" />
         <div className="absolute -top-40 -left-20 size-[30rem] rounded-full bg-primary-500/20 blur-3xl" />
         <div className="absolute -right-20 -bottom-40 size-[30rem] rounded-full bg-accent-400/15 blur-3xl" />
         <div className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.08)_1px,transparent_1px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_at_right,black_20%,transparent_70%)]" />
@@ -117,7 +120,10 @@ export function StudentLifeSection() {
           </div>
         </div>
 
-        <div className="relative flex items-end justify-center gap-3 pt-10 sm:gap-4 lg:pt-14">
+        <Tilt
+          max={6}
+          className="relative flex items-end justify-center gap-3 pt-10 sm:gap-4 lg:pt-14"
+        >
           <CafePhone className="hidden h-[22rem] w-44 translate-y-6 -rotate-3 sm:flex" />
           <MessMenuPhone className="relative z-10 h-[24rem] w-48" />
           <NearbyPhone className="h-[22rem] w-44 translate-y-6 rotate-3" />
@@ -128,7 +134,7 @@ export function StudentLifeSection() {
           >
             Simple. Fast. Useful.
           </HandNote>
-        </div>
+        </Tilt>
       </Container>
     </section>
   );
@@ -242,15 +248,28 @@ export function BusinessSection() {
             <Link href={ROUTES.businessLogin} className={`${CTA_OUTLINE_CLASSES} !px-5`}>
               Business Login
             </Link>
+            <Link
+              href={ROUTES.forBusinesses}
+              className="group inline-flex h-12 items-center gap-1 px-2 text-sm font-semibold text-primary-700 hover:text-primary-800"
+            >
+              Learn more
+              <Icon
+                name="arrowRight"
+                className="size-4 transition-transform group-hover:translate-x-1"
+              />
+            </Link>
           </div>
         </div>
 
         <div data-reveal className="pt-10 pr-8 pl-2 sm:pr-12">
-          <LaptopDashboard />
+          <Tilt max={8}>
+            <LaptopDashboard />
+          </Tilt>
         </div>
 
         <div
           data-reveal
+          data-spotlight
           className="relative flex flex-col gap-4 overflow-hidden rounded-2xl bg-linear-to-br from-accent-50 to-primary-50 p-6"
         >
           <p className="font-display text-base leading-snug font-bold text-primary-800">
@@ -308,7 +327,8 @@ export function TestimonialsSection() {
               key={item.name}
               data-reveal
               style={stagger(index, 100)}
-              className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 shadow-xs"
+              data-spotlight
+              className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
               <div className="flex items-center gap-3">
                 <span

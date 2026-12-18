@@ -1,0 +1,71 @@
+# Render Blueprint for the CampusPin API (NestJS). Render > New > Blueprint > pick this repository.
+# Secrets are declared with `sync: false`: Render asks for their values when the Blueprint is first
+# applied and never reads them from git. Full walkthrough: DEPLOYMENT.md.
+services:
+  - type: web
+    name: campuspin-api
+    runtime: node
+    plan: free
+    # Keep the API close to the database (pick the TiDB Cloud region nearest to this one).
+    region: singapore
+    branch: main
+    # The API needs the shared workspace packages, so it builds from the repository root.
+    rootDir: .
+    # --include=dev: the build needs devDependencies (Nest CLI, Prisma CLI, TypeScript) even though
+    # NODE_ENV=production is set for the running service.
+    buildCommand: npm ci --include=dev && npm run build:packages && npm run build -w @platform/api
+    startCommand: npm run start -w @platform/api
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    # Redeploy only when the API or what it depends on changes (not on web-only commits).
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/**
+        - package.json
+        - package-lock.json
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      # PORT is injected by Render (do not set it). The API binds 0.0.0.0 in production.
+      - key: API_BASE_URL
+        value: https://api.campuspin.online
+      - key: WEB_BASE_URL
+        value: https://campuspin.online
+      - key: CORS_ORIGINS
+        value: https://campuspin.online,https://www.campuspin.online
+      - key: TRUST_PROXY
+        value: "true"
+      - key: LOG_LEVEL
+        value: info
+      - key: SWAGGER_ENABLED
+        value: "false"
+      # Set to "true" only if your TiDB Cloud cluster supports FULLTEXT indexes (see DEPLOYMENT.md).
+      - key: SEARCH_FULLTEXT
+        value: "false"
+      - key: APP_NAME
+        value: CampusPin
+      - key: EMAIL_PROVIDER
+        value: smtp
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      # ── Secrets: entered in the Render dashboard, never committed ──
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false

@@ -32,6 +32,7 @@
     "db:seed:reference": "prisma db seed -- --reference-only",
     "db:import:ahmednagar": "tsx prisma/import-region.ts ahmednagar",
     "db:import:pune": "tsx prisma/import-region.ts pune",
+    "db:import:nashik": "tsx prisma/import-region.ts nashik",
     "db:purge-demo": "tsx scripts/purge-demo.ts",
     "auth:purge-tokens": "tsx scripts/purge-expired-tokens.ts",
     "db:studio": "prisma studio"

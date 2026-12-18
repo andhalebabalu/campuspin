@@ -285,3 +285,170 @@ export function LaptopDashboard({ className = '' }: { className?: string }) {
     </div>
   );
 }
+
+/** Sending a PDF to a xerox shop. */
+export function PrintPhone({ className = '' }: { className?: string }) {
+  return (
+    <PhoneFrame className={className}>
+      <div className="flex flex-1 flex-col gap-2.5 px-3.5 pt-1.5 pb-3">
+        <span className="text-[11px] font-bold text-ink">Send a print</span>
+        <div className="flex items-center gap-2 rounded-lg border border-dashed border-primary-300 bg-primary-50 px-2.5 py-3">
+          <Icon name="file" className="size-5 text-primary-600" />
+          <span className="flex flex-col leading-tight">
+            <span className="text-[9px] font-bold text-ink">DBMS_Notes_Unit3.pdf</span>
+            <span className="text-[8px] text-muted">24 pages · 1.8 MB</span>
+          </span>
+        </div>
+        {[
+          ['Copies', '2'],
+          ['Colour', 'Black & white'],
+          ['Sides', 'Both sides'],
+          ['Binding', 'Spiral'],
+        ].map(([label, value]) => (
+          <span
+            key={label}
+            className="flex items-center justify-between border-b border-line pb-1.5 text-[9px]"
+          >
+            <span className="text-muted">{label}</span>
+            <span className="font-semibold text-ink">{value}</span>
+          </span>
+        ))}
+        <span className="flex items-center justify-between text-[10px] font-bold text-ink">
+          Total <span>₹62</span>
+        </span>
+        <span className="mt-auto rounded-full bg-accent-600 py-1.5 text-center text-[9px] font-semibold text-white">
+          Send to Om Xerox
+        </span>
+      </div>
+    </PhoneFrame>
+  );
+}
+
+const CHAT = [
+  { me: false, who: 'Riya', text: 'Anyone has DBMS unit 3 notes?' },
+  { me: true, who: 'You', text: 'Yes! Sent them to the xerox shop, collect by 5.' },
+  { me: false, who: 'Arjun', text: 'Fest volunteers meet at 4 pm, main gate 🎉' },
+  { me: false, who: 'Sneha', text: 'Lost a blue water bottle near library' },
+];
+
+/** A college group chat. */
+export function ChatPhone({ className = '' }: { className?: string }) {
+  return (
+    <PhoneFrame className={className}>
+      <div className="flex items-center gap-2 border-b border-line px-3.5 pt-1 pb-2">
+        <span className="flex size-6 items-center justify-center rounded-full bg-primary-100 text-[9px] font-bold text-primary-800">
+          #
+        </span>
+        <span className="flex flex-col leading-tight">
+          <span className="text-[10px] font-bold text-ink">Discussions</span>
+          <span className="text-[8px] text-muted">Verified students · 312</span>
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-2 bg-subtle/60 px-3 py-2.5">
+        {CHAT.map((message) => (
+          <span
+            key={message.text}
+            className={`max-w-[85%] rounded-xl px-2.5 py-1.5 text-[8px] leading-snug ${
+              message.me
+                ? 'self-end rounded-br-sm bg-primary-600 text-white'
+                : 'self-start rounded-bl-sm bg-surface text-ink shadow-xs'
+            }`}
+          >
+            {!message.me && (
+              <span className="block text-[7px] font-bold text-accent-600">{message.who}</span>
+            )}
+            {message.text}
+          </span>
+        ))}
+      </div>
+      <div className="flex items-center gap-1.5 border-t border-line px-3 py-2">
+        <span className="flex-1 rounded-full bg-subtle px-2.5 py-1 text-[8px] text-muted">
+          Message…
+        </span>
+        <span className="flex size-5 items-center justify-center rounded-full bg-accent-600 text-white">
+          <Icon name="send" className="size-2.5" />
+        </span>
+      </div>
+    </PhoneFrame>
+  );
+}
+
+const LISTINGS = [
+  { title: 'Engg. Maths III', price: '₹180', image: '/images/amenities/stationery.jpg' },
+  { title: 'Hero cycle', price: '₹2,400', image: '/images/amenities/auto.jpg' },
+  { title: 'Lab coat (M)', price: '₹150', image: '/images/amenities/laundry.jpg' },
+  { title: 'Study table', price: '₹900', image: '/images/amenities/reading.jpg' },
+];
+
+/** The student marketplace grid. */
+export function MarketPhone({ className = '' }: { className?: string }) {
+  return (
+    <PhoneFrame className={className}>
+      <div className="flex flex-1 flex-col gap-2 px-3 pt-1.5 pb-3">
+        <span className="flex items-center justify-between text-[11px] font-bold text-ink">
+          Marketplace
+          <span className="rounded-full bg-accent-600 px-2 py-0.5 text-[8px] text-white">
+            + Sell
+          </span>
+        </span>
+        <div className="grid grid-cols-2 gap-2">
+          {LISTINGS.map((item) => (
+            <span key={item.title} className="overflow-hidden rounded-lg border border-line">
+              {/* eslint-disable-next-line @next/next/no-img-element -- local stock photo. */}
+              <img src={item.image} alt="" className="h-14 w-full object-cover" />
+              <span className="flex flex-col px-1.5 py-1 leading-tight">
+                <span className="truncate text-[8px] font-semibold text-ink">{item.title}</span>
+                <span className="text-[8px] font-bold text-accent-600">{item.price}</span>
+              </span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </PhoneFrame>
+  );
+}
+
+const TRACK = [
+  { label: 'Placed', time: '1:02 pm', state: 'done' },
+  { label: 'Accepted', time: '1:03 pm', state: 'done' },
+  { label: 'Preparing', time: 'now', state: 'current' },
+  { label: 'Ready to pick up', time: '', state: 'next' },
+] as const;
+
+/** An order being tracked live. */
+export function TrackPhone({ className = '' }: { className?: string }) {
+  return (
+    <PhoneFrame className={className}>
+      <div className="bg-primary-800 px-3.5 pt-1.5 pb-3 text-white">
+        <span className="block text-[8px] text-primary-200">Order A-1042 · Shree Krishna Mess</span>
+        <span className="text-[11px] font-bold">Lunch thali</span>
+      </div>
+      <div className="flex flex-1 flex-col gap-2.5 px-3.5 py-3">
+        {TRACK.map((step) => (
+          <span key={step.label} className="flex items-center gap-2 text-[9px]">
+            <span
+              className={`flex size-4 items-center justify-center rounded-full ${
+                step.state === 'done'
+                  ? 'bg-accent-600 text-white'
+                  : step.state === 'current'
+                    ? 'animate-pulse bg-amber-50 text-amber-600 ring-2 ring-amber-600'
+                    : 'bg-subtle text-muted'
+              }`}
+            >
+              <Icon name={step.state === 'done' ? 'check' : 'clock'} className="size-2.5" />
+            </span>
+            <span
+              className={`flex-1 ${step.state === 'next' ? 'text-muted' : 'font-semibold text-ink'}`}
+            >
+              {step.label}
+            </span>
+            <span className="text-[8px] text-muted">{step.time}</span>
+          </span>
+        ))}
+        <span className="mt-auto flex items-center gap-1.5 rounded-lg bg-accent-50 px-2.5 py-2 text-[8px] font-semibold text-accent-600">
+          <Icon name="receipt" className="size-3" /> Invoice ready when you collect
+        </span>
+      </div>
+    </PhoneFrame>
+  );
+}

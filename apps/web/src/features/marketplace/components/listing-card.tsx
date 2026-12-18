@@ -61,7 +61,8 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
   return (
     <Link
       href={ROUTES.marketplaceListing(listing.id)}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-xs hover:border-action"
+      data-spotlight
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden">
         <ListingImage src={listing.coverImageUrl} alt={listing.title} />

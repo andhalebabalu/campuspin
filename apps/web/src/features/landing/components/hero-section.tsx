@@ -1,5 +1,6 @@
 import type { CollegeCard } from '@platform/contracts';
 import Link from 'next/link';
+import { Tilt } from '@/components/motion/tilt';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { ROUTES } from '@/constants/routes';
 import { CampusSearch } from '@/features/landing/components/campus-search';
@@ -148,14 +149,14 @@ export function HeroSection({ colleges, stats }: { colleges: CollegeCard[]; stat
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
       {/* Sky, and the campus building fading in from the right. */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-linear-to-b from-primary-100/80 via-primary-50/60 to-canvas" />
+        <div className="absolute inset-0 bg-linear-to-b from-primary-100/60 via-primary-50/40 to-transparent" />
         {/* eslint-disable-next-line @next/next/no-img-element -- static hero photo. */}
         <img
           src="/images/hero/campus.jpg"
           alt=""
           className="absolute top-0 right-0 h-[78%] w-full object-cover object-[70%_40%] opacity-55 [mask-image:linear-gradient(to_bottom,black_45%,transparent),linear-gradient(to_right,transparent_15%,black_70%)] [mask-composite:intersect] lg:w-[68%] lg:opacity-70"
         />
-        <div className="absolute inset-0 bg-linear-to-r from-canvas/95 via-canvas/40 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-r from-canvas/85 via-canvas/35 to-transparent" />
       </div>
 
       <Container className="grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.02fr_1fr] lg:pt-14">
@@ -185,7 +186,7 @@ export function HeroSection({ colleges, stats }: { colleges: CollegeCard[]; stat
               <Icon name="bell" className="size-4" />
               Get Started for Free
             </Link>
-            <Link href="#features" className={CTA_OUTLINE_CLASSES}>
+            <Link href={ROUTES.features} className={CTA_OUTLINE_CLASSES}>
               Explore Features
               <Icon name="arrowRight" className="size-4" />
             </Link>
@@ -203,7 +204,9 @@ export function HeroSection({ colleges, stats }: { colleges: CollegeCard[]; stat
         </div>
 
         <div className="animate-fade-up [animation-delay:150ms]">
-          <HeroVisual />
+          <Tilt max={5}>
+            <HeroVisual />
+          </Tilt>
         </div>
       </Container>
 

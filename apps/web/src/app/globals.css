@@ -95,6 +95,10 @@
   /* Map connections: a line drawing itself, and a light travelling along it. */
   --animate-draw-line: draw-line 1.1s var(--ease-out-soft) both;
   --animate-travel: travel 2.8s linear infinite;
+  /* A page arriving after navigation, and a headline rising word by word. */
+  --animate-page-in: page-in 0.55s var(--ease-out-soft) both;
+  --animate-word-up: word-up 0.75s var(--ease-out-soft) both;
+  --animate-shine: shine 3.5s ease-in-out infinite;
 
   @keyframes float {
     0%,
@@ -167,6 +171,37 @@
       stroke-dashoffset: 0;
     }
   }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes word-up {
+    from {
+      opacity: 0;
+      transform: translateY(0.6em) rotate(2deg);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  @keyframes shine {
+    0%,
+    60% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
   @keyframes gradient-pan {
     from {
       background-position: 0% 50%;
@@ -221,6 +256,53 @@
   :focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
+  }
+
+  /*
+   * A grid with no `grid-cols-*` (the phone layout of `grid lg:grid-cols-3`) gets one column that
+   * fits the screen. Without this its implicit `auto` column grows to the widest child (a long
+   * link, a wide table) and pushes the page sideways on a phone. Any `grid-cols-*` utility wins.
+   */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /*
+   * A scroll box (a wide table on a phone) holds its absolutely placed children, such as the
+   * `sr-only` header of an actions column: otherwise they are placed against the page and widen it
+   * past the screen. A `position` utility on the same element still wins.
+   */
+  .overflow-auto,
+  .overflow-x-auto,
+  .overflow-x-scroll {
+    position: relative;
+  }
+
+  /*
+   * Phones, inside a workspace (admin panel, business dashboard): the fields of a wrapping filter
+   * row share each line evenly, two or so to a row, instead of each keeping its desktop width and
+   * leaving ragged gaps. A `flex-*` utility on the field still wins.
+   */
+  @media (max-width: 639px) {
+    [data-workspace]
+      .flex-wrap
+      > :is(
+        select,
+        input:not([type='checkbox'], [type='radio'], [type='hidden']),
+        label:has(> input[type='date']),
+        div:has(> input[type='search'])
+      ) {
+      flex: 1 1 9rem;
+      min-width: 0;
+    }
+    /* A date field and its "From" / "to" label get a line of their own. */
+    [data-workspace] .flex-wrap > label:has(> input[type='date']) {
+      flex-basis: 12rem;
+    }
+    [data-workspace] .flex-wrap > label:has(> input[type='date']) > input {
+      flex: 1 1 0%;
+      min-width: 0;
+    }
   }
 
   /*
@@ -297,5 +379,18 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/*
+ * Phones: iOS Safari zooms the page in when a field under 16px gets focus, and leaves it zoomed.
+ * Outside any layer on purpose, so it beats `text-sm` on a field; from `sm` up the design's sizes
+ * apply again.
+ */
+@media (max-width: 639px) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }

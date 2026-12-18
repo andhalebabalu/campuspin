@@ -3,6 +3,7 @@
  *
  *   npm run db:import:ahmednagar        (tsx prisma/import-region.ts ahmednagar)
  *   npm run db:import:pune              (tsx prisma/import-region.ts pune)
+ *   npm run db:import:nashik            (tsx prisma/import-region.ts nashik)
  *
  * - colleges.json: every college in the Directorate of Higher Education's aided and non-aided lists
  *   and the State CET Cell's institute lists for the district (Pune adds the OpenStreetMap colleges
@@ -69,6 +70,7 @@ interface Region {
 const REGIONS: Readonly<Record<string, Region>> = {
   ahmednagar: { label: 'Ahmednagar (Ahilyanagar) district' },
   pune: { label: 'Pune district', serviceRadiusMeters: 2000 },
+  nashik: { label: 'Nashik district', serviceRadiusMeters: 2000 },
 };
 
 const DATA_ROOT = new URL('./data/', import.meta.url);
@@ -198,6 +200,39 @@ try {
     collegesCreated += 1;
   }
 
+  // ── Colleges no region's snapshot lists any more ────────────────────────────────────────────
+  // A corrected snapshot can drop a row (a duplicate, or a college that was in the wrong
+  // district). Removed only while it is exactly as an import made it: no creator (staff-created
+  // colleges have one), not demo, never edited, and nothing hanging off it (students, posts,
+  // listings, verifications, submissions, images).
+  const listedColleges = new Set(
+    readdirSync(DATA_ROOT, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .flatMap((entry) => load<CollegeRow>(entry.name, 'colleges.json'))
+      .map((c) => c.name),
+  );
+  const importedColleges = await db.college.findMany({
+    where: {
+      createdById: null,
+      isDemo: false,
+      students: { none: {} },
+      verifiedStudents: { none: {} },
+      emailDomains: { none: {} },
+      studentVerifications: { none: {} },
+      communityPosts: { none: {} },
+      marketplaceListings: { none: {} },
+      submissions: { none: {} },
+      images: { none: {} },
+    },
+    select: { id: true, name: true, createdAt: true, updatedAt: true },
+  });
+  const staleColleges = importedColleges.filter(
+    (row) => untouched(row) && !listedColleges.has(row.name),
+  );
+  const collegesPruned = await db.college.deleteMany({
+    where: { id: { in: staleColleges.map((row) => row.id) } },
+  });
+
   // ── Places ──────────────────────────────────────────────────────────────────────────────────
   const categories = new Map(
     (await db.category.findMany({ select: { id: true, slug: true } })).map((row) => [
@@ -211,6 +246,8 @@ try {
   let placesCreated = 0;
   let placesKept = 0;
   let placesRecategorised = 0;
+  /** Rows this run already matched: OSM maps a few places twice (same name, same spot). */
+  const seen = new Set<string>();
   for (const p of places) {
     const categoryId = categories.get(p.category);
     if (!categoryId)
@@ -231,6 +268,9 @@ try {
     const same = sameName.find((row) => distanceMeters(row, p) <= SAME_PLACE_METERS);
     if (same) {
       placesKept += 1;
+      // The first snapshot row for a place decides its category, so a run never flips it back.
+      if (seen.has(same.id)) continue;
+      seen.add(same.id);
       // A better category in a newer snapshot (an eatery that is really a mess) reaches rows this
       // import created and nobody has edited since.
       const primary = same.categories[0]?.categoryId;
@@ -257,7 +297,7 @@ try {
       placeSlugs,
     );
     placeSlugs.add(slug);
-    await db.place.create({
+    const created = await db.place.create({
       data: {
         name: p.name,
         slug,
@@ -276,7 +316,9 @@ try {
         isDemo: false,
         categories: { create: [{ categoryId, isPrimary: true }] },
       },
+      select: { id: true },
     });
+    seen.add(created.id);
     placesCreated += 1;
   }
 
@@ -346,7 +388,7 @@ try {
   }
 
   console.log(
-    `\nColleges: ${collegesCreated} added, ${collegesKept} already there (${collegesCorrected} descriptions corrected)` +
+    `\nColleges: ${collegesCreated} added, ${collegesKept} already there (${collegesCorrected} descriptions corrected), ${collegesPruned.count} no longer in any snapshot removed` +
       `\nPlaces:   ${placesCreated} added, ${placesKept} already there (${placesRecategorised} recategorised), ${pruned.count} no longer in any snapshot removed` +
       `\nLinks:    ${linked} new college-place links (of ${links.length} within range)` +
       `\n\nAll imported rows are ACTIVE and NOT verified. Sources and licences: prisma/data/${regionKey}/*.json`,

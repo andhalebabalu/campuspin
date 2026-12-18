@@ -30,8 +30,8 @@ export function Panel({
       className={`rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6 ${className}`}
     >
       {(title || action) && (
-        <div className="mb-4 flex items-center justify-between gap-3">
-          {title && <h2 className="font-semibold text-ink">{title}</h2>}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          {title && <h2 className="min-w-0 font-semibold text-ink">{title}</h2>}
           {action}
         </div>
       )}

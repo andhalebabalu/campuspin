@@ -79,7 +79,8 @@ function FilterBox({
 }) {
   return (
     <div className="relative flex h-14 items-center gap-3 rounded-xl border border-line bg-surface px-3 focus-within:border-primary-400">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-subtle text-primary-700">
+      {/* Two to a row on a phone: the icon would leave the value too little room. */}
+      <span className="hidden size-8 shrink-0 items-center justify-center rounded-lg bg-subtle text-primary-700 sm:flex">
         {icon}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -211,6 +212,7 @@ export function SearchPageClient({
       <form
         onSubmit={handleSubmit}
         role="search"
+        data-spotlight
         className="relative z-10 -mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[0_24px_60px_-28px_rgb(4_35_73/0.35)] sm:p-6"
       >
         <div className="grid gap-3 lg:grid-cols-[1.6fr_1.4fr_auto]">

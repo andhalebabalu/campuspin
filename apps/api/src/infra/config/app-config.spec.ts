@@ -15,6 +15,17 @@ describe('AppConfig.fromEnv', () => {
     expect(config.throttle).toEqual({ limit: 120, ttlMs: 60_000 });
   });
 
+  it('binds 0.0.0.0 in production (Render), Node default locally, and HOST always wins', () => {
+    expect(AppConfig.fromEnv(VALID).host).toBeUndefined();
+    expect(AppConfig.fromEnv({ ...VALID, NODE_ENV: 'production' }).host).toBe('0.0.0.0');
+    expect(AppConfig.fromEnv({ ...VALID, HOST: '127.0.0.1' }).host).toBe('127.0.0.1');
+  });
+
+  it('uses FULLTEXT search ranking unless SEARCH_FULLTEXT=false', () => {
+    expect(AppConfig.fromEnv(VALID).fulltextSearch).toBe(true);
+    expect(AppConfig.fromEnv({ ...VALID, SEARCH_FULLTEXT: 'false' }).fulltextSearch).toBe(false);
+  });
+
   it('accepts an XAMPP root user with an empty password', () => {
     expect(AppConfig.fromEnv(VALID).databaseTarget).toBe('localhost:3306/link_platform');
   });

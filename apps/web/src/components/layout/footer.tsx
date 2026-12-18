@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { MapNetwork } from '@/components/motion/map-network';
 import { Icon } from '@/components/ui/icon';
 import { BRAND } from '@/constants/brand';
 import { CONTACT_EMAIL } from '@/constants/legal';
@@ -10,10 +11,10 @@ const COLUMNS = [
     title: 'Quick Links',
     links: [
       { href: ROUTES.home, label: 'Home' },
-      { href: `${ROUTES.home}#features`, label: 'Features' },
-      { href: `${ROUTES.home}#for-students`, label: 'For Students' },
-      { href: `${ROUTES.home}#for-businesses`, label: 'For Businesses' },
-      { href: `${ROUTES.home}#about`, label: 'About' },
+      { href: ROUTES.features, label: 'Features' },
+      { href: ROUTES.forStudents, label: 'For Students' },
+      { href: ROUTES.forBusinesses, label: 'For Businesses' },
+      { href: ROUTES.about, label: 'About' },
     ],
   },
   {
@@ -39,7 +40,8 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="bg-primary-900 text-primary-100">
+    <footer className="relative isolate overflow-hidden bg-primary-900 text-primary-100">
+      <MapNetwork tone="dark" className="-z-10" />
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.3fr_repeat(3,1fr)_1.1fr] lg:px-8">
         <div className="flex flex-col gap-2">
           <Link

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 import { SiteChrome } from '@/components/layout/site-chrome';
+import { MapNetwork } from '@/components/motion/map-network';
 import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { SpotlightEffects } from '@/components/motion/spotlight-effects';
 import { ToastProvider } from '@/components/ui/toast';
@@ -47,6 +48,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <ScrollReveal />
             <SpotlightEffects />
             <SiteChrome>
+              {/* The living map behind every page: it follows the mouse. Not in the workspaces. */}
+              <MapNetwork fixed />
               <Navbar />
             </SiteChrome>
             {children}

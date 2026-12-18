@@ -24,6 +24,10 @@ export class AppConfig {
   readonly nodeEnv: Env['NODE_ENV'];
   readonly isProduction: boolean;
   readonly port: number;
+  /** Interface to bind. Undefined means Node's default (every interface). */
+  readonly host: string | undefined;
+  /** Whether place search may rank with the FULLTEXT index (`SEARCH_FULLTEXT`). */
+  readonly fulltextSearch: boolean;
   readonly apiBaseUrl: string;
   readonly webBaseUrl: string;
   readonly corsOrigins: readonly string[];
@@ -74,6 +78,10 @@ export class AppConfig {
     this.nodeEnv = env.NODE_ENV;
     this.isProduction = env.NODE_ENV === 'production';
     this.port = env.PORT;
+    // Production hosts (Render, containers) route traffic to 0.0.0.0; locally keep Node's default,
+    // which also answers on ::1 (Windows resolves `localhost` to IPv6 first).
+    this.host = env.HOST ?? (this.isProduction ? '0.0.0.0' : undefined);
+    this.fulltextSearch = env.SEARCH_FULLTEXT;
     this.apiBaseUrl = env.API_BASE_URL.replace(/\/+$/, '');
     this.webBaseUrl = env.WEB_BASE_URL.replace(/\/+$/, '');
     this.corsOrigins = env.CORS_ORIGINS;

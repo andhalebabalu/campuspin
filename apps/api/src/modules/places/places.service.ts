@@ -3,6 +3,7 @@ import type { ListPlacesQuery, PlaceCard, PlaceDetail } from '@platform/contract
 import { AppException } from '../../common/http/app-exception.js';
 import { Paginated, pageWindow } from '../../common/http/paginated.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { AppConfig } from '../../infra/config/app-config.js';
 import { PrismaService } from '../../infra/database/prisma.service.js';
 import { CapabilitiesService } from '../capabilities/capabilities.service.js';
 import { type CardRow, toPlaceCard, toPlaceDetail } from './place-mappers.js';
@@ -36,6 +37,7 @@ export class PlacesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly capabilities: CapabilitiesService,
+    private readonly config: AppConfig,
   ) {}
 
   async list(query: ListPlacesQuery): Promise<Paginated<PlaceCard>> {
@@ -81,9 +83,11 @@ export class PlacesService {
       // blend with distance), so every match is read in that order and `rankByRelevance` blends it
       // with proximity and verified status before the page is cut.
       if (!query.q) throw new Error('listPlacesQuerySchema guarantees q when sort=relevance');
+      // Without FULLTEXT support (SEARCH_FULLTEXT=false, e.g. TiDB Cloud) the LIKE filter above
+      // still finds the matches; they start in name order and the blend below ranks them.
       const rows = await this.prisma.place.findMany({
         where,
-        orderBy: relevanceOrderBy(query.q),
+        orderBy: this.config.fulltextSearch ? relevanceOrderBy(query.q) : CARD_ORDER_BY,
         select: { ...CARD_SELECT, latitude: true, longitude: true },
       });
       const ranked = rankByRelevance(rows.map(card), point !== undefined);

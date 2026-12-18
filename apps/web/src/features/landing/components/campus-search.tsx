@@ -39,7 +39,10 @@ export function CampusSearch({ colleges }: { colleges: CollegeCard[] }) {
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5 shadow-[0_24px_60px_-28px_rgb(4_35_73/0.35)] sm:p-7">
+    <div
+      data-spotlight
+      className="rounded-2xl border border-line bg-surface p-5 shadow-[0_24px_60px_-28px_rgb(4_35_73/0.35)] sm:p-7"
+    >
       <h2 className="text-xl font-extrabold text-primary-800 sm:text-2xl">
         Find what you need, close to you.
       </h2>

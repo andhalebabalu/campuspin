@@ -177,7 +177,7 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-dvh bg-canvas">
+    <div data-workspace className="flex min-h-dvh bg-canvas">
       {/* Desktop sidebar */}
       <aside
         className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 lg:flex ${collapsed ? 'w-[4.5rem]' : 'w-64'}`}

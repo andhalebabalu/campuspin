@@ -1,0 +1,30 @@
+// Cloudflare Workers configuration for the Next.js web app, built with the OpenNext adapter
+// (@opennextjs/cloudflare). `npm run cf:build` writes .open-next/; `npm run cf:deploy` uploads it.
+// See DEPLOYMENT.md at the repository root.
+//
+// NEXT_PUBLIC_* values are NOT read from here: Next.js inlines them at build time, so they belong in
+// Cloudflare's "Build variables and secrets" (or apps/web/.env.production), not in `vars`.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Must equal the Worker's name in the Cloudflare dashboard (Workers Builds deploys to it).
+  "name": "campuspin-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  // Lets the Worker call itself (OpenNext uses it for caching and revalidation). Keep the service
+  // name equal to "name" above.
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "campuspin-web",
+    },
+  ],
+  // Workers Logs (included in the Free plan) to debug production requests.
+  "observability": {
+    "enabled": true,
+  },
+}

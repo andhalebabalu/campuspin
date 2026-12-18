@@ -2,28 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { AppShell, type ShellGroup } from '@/components/layout/app-shell';
 import { Skeleton } from '@/components/shared/skeleton';
 import { Icon } from '@/components/ui/icon';
 import { ROUTES } from '@/constants/routes';
-import { LoginForm } from '@/features/auth/components/login-form';
 import { useSession } from '@/lib/auth/session-context';
 import { ADMIN_GROUPS, can, isStaff } from '../lib/access';
-
-function Centered({ children }: { children: ReactNode }) {
-  return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-canvas px-4 py-16">
-      <Link href={ROUTES.home} className="flex items-center gap-2 font-bold text-ink">
-        {/* eslint-disable-next-line @next/next/no-img-element -- the app icon, a static file. */}
-        <img src="/icon.png" alt="" className="size-8 rounded-lg" /> CampusPin Admin
-      </Link>
-      <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
-        {children}
-      </div>
-    </main>
-  );
-}
+import { AdminAuthFrame } from './admin-login';
 
 /**
  * The admin panel's frame: staff-only gate, a grouped sidebar with the sections the signed-in
@@ -33,8 +19,21 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const { status, user, logout } = useSession();
   const pathname = usePathname();
   const router = useRouter();
+  const onLogin = pathname === ROUTES.adminLogin;
+  const signedOut = status === 'unauthenticated' || (status === 'authenticated' && !user);
 
-  if (status === 'loading') {
+  // Signed out: the panel's own sign-in, coming back here afterwards.
+  useEffect(() => {
+    if (!onLogin && signedOut) {
+      const back = `${window.location.pathname}${window.location.search}`;
+      router.replace(`${ROUTES.adminLogin}?next=${encodeURIComponent(back || ROUTES.admin)}`);
+    }
+  }, [onLogin, signedOut, pathname, router]);
+
+  // The sign-in page has its own frame, outside the panel.
+  if (onLogin) return <>{children}</>;
+
+  if (status === 'loading' || signedOut || !user) {
     return (
       <div className="flex min-h-dvh bg-canvas">
         <Skeleton className="hidden h-dvh w-64 rounded-none lg:block" />
@@ -45,30 +44,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
     );
   }
 
-  if (status === 'unauthenticated' || !user) {
-    return (
-      <Centered>
-        <div className="mb-6 flex flex-col gap-1">
-          <h1 className="text-2xl font-bold text-ink">Staff sign-in</h1>
-          <p className="text-sm text-body">The admin panel is for the CampusPin team.</p>
-        </div>
-        <LoginForm next={pathname || ROUTES.admin} />
-      </Centered>
-    );
-  }
-
   if (!isStaff(user)) {
     return (
-      <Centered>
+      <AdminAuthFrame>
         <h1 className="text-xl font-bold text-ink">No admin access</h1>
         <p className="mt-2 text-sm text-body">Your account is not a staff account.</p>
-        <Link
-          href={ROUTES.home}
+        <button
+          type="button"
+          onClick={() => void logout()}
           className="mt-6 inline-flex h-11 items-center rounded-md bg-action px-5 text-sm font-medium text-white hover:bg-action-hover"
         >
-          Go home
-        </Link>
-      </Centered>
+          Sign out and use a staff account
+        </button>
+      </AdminAuthFrame>
     );
   }
 
@@ -121,7 +109,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           )}
           <button
             type="button"
-            onClick={() => void logout().then(() => router.push(ROUTES.home))}
+            onClick={() => void logout().then(() => router.replace(ROUTES.adminLogin))}
             aria-label="Sign out"
             title="Sign out"
             className="rounded-lg p-2 text-muted hover:bg-subtle hover:text-danger-700"

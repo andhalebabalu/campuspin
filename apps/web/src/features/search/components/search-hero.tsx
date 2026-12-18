@@ -9,14 +9,14 @@ export function SearchHero({ area }: { area: { name: string; city: string } | nu
   return (
     <section className="relative isolate overflow-hidden pb-14">
       <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-linear-to-b from-primary-100/80 via-primary-50/60 to-canvas" />
+        <div className="absolute inset-0 bg-linear-to-b from-primary-100/60 via-primary-50/40 to-transparent" />
         {/* eslint-disable-next-line @next/next/no-img-element -- static hero photo. */}
         <img
           src="/images/hero/campus.jpg"
           alt=""
           className="absolute top-0 right-0 h-full w-full object-cover object-[70%_45%] opacity-45 [mask-image:linear-gradient(to_bottom,black_55%,transparent),linear-gradient(to_right,transparent_10%,black_60%)] [mask-composite:intersect] md:w-[62%] md:opacity-75"
         />
-        <div className="absolute inset-0 bg-linear-to-r from-canvas/95 via-canvas/50 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-r from-canvas/85 via-canvas/35 to-transparent" />
       </div>
 
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 pt-8 sm:px-6 md:grid-cols-[1.3fr_1fr] lg:px-8 lg:pt-10">

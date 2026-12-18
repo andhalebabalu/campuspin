@@ -46,6 +46,9 @@ export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+    // Interface to listen on. Unset: every interface (Node's default) outside production and
+    // 0.0.0.0 in production, which hosts such as Render require.
+    HOST: optionalText,
     API_BASE_URL: z.url().default('http://localhost:3001'),
     WEB_BASE_URL: z.url().default('http://localhost:3000'),
     CORS_ORIGINS: csvOrigins('http://localhost:3000'),
@@ -60,6 +63,10 @@ export const envSchema = z
       .refine((value) => value.startsWith('mysql://'), {
         message: 'must start with mysql:// (format: mysql://USER:PASSWORD@HOST:PORT/DATABASE)',
       }),
+    // Rank place search with the MySQL FULLTEXT index (`MATCH ... AGAINST`). Set to false on a
+    // database without FULLTEXT support (TiDB Cloud outside the regions that offer it): search then
+    // still matches with LIKE and ranks by name, proximity and verified status.
+    SEARCH_FULLTEXT: z.stringbool().default(true),
     THROTTLE_LIMIT: z.coerce.number().int().min(1).default(120),
     THROTTLE_TTL_SECONDS: z.coerce.number().int().min(1).default(60),
 

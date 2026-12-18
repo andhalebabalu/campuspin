@@ -31,7 +31,10 @@ export function RequireSession({
   }
   if (status === 'unauthenticated') {
     return (
-      <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-4 rounded-3xl border border-line bg-surface px-6 py-10 text-center shadow-[0_24px_60px_-28px_rgb(4_35_73/0.3)]">
+      <div
+        data-spotlight
+        className="mx-auto flex w-full max-w-lg flex-col items-center gap-4 rounded-3xl border border-line bg-surface px-6 py-10 text-center shadow-[0_24px_60px_-28px_rgb(4_35_73/0.3)]"
+      >
         <span className="flex size-14 items-center justify-center rounded-2xl bg-primary-50 text-primary-600">
           <Icon name="user" className="size-6" />
         </span>

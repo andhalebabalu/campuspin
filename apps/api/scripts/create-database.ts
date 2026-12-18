@@ -26,7 +26,7 @@ try {
   fail(error instanceof ConfigError ? error.message : String(error));
 }
 
-const { host, port, user, password, database } = parseDatabaseUrl(config.databaseUrl);
+const { host, port, user, password, database, ssl } = parseDatabaseUrl(config.databaseUrl);
 if (!SAFE_DATABASE_NAME.test(database)) {
   fail(`Database name "${database}" may only contain letters, digits and underscores.`);
 }
@@ -39,6 +39,7 @@ try {
     port,
     user,
     password,
+    ...(ssl ? { ssl } : {}),
     connectTimeout: 5_000,
   });
 } catch (error) {

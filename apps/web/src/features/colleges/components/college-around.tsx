@@ -97,6 +97,7 @@ export function CollegeAround({
                   <button
                     type="button"
                     onClick={() => show(amenity)}
+                    data-spotlight
                     className="flex h-full w-full flex-col items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-4 text-center transition-shadow hover:border-control hover:shadow-md"
                   >
                     {body}
@@ -137,6 +138,7 @@ export function CollegeAround({
                 <button
                   type="button"
                   onClick={() => show(amenity)}
+                  data-spotlight
                   className="group flex w-full flex-col overflow-hidden rounded-lg border border-line bg-surface text-left transition-shadow hover:shadow-md"
                 >
                   <span className="relative block aspect-[16/9] w-full overflow-hidden bg-subtle">

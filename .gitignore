@@ -6,6 +6,10 @@ dist/
 .next/
 out/
 build/
+# Cloudflare (OpenNext adapter + Wrangler) build and local state
+.open-next/
+.wrangler/
+cloudflare-env.d.ts
 *.tsbuildinfo
 next-env.d.ts
 
@@ -16,6 +20,11 @@ apps/api/src/generated/
 .env
 .env.*
 !.env.example
+# Public NEXT_PUBLIC_* production values only (no secrets): read by `next build` on Cloudflare.
+!apps/web/.env.production
+# Wrangler local secrets
+.dev.vars
+.dev.vars.*
 
 # Uploaded files in local development (see storage abstraction, Phase 5+)
 apps/api/uploads/

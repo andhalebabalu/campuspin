@@ -23,7 +23,11 @@ async function bootstrap(): Promise<void> {
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   configureApp(app, config);
-  await app.listen(config.port);
+  if (config.host === undefined) {
+    await app.listen(config.port);
+  } else {
+    await app.listen(config.port, config.host);
+  }
 
   const logger = app.get(Logger);
   logger.log(`API listening on ${config.apiBaseUrl}/api/v1 (${config.nodeEnv})`);

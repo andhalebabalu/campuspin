@@ -54,6 +54,7 @@ function QuickActionTile({ action, index }: { action: QuickAction; index: number
   const tone = TILE_TONES[index % TILE_TONES.length];
   return (
     <Link
+      data-spotlight
       href={action.kind === 'OFFERS' ? ROUTES.offers : ROUTES.serviceType(action.key)}
       className="group flex flex-col items-center gap-2 rounded-xl border border-line bg-surface p-4 text-center transition-shadow hover:shadow-md"
     >

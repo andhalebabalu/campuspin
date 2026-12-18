@@ -14,6 +14,7 @@ function Card({ place }: { place: PlaceCard }) {
   const image = place.coverImageUrl ?? fallback;
   return (
     <Link
+      data-spotlight
       href={ROUTES.placeDetail(place.slug)}
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-xs transition-all hover:-translate-y-1 hover:shadow-lg"
     >

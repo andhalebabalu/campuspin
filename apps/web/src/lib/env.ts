@@ -3,7 +3,10 @@ import { z } from 'zod';
 const schema = z.object({
   NEXT_PUBLIC_API_URL: z.url({
     error:
-      'NEXT_PUBLIC_API_URL is missing or invalid. Copy apps/web/.env.example to apps/web/.env.local.',
+      'NEXT_PUBLIC_API_URL is missing or invalid (it must be a full URL ending in /api/v1). ' +
+      'Locally: copy apps/web/.env.example to apps/web/.env.local. On Cloudflare: it is read at BUILD ' +
+      'time, so set it under Settings > Build > Build variables and secrets (or keep ' +
+      'apps/web/.env.production committed), then redeploy. See DEPLOYMENT.md.',
   }),
   NEXT_PUBLIC_SITE_URL: z.url().default('http://localhost:3000'),
   NEXT_PUBLIC_BRAND_NAME: z.string().min(1).default('CampusPin'),

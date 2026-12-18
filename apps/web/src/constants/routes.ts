@@ -7,6 +7,11 @@ export const ROUTES = {
   /** Where a listing's printed QR code leads: straight to writing a review. */
   placeReview: (slug: string) => `/places/${slug}/review`,
   search: '/search',
+  /** The marketing pages. */
+  features: '/features',
+  forStudents: '/for-students',
+  forBusinesses: '/for-businesses',
+  about: '/about',
   suggestPlace: '/suggest-a-place',
   privacy: '/privacy',
   terms: '/terms',
@@ -61,6 +66,8 @@ export const ROUTES = {
   messages: '/messages',
   conversation: (id: string) => `/messages/${id}`,
   admin: '/admin',
+  /** Staff sign-in (super admin, admin, moderator): kept apart from student and business sign-in. */
+  adminLogin: '/admin/login',
   adminVerifications: '/admin/verifications',
   adminReports: '/admin/reports',
   adminCommunity: '/admin/community',
