@@ -52,7 +52,7 @@ function Panel({
 }) {
   return (
     <section className="rounded-2xl border border-line bg-surface p-5 shadow-xs">
-      <div className="mb-4 flex items-center justify-between gap-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold text-ink">{title}</h2>
         {action}
       </div>

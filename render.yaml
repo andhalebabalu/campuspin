@@ -27,7 +27,7 @@ services:
         - render.yaml
     envVars:
       - key: NODE_VERSION
-        value: "24"
+        value: '24'
       - key: NODE_ENV
         value: production
       # PORT is injected by Render (do not set it). The API binds 0.0.0.0 in production.
@@ -38,14 +38,14 @@ services:
       - key: CORS_ORIGINS
         value: https://campuspin.online,https://www.campuspin.online
       - key: TRUST_PROXY
-        value: "true"
+        value: 'true'
       - key: LOG_LEVEL
         value: info
       - key: SWAGGER_ENABLED
-        value: "false"
+        value: 'false'
       # Set to "true" only if your TiDB Cloud cluster supports FULLTEXT indexes (see DEPLOYMENT.md).
       - key: SEARCH_FULLTEXT
-        value: "false"
+        value: 'false'
       - key: APP_NAME
         value: CampusPin
       - key: EMAIL_PROVIDER
@@ -53,9 +53,9 @@ services:
       - key: SMTP_HOST
         value: smtp.gmail.com
       - key: SMTP_PORT
-        value: "587"
+        value: '587'
       - key: SMTP_SECURE
-        value: "false"
+        value: 'false'
       # ── Secrets: entered in the Render dashboard, never committed ──
       - key: DATABASE_URL
         sync: false

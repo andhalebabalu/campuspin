@@ -1,0 +1,43 @@
+# Build check for the whole monorepo. It deploys nothing: Cloudflare (web) and Render (API) build and
+# deploy from their own Git integrations (see DEPLOYMENT.md). No secrets are needed.
+name: CI
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared packages
+        run: npm run build:packages
+
+      - name: Build API (Render build)
+        run: npm run build -w @platform/api
+
+      - name: Unit tests (API and packages, no database)
+        run: npm test
+
+      - name: Build web for Cloudflare (OpenNext)
+        # NEXT_PUBLIC_* come from apps/web/.env.production.
+        run: npm run cf:build -w @platform/web

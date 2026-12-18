@@ -508,21 +508,27 @@ export function PlaceEditor({ placeId }: { placeId?: string }) {
           </div>
           {values.priceOptions.length === 0 && <p className="text-sm text-muted">No prices yet.</p>}
           {values.priceOptions.map((row, index) => (
-            <div key={index} className="grid grid-cols-[1fr_7rem_8rem_auto] items-end gap-2">
-              <Input
-                label="Label"
-                value={row.label}
-                placeholder="e.g. Monthly, veg"
-                onChange={(e) =>
-                  set(
-                    'priceOptions',
-                    values.priceOptions.map((other, i) =>
-                      i === index ? { ...other, label: e.target.value } : other,
-                    ),
-                  )
-                }
-                error={errors[`priceOptions.${index}.label`]}
-              />
+            <div
+              key={index}
+              className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 sm:grid-cols-[1fr_7rem_8rem_auto]"
+            >
+              {/* On a phone the label takes its own line; amount, unit and remove share the next. */}
+              <div className="col-span-3 sm:col-span-1">
+                <Input
+                  label="Label"
+                  value={row.label}
+                  placeholder="e.g. Monthly, veg"
+                  onChange={(e) =>
+                    set(
+                      'priceOptions',
+                      values.priceOptions.map((other, i) =>
+                        i === index ? { ...other, label: e.target.value } : other,
+                      ),
+                    )
+                  }
+                  error={errors[`priceOptions.${index}.label`]}
+                />
+              </div>
               <Input
                 label="₹"
                 type="number"

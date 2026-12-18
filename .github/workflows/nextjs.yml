@@ -4,11 +4,11 @@
 #
 name: Deploy Next.js site to Pages
 
+# DISABLED ON PUSH: CampusPin's web app is deployed to Cloudflare Workers (see DEPLOYMENT.md). This
+# GitHub Pages workflow needs a static export (`./out`), which the app does not produce (it uses
+# server rendering), so it failed on every push. Kept for reference; it only runs if started by hand.
+# Build checks on push run in ci.yml.
 on:
-  # Runs on pushes targeting the default branch
-  push:
-    branches: ["main"]
-
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
