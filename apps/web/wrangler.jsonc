@@ -7,7 +7,7 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   // Must equal the Worker's name in the Cloudflare dashboard (Workers Builds deploys to it).
-  "name": "campuspin-web",
+  "name": "campuspin",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -20,7 +20,7 @@
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "campuspin-web",
+      "service": "campuspin",
     },
   ],
   // Workers Logs (included in the Free plan) to debug production requests.
