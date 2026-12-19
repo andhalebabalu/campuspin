@@ -13,6 +13,10 @@ export function SearchHero({ area }: { area: { name: string; city: string } | nu
         {/* eslint-disable-next-line @next/next/no-img-element -- static hero photo. */}
         <img
           src="/images/hero/campus.jpg"
+          srcSet="/images/hero/campus-800.jpg 800w, /images/hero/campus.jpg 1600w"
+          sizes="(min-width: 768px) 65vw, 100vw"
+          fetchPriority="high"
+          decoding="async"
           alt=""
           className="absolute top-0 right-0 h-full w-full object-cover object-[70%_45%] opacity-45 [mask-image:linear-gradient(to_bottom,black_55%,transparent),linear-gradient(to_right,transparent_10%,black_60%)] [mask-composite:intersect] md:w-[62%] md:opacity-75"
         />
@@ -51,7 +55,7 @@ export function SearchHero({ area }: { area: { name: string; city: string } | nu
               />
               <circle cx="24" cy="23" r="8" className="fill-white" />
             </svg>
-            <span className="mb-6 flex max-w-52 flex-col rounded-xl bg-surface/95 px-3.5 py-2 text-sm shadow-lg ring-1 ring-line backdrop-blur">
+            <span className="mb-6 flex max-w-52 flex-col rounded-xl bg-surface/95 px-3.5 py-2 text-sm shadow-lg ring-1 ring-line">
               <span className="font-bold text-primary-800">College Area</span>
               <span className="line-clamp-2 text-body">
                 {area ? `${area.name}, ${area.city}` : 'Ahilyanagar & Pune'}

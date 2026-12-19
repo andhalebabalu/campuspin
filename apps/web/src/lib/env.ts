@@ -25,6 +25,11 @@ const schema = z.object({
     .optional()
     .or(z.literal('').transform(() => undefined)),
   NEXT_PUBLIC_GRIEVANCE_PHONE: z.string().trim().optional(),
+  /**
+   * Where the Android APK is downloaded from. Optional: by default the file in
+   * public/downloads/ (see constants/app-download.ts). Set a full URL to serve it from elsewhere.
+   */
+  NEXT_PUBLIC_APK_URL: z.string().trim().optional(),
 });
 
 // Next.js only inlines NEXT_PUBLIC_* variables that are referenced literally, so list them explicitly.
@@ -39,4 +44,5 @@ export const env = schema.parse({
   NEXT_PUBLIC_GRIEVANCE_OFFICER: process.env.NEXT_PUBLIC_GRIEVANCE_OFFICER,
   NEXT_PUBLIC_GRIEVANCE_EMAIL: process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL,
   NEXT_PUBLIC_GRIEVANCE_PHONE: process.env.NEXT_PUBLIC_GRIEVANCE_PHONE,
+  NEXT_PUBLIC_APK_URL: process.env.NEXT_PUBLIC_APK_URL,
 });

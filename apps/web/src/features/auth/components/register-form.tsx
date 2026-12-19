@@ -8,6 +8,7 @@ import {
   type CategoryGroup,
   type CollegeCard,
 } from '@platform/contracts';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
@@ -311,6 +312,32 @@ export function RegisterForm({
       <Button type="submit" loading={submitting} fullWidth>
         {isBusiness ? 'Create business account' : 'Create student account'}
       </Button>
+      <p className="text-center text-xs leading-relaxed text-muted">
+        By creating an account you confirm that you are 18 or older (or have a parent&rsquo;s or
+        guardian&rsquo;s consent) and agree to our{' '}
+        <Link href={ROUTES.terms} className="font-medium text-action underline underline-offset-2">
+          Terms &amp; Conditions
+        </Link>
+        {isBusiness ? null : (
+          <>
+            ,{' '}
+            <Link
+              href={ROUTES.communityGuidelines}
+              className="font-medium text-action underline underline-offset-2"
+            >
+              Community Guidelines
+            </Link>
+          </>
+        )}{' '}
+        and the processing of your data as described in our{' '}
+        <Link
+          href={ROUTES.privacy}
+          className="font-medium text-action underline underline-offset-2"
+        >
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </form>
   );
 }

@@ -17,6 +17,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import MapView, { Marker, type LatLng, type Region } from 'react-native-maps';
 import { z } from 'zod';
 import { FormAlert } from '@/components/form-alert';
+import { MapPlaceholder } from '@/components/map-placeholder';
 import { PhotoPicker } from '@/components/photo-picker';
 import {
   AppText,
@@ -28,6 +29,7 @@ import {
   useToast,
 } from '@/components/ui';
 import { errorMessage, flattenZodErrors, serverFieldErrors } from '@/lib/errors';
+import { canShowMap } from '@/lib/maps';
 import { categoriesService } from '@/services/categories.service';
 import { colors, radius, space } from '@/theme/tokens';
 import { CategorySheet } from './category-sheet';
@@ -98,7 +100,7 @@ export function PlaceForm({
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
       if (!permission.granted) {
-        toast('Allow location access, or tap the map to drop the pin.', 'info');
+        toast(canShowMap ? 'Allow location access, or tap the map to drop the pin.' : 'Allow location access to pin the place.', 'info');
         return;
       }
       const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
@@ -106,7 +108,7 @@ export function PlaceForm({
       mapRef.current?.animateToRegion({ ...coordinate, latitudeDelta: 0.005, longitudeDelta: 0.005 }, 400);
       await placePin(coordinate);
     } catch {
-      toast('Could not get your location. Tap the map instead.', 'error');
+      toast(canShowMap ? 'Could not get your location. Tap the map instead.' : 'Could not get your location. Turn on GPS and try again.', 'error');
     } finally {
       setLocating(false);
     }
@@ -250,8 +252,12 @@ export function PlaceForm({
           <TextField label="Description (optional)" placeholder="What students should know" value={description} onChangeText={setDescription} multiline maxLength={2000} error={errors.description} />
         </Block>
 
-        <Block title="Where is it?" hint="Stand at the place and use your location, or tap the map.">
+        <Block
+          title="Where is it?"
+          hint={canShowMap ? 'Stand at the place and use your location, or tap the map.' : 'Stand at the place and use your current location.'}
+        >
           <View style={[styles.mapWrap, errors.latitude ? { borderColor: colors.danger } : null]}>
+            {canShowMap ? (
             <MapView
               ref={mapRef}
               style={styles.map}
@@ -266,7 +272,14 @@ export function PlaceForm({
                 />
               ) : null}
             </MapView>
-            {!pin ? (
+            ) : (
+              <MapPlaceholder
+                style={styles.map}
+                title={pin ? 'Location pinned' : 'No location yet'}
+                caption={pin ? `${pin.latitude.toFixed(5)}, ${pin.longitude.toFixed(5)}` : 'Use the button below while you are at the place'}
+              />
+            )}
+            {canShowMap && !pin ? (
               <View style={styles.mapHint} pointerEvents="none">
                 <AppText variant="caption" color={colors.surface}>
                   Tap the map to drop the pin

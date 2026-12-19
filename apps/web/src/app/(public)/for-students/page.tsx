@@ -12,7 +12,7 @@ import {
 } from '@/features/marketing/components/blocks';
 import { MarketingHero } from '@/features/marketing/components/marketing-hero';
 import { ScrollTimeline } from '@/features/marketing/components/scroll-timeline';
-import { PhoneFan } from '@/features/marketing/components/visuals';
+import { PhoneFan, PhotoStory } from '@/features/marketing/components/visuals';
 import { searchHref } from '@/features/search/lib/search-filters';
 
 export const metadata: Metadata = {
@@ -176,6 +176,39 @@ export default function ForStudentsPage() {
           />
         }
       />
+
+      <section className="py-12 lg:py-16">
+        <Container className="flex flex-col gap-10">
+          <Heading
+            center
+            eyebrow="Life around campus"
+            title="The places you use between lectures"
+            lead="Study spots, the mess down the road, the chai after class. CampusPin puts them all on one map around your college."
+          />
+          <PhotoStory
+            photos={[
+              {
+                src: '/images/life/students-campus.jpg',
+                small: '/images/life/students-campus-800.jpg',
+                alt: 'Three students studying together on the lawn in front of a college building',
+                label: 'Your college, your people',
+                note: 'Join the community of your own campus',
+              },
+              {
+                src: '/images/life/mess-thali.jpg',
+                small: '/images/life/mess-thali-800.jpg',
+                alt: 'A steel thali with chapati, dal, a vegetable and curd',
+                label: 'Mess and tiffin menus',
+              },
+              {
+                src: '/images/amenities/libraries.jpg',
+                alt: 'A student reading a book between library shelves',
+                label: 'Libraries and reading rooms',
+              },
+            ]}
+          />
+        </Container>
+      </section>
 
       <section className="py-12 lg:py-16">
         <Container className="flex flex-col gap-12">

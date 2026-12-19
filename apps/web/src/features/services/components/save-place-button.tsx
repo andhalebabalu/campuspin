@@ -37,7 +37,7 @@ const LOOKS = {
     'inline-flex size-10 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-subtle disabled:opacity-60',
   /** A white heart button over a card photo. */
   overlay:
-    'inline-flex size-9 items-center justify-center rounded-full bg-surface/95 text-ink shadow-md backdrop-blur transition-transform hover:scale-110 disabled:opacity-60',
+    'inline-flex size-9 items-center justify-center rounded-full bg-surface/95 text-ink shadow-md transition-transform hover:scale-110 disabled:opacity-60',
 } as const;
 
 /** Bookmark a place ("Save mess"). Guests get a sign-in link that brings them back. */

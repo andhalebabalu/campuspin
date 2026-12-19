@@ -3,19 +3,9 @@ import Link from 'next/link';
 import { Icon } from '@/components/ui/icon';
 import { ROUTES } from '@/constants/routes';
 import { CATEGORY_TONES, categoryVisual } from '@/features/places/lib/category-visual';
+import { PlaceArtwork } from '@/features/places/components/place-artwork';
 import { SavePlaceButton } from '@/features/services/components/save-place-button';
-import { categoryImage } from '@/utils/category-image';
 import { formatPrice } from '@/utils/format-price';
-
-function initials(name: string): string {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join('')
-    .toUpperCase();
-}
 
 /** "350 m", "1.2 km". */
 export function formatDistance(meters: number): string {
@@ -23,7 +13,7 @@ export function formatDistance(meters: number): string {
 }
 
 const PILL =
-  'inline-flex items-center gap-1 rounded-full bg-surface/95 px-2 py-0.5 text-xs font-semibold text-ink shadow-sm backdrop-blur';
+  'inline-flex items-center gap-1 rounded-full bg-surface/95 px-2 py-0.5 text-xs font-semibold text-ink shadow-sm';
 
 /**
  * A place in a list: photo with its badges, category, name, where it is and the price. `saved`
@@ -31,8 +21,7 @@ const PILL =
  * request, not one per card.
  */
 export function PlaceCard({ place, saved }: { place: PlaceCardData; saved?: boolean }) {
-  const fallback = categoryImage(place.primaryCategory?.slug, place.id);
-  const image = place.coverImageUrl ?? fallback;
+  const image = place.coverImageUrl;
   const visual = categoryVisual(place.primaryCategory?.slug);
   const href = ROUTES.placeDetail(place.slug);
   const popular = !place.verified && place.ratingCount >= 25 && place.ratingAverage >= 4;
@@ -45,7 +34,7 @@ export function PlaceCard({ place, saved }: { place: PlaceCardData; saved?: bool
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-subtle">
         {image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- uploaded cover or local stock photo.
+          // eslint-disable-next-line @next/next/no-img-element -- uploaded images live on the API host.
           <img
             src={image}
             alt=""
@@ -53,9 +42,11 @@ export function PlaceCard({ place, saved }: { place: PlaceCardData; saved?: bool
             className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="flex size-full items-center justify-center bg-linear-to-br from-primary-50 to-accent-50 text-2xl font-bold text-primary-300">
-            {initials(place.name)}
-          </div>
+          <PlaceArtwork
+            categorySlug={place.primaryCategory?.slug}
+            seed={place.id}
+            className="transition-transform duration-500 group-hover:scale-105"
+          />
         )}
 
         <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1">
@@ -68,11 +59,6 @@ export function PlaceCard({ place, saved }: { place: PlaceCardData; saved?: bool
               <Icon name="trending" className="size-3.5" /> Popular
             </span>
           ) : null}
-          {!place.coverImageUrl && fallback && (
-            <span className="rounded-full bg-ink/55 px-2 py-0.5 text-[10px] font-medium text-white">
-              Illustrative photo
-            </span>
-          )}
         </div>
 
         <div className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-between gap-2">

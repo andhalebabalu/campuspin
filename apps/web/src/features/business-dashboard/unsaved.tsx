@@ -31,7 +31,7 @@ export function SaveBar({
 }) {
   if (!dirty) return null;
   return (
-    <div className="sticky bottom-4 z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/95 p-3 pl-5 shadow-lg backdrop-blur">
+    <div className="sticky bottom-4 z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/95 p-3 pl-5 shadow-lg">
       <span className="flex items-center gap-2 text-sm font-medium text-ink">
         <span className="size-2 rounded-full bg-amber-600" aria-hidden="true" />
         You have unsaved changes

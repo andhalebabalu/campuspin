@@ -25,17 +25,29 @@ const COLUMNS = [
       { href: ROUTES.community, label: 'Community' },
       { href: ROUTES.marketplace, label: 'Marketplace' },
       { href: ROUTES.suggestPlace, label: 'Suggest a place' },
+      { href: ROUTES.download, label: 'Download Android app' },
     ],
   },
   {
     title: 'Support',
     links: [
-      ...(CONTACT_EMAIL ? [{ href: `mailto:${CONTACT_EMAIL}`, label: 'Contact Us' }] : []),
+      { href: ROUTES.contact, label: 'Contact Us' },
       { href: ROUTES.grievance, label: 'Grievance Officer' },
-      { href: ROUTES.privacy, label: 'Privacy Policy' },
-      { href: ROUTES.terms, label: 'Terms & Conditions' },
+      { href: ROUTES.communityGuidelines, label: 'Community Guidelines' },
+      ...(CONTACT_EMAIL ? [{ href: `mailto:${CONTACT_EMAIL}`, label: CONTACT_EMAIL }] : []),
     ],
   },
+];
+
+/** Small legal links in the bottom bar: every policy, one tap from any page. */
+const LEGAL_LINKS = [
+  { href: ROUTES.privacy, label: 'Privacy Policy' },
+  { href: ROUTES.terms, label: 'Terms & Conditions' },
+  { href: ROUTES.refunds, label: 'Refund & Cancellation' },
+  { href: ROUTES.cookies, label: 'Cookie Policy' },
+  { href: ROUTES.communityGuidelines, label: 'Community Guidelines' },
+  { href: ROUTES.grievance, label: 'Grievance Officer' },
+  { href: ROUTES.contact, label: 'Contact Us' },
 ];
 
 export function Footer() {
@@ -87,6 +99,23 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
+        <nav
+          aria-label="Legal"
+          className="mx-auto w-full max-w-6xl px-4 pt-5 text-[11px] text-primary-200 sm:px-6 lg:px-8"
+        >
+          <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+            {LEGAL_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="underline-offset-2 transition-colors hover:text-white hover:underline"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-primary-200 sm:flex-row sm:justify-between sm:px-6 lg:px-8">
           <span>
             © {new Date().getFullYear()} {BRAND.name}. All rights reserved.

@@ -7,11 +7,10 @@ import { Icon } from '@/components/ui/icon';
 import { ROUTES } from '@/constants/routes';
 import { Container, Eyebrow } from '@/features/landing/components/primitives';
 import { searchHref } from '@/features/search/lib/search-filters';
-import { categoryImage } from '@/utils/category-image';
+import { PlaceArtwork } from '@/features/places/components/place-artwork';
 
 function Card({ place }: { place: PlaceCard }) {
-  const fallback = categoryImage(place.primaryCategory?.slug, place.id);
-  const image = place.coverImageUrl ?? fallback;
+  const image = place.coverImageUrl;
   return (
     <Link
       data-spotlight
@@ -20,7 +19,7 @@ function Card({ place }: { place: PlaceCard }) {
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-subtle">
         {image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- local stock photo or uploaded cover.
+          // eslint-disable-next-line @next/next/no-img-element -- uploaded images live on the API host.
           <img
             src={image}
             alt=""
@@ -28,14 +27,11 @@ function Card({ place }: { place: PlaceCard }) {
             className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <span className="flex size-full items-center justify-center text-muted">
-            <Icon name="image" className="size-8" />
-          </span>
-        )}
-        {!place.coverImageUrl && fallback && (
-          <span className="absolute bottom-2 left-2 rounded-full bg-ink/60 px-2 py-0.5 text-[10px] font-medium text-white">
-            Illustrative photo
-          </span>
+          <PlaceArtwork
+            categorySlug={place.primaryCategory?.slug}
+            seed={place.id}
+            className="transition-transform duration-500 group-hover:scale-105"
+          />
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-3.5">

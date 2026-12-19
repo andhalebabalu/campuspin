@@ -29,6 +29,10 @@ export function PageHero({
         {/* eslint-disable-next-line @next/next/no-img-element -- static hero photo. */}
         <img
           src="/images/hero/campus.jpg"
+          srcSet="/images/hero/campus-800.jpg 800w, /images/hero/campus.jpg 1600w"
+          sizes="(min-width: 768px) 65vw, 100vw"
+          fetchPriority="high"
+          decoding="async"
           alt=""
           className="absolute top-0 right-0 h-full w-full object-cover object-[70%_45%] opacity-35 [mask-image:linear-gradient(to_bottom,black_55%,transparent),linear-gradient(to_right,transparent_10%,black_60%)] [mask-composite:intersect] md:w-[58%] md:opacity-70"
         />

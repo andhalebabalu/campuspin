@@ -17,7 +17,7 @@ export const CTA_CLASSES =
 
 /** Link styled as the outlined companion to {@link CTA_CLASSES}. */
 export const CTA_OUTLINE_CLASSES =
-  'inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-primary-800/70 bg-surface/90 px-6 text-sm font-semibold text-primary-800 backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary-800 hover:bg-primary-50 hover:shadow-md';
+  'inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-primary-800/70 bg-surface/90 px-6 text-sm font-semibold text-primary-800 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary-800 hover:bg-primary-50 hover:shadow-md';
 
 /** A tinted square with an icon in it: the landing page's recurring visual unit. */
 export function IconChip({

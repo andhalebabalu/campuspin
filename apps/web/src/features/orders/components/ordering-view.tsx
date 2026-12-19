@@ -358,7 +358,7 @@ export function OrderingView({
       )}
 
       {cart.count > 0 && orderingOpen && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 py-3 shadow-lg backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 py-3 shadow-lg">
           <div className="mx-auto flex max-w-3xl flex-col gap-3">
             {checkout && (
               <div className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto">

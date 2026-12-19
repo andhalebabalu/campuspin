@@ -368,3 +368,65 @@ npm run cf:build -w @platform/web               # what Cloudflare runs (next bui
 npm run cf:preview -w @platform/web             # run the built Worker locally in workerd
 npm test                                        # unit tests, no database needed
 ```
+
+## 8. Android app (APK, downloaded from the website)
+
+The app is not on the Play Store. People download the APK from `https://campuspin.online/download`
+(page: `apps/web/src/app/(public)/download/page.tsx`, numbers: `apps/web/src/constants/app-download.ts`).
+
+### 8.1 The signing key: back it up
+
+`apps/mobile/credentials/` holds `campuspin-release.jks` and `keystore.properties` (its passwords).
+Both are git-ignored and exist only on the computer that made them. **Copy that folder to a safe
+place (an encrypted USB drive or a password manager).** Android installs an update over the old
+app only when it is signed with the same key: lose it, and every user has to uninstall and
+reinstall (losing what the app stored on the phone).
+
+### 8.2 Build a new version (Windows, no Android Studio)
+
+One-time setup, already done on the build computer: JDK 17 (Temurin), Android SDK in
+`D:\Android\Sdk` (platform 36, build-tools 36.0.0, NDK 27.1.12297006, CMake 3.22.1).
+
+1. Raise the version in `apps/mobile/app.json` (`expo.version`, and add
+   `"android": { "versionCode": N }` one higher than the last build).
+2. In PowerShell:
+
+```powershell
+cd apps/mobile
+$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.17.10-hotspot'
+$env:ANDROID_HOME = 'D:\Android\Sdk'
+$env:GRADLE_USER_HOME = 'D:\Devops\.gradle-home'   # keeps Gradle's cache off the C: drive
+$env:NODE_ENV = 'production'                       # reads apps/mobile/.env.production (API URL)
+$env:CI = '1'; npx expo prebuild --platform android --clean --no-install
+git checkout -- package.json                       # prebuild rewrites the android/ios scripts
+cd android; .\gradlew.bat assembleRelease --no-daemon
+```
+
+3. The APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.apk` (about 48 MB).
+   Rename it `campuspin-<version>.apk`, upload it (8.3), then update `version`, `fileName`,
+   `sizeMb`, `sha256` (`certutil -hashfile <file> SHA256`) and `released` in `app-download.ts`.
+   Version 1.0.0 is kept at `D:\Devops\campuspin-release\campuspin-1.0.0.apk`.
+
+### 8.3 Notes
+
+- The build targets real phones only (ARM: `armeabi-v7a`, `arm64-v8a`, set by
+  `apps/mobile/plugins/with-release-signing.js`), Android 7.0 and newer.
+- **Maps:** without a Google Maps API key the app shows a placeholder with an "Open map" button
+  instead of the map (a release build with no key would crash on a map screen). To get real maps,
+  create a key for "Maps SDK for Android" in Google Cloud, set `GOOGLE_MAPS_API_KEY` in the
+  terminal before `expo prebuild`, and rebuild.
+- **Where the APK lives (8.3):** Workers static assets allow at most 25 MiB per file, and the APK
+  is about 48 MB, so it must NOT go in `apps/web/public/` (the deploy would fail; `*.apk` is
+  git-ignored for that reason). Host it on one of:
+  - **Cloudflare R2** (free up to 10 GB): R2 → Create bucket `campuspin-downloads` → upload the
+    APK → Settings → Custom domain `downloads.campuspin.online` (or enable the r2.dev URL).
+  - **GitHub Releases** (free): a release on the repository with the APK attached. Note that the
+    repository owner name is visible in that link.
+  Then set `NEXT_PUBLIC_APK_URL` (for example
+  `https://downloads.campuspin.online/campuspin-1.0.0.apk`) under Cloudflare → Settings → Build
+  variables, and redeploy. Until it is set, the download button says "coming soon".
+- Size: native libraries are compressed (`expo.useLegacyPackaging`). R8 code shrinking
+  (`android.enableMinifyInReleaseBuilds`) would make it smaller still but is off until a build is
+  tested on a real phone.
+- The app talks to `https://api.campuspin.online/api/v1` (`apps/mobile/.env.production`), so it
+  works only once the API is deployed and that domain points at it.

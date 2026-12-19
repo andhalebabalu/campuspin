@@ -153,7 +153,7 @@ export function CollegeDetailView({
       {/* ── Tabs ──────────────────────────────────────────────────────────────────────────── */}
       <nav
         aria-label="On this page"
-        className="sticky top-0 z-10 -mx-4 overflow-x-auto border-b border-line bg-canvas/95 px-4 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:bg-surface/95 sm:px-2"
+        className="sticky top-0 z-10 -mx-4 overflow-x-auto border-b border-line bg-canvas/95 px-4 sm:mx-0 sm:rounded-xl sm:border sm:bg-surface/95 sm:px-2"
       >
         <ul className="flex min-w-max gap-1">
           {TABS.map((tab) => (

@@ -12,6 +12,7 @@ import {
   StepRow,
 } from '@/features/marketing/components/blocks';
 import { MarketingHero } from '@/features/marketing/components/marketing-hero';
+import { PhotoStory } from '@/features/marketing/components/visuals';
 import { Icon } from '@/components/ui/icon';
 import { collegesService } from '@/services/colleges.service';
 import { placesService } from '@/services/places.service';
@@ -178,6 +179,40 @@ export default async function ForBusinessesPage() {
           </Container>
         </section>
       )}
+
+      <section className="py-12 lg:py-16">
+        <Container className="flex flex-col gap-10">
+          <Heading
+            center
+            eyebrow="Made for local shops"
+            title="For the counters students visit every day"
+            lead="Chai stalls, kirana stores, messes and xerox shops: if students come to you, CampusPin helps them find you."
+          />
+          <PhotoStory
+            photos={[
+              {
+                src: '/images/life/chai-stall.jpg',
+                small: '/images/life/chai-stall-800.jpg',
+                alt: 'A tea seller pouring chai at a busy roadside stall',
+                label: 'Stalls and small counters',
+                note: 'Get a free page with your menu, timings and location',
+              },
+              {
+                src: '/images/life/kirana-counter.jpg',
+                small: '/images/life/kirana-counter-800.jpg',
+                alt: 'A shopkeeper at a small shop counter with a payment QR code',
+                label: 'Kirana and general stores',
+              },
+              {
+                src: '/images/life/chai-cups.jpg',
+                small: '/images/life/chai-cups-800.jpg',
+                alt: 'Hands holding clay cups of masala chai',
+                label: 'Cafes and snack points',
+              },
+            ]}
+          />
+        </Container>
+      </section>
 
       <section className="py-12 lg:py-16">
         <Container className="flex flex-col gap-10">

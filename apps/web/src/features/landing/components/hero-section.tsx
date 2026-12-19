@@ -120,7 +120,7 @@ function HeroVisual() {
           key={`${pin.label}-${pin.distance}`}
           href={searchHref({ category: pin.slug })}
           style={{ left: `${pin.x}%`, top: `${pin.y}%`, animationDelay: `${index * -1.2}s` }}
-          className="absolute z-10 hidden -translate-x-1/2 animate-float items-center gap-2 rounded-xl bg-surface/95 px-2.5 py-2 shadow-lg ring-1 ring-line backdrop-blur transition-transform hover:scale-105 sm:flex"
+          className="absolute z-10 hidden -translate-x-1/2 animate-float items-center gap-2 rounded-xl bg-surface/95 px-2.5 py-2 shadow-lg ring-1 ring-line transition-transform hover:scale-105 sm:flex"
         >
           <IconChip icon={pin.icon} tone={pin.tone} size="sm" />
           <span className="flex flex-col leading-tight">
@@ -153,6 +153,10 @@ export function HeroSection({ colleges, stats }: { colleges: CollegeCard[]; stat
         {/* eslint-disable-next-line @next/next/no-img-element -- static hero photo. */}
         <img
           src="/images/hero/campus.jpg"
+          srcSet="/images/hero/campus-800.jpg 800w, /images/hero/campus.jpg 1600w"
+          sizes="(min-width: 768px) 65vw, 100vw"
+          fetchPriority="high"
+          decoding="async"
           alt=""
           className="absolute top-0 right-0 h-[78%] w-full object-cover object-[70%_40%] opacity-55 [mask-image:linear-gradient(to_bottom,black_45%,transparent),linear-gradient(to_right,transparent_15%,black_70%)] [mask-composite:intersect] lg:w-[68%] lg:opacity-70"
         />

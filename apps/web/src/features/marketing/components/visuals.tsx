@@ -63,7 +63,7 @@ export function PhotoMosaic() {
               alt=""
               className="size-full object-cover transition-transform duration-700 group-hover:scale-110"
             />
-            <span className="absolute bottom-2 left-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-semibold text-primary-800 backdrop-blur">
+            <span className="absolute bottom-2 left-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-semibold text-primary-800">
               {tile.label}
             </span>
           </div>
@@ -79,6 +79,68 @@ export function PhotoMosaic() {
       <figcaption className="mt-2 text-right text-[11px] text-muted">
         Illustrative photos
       </figcaption>
+    </figure>
+  );
+}
+
+export type StoryPhoto = {
+  src: string;
+  /** An 800px-wide copy of `src`, which phones download instead of the full photo. */
+  small?: string;
+  alt: string;
+  label: string;
+  note?: string;
+};
+
+/**
+ * One large photo and two smaller ones beside it, each with a label: a picture of
+ * the everyday life a marketing page talks about. Stock photos, captioned as such.
+ */
+export function PhotoStory({
+  photos,
+  caption = 'Stock photos from Pexels',
+}: {
+  photos: [StoryPhoto, StoryPhoto, StoryPhoto];
+  caption?: string;
+}) {
+  return (
+    <figure data-reveal>
+      <div className="grid gap-3 sm:grid-cols-3 sm:grid-rows-2 sm:gap-4">
+        {photos.map((photo, index) => (
+          <div
+            key={photo.src}
+            className={`group relative overflow-hidden rounded-3xl bg-primary-100 shadow-lg ${
+              index === 0
+                ? 'aspect-[4/3] sm:col-span-2 sm:row-span-2 sm:aspect-auto'
+                : 'aspect-[4/3]'
+            }`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- local stock photo. */}
+            <img
+              src={photo.src}
+              srcSet={photo.small ? `${photo.small} 800w, ${photo.src} 1400w` : undefined}
+              sizes={
+                index === 0 ? '(min-width: 640px) 66vw, 100vw' : '(min-width: 640px) 33vw, 100vw'
+              }
+              alt={photo.alt}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-primary-900/75 to-transparent"
+            />
+            <div className="absolute right-4 bottom-4 left-4 text-white">
+              <p className={`font-bold ${index === 0 ? 'text-lg sm:text-xl' : 'text-base'}`}>
+                {photo.label}
+              </p>
+              {photo.note && <p className="mt-0.5 text-sm text-white/85">{photo.note}</p>}
+            </div>
+          </div>
+        ))}
+      </div>
+      <figcaption className="mt-2 text-right text-[11px] text-muted">{caption}</figcaption>
     </figure>
   );
 }

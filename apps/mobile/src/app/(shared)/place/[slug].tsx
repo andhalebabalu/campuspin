@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MapPlaceholder } from '@/components/map-placeholder';
 import { StarInput, Stars } from '@/components/stars';
 import {
   AppText,
@@ -26,6 +27,7 @@ import { PlaceServicesSection } from '@/features/services/place-services';
 import { useSavedPlaces } from '@/hooks/use-saved-places';
 import { isApiError } from '@/lib/errors';
 import { formatDate } from '@/lib/format';
+import { canShowMap } from '@/lib/maps';
 import { mediaUrl } from '@/lib/media';
 import { useUser } from '@/lib/session';
 import { placesService } from '@/services/places.service';
@@ -255,6 +257,7 @@ function PlaceView({ place, back }: { place: PlaceDetail; back: React.ReactNode 
           ) : null}
 
           <Card padded={false} style={styles.mapCard}>
+            {canShowMap ? (
             <MapView
               style={styles.map}
               liteMode={Platform.OS === 'android'}
@@ -266,6 +269,9 @@ function PlaceView({ place, back }: { place: PlaceDetail; back: React.ReactNode 
             >
               <Marker coordinate={{ latitude: place.latitude, longitude: place.longitude }} title={place.name} />
             </MapView>
+            ) : (
+              <MapPlaceholder style={styles.map} title={place.name} caption="Tap Open map for directions" />
+            )}
             <Pressable style={styles.mapFoot} onPress={() => void Linking.openURL(directionsUrl(place))}>
               <Icon name="location" size={18} color={colors.action} />
               <AppText variant="small" color={colors.ink} style={styles.flex} numberOfLines={2}>

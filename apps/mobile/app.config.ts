@@ -6,6 +6,8 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  */
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...(config as ExpoConfig),
+  // Release APK signing and CPU targets for local builds (see the plugin).
+  plugins: [...(config.plugins ?? []), './plugins/with-release-signing'],
   android: {
     ...config.android,
     ...(process.env.GOOGLE_MAPS_API_KEY

@@ -1,9 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND } from '@/constants/brand';
-import { CONTACT_EMAIL, LEGAL, OPERATOR } from '@/constants/legal';
+import {
+  APP_DOWNLOAD_SITE,
+  CONTACT_EMAIL,
+  OPERATOR,
+  OPERATOR_ADDRESS,
+  OPERATOR_STATUS,
+} from '@/constants/legal';
 import { ROUTES } from '@/constants/routes';
-import { Detail, LegalPage, type LegalSection } from '@/features/legal/components/legal-page';
+import { LegalPage, type LegalSection } from '@/features/legal/components/legal-page';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -23,21 +29,30 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          {BRAND.name} (the website and the mobile app) is run by <strong>{OPERATOR}</strong>
-          {LEGAL.entity ? null : (
+          This policy covers the {BRAND.name} website (<strong>{APP_DOWNLOAD_SITE}</strong>) and the{' '}
+          {BRAND.name} Android app, which is downloaded from that website.
+          {OPERATOR_STATUS ? (
+            <> {OPERATOR_STATUS}</>
+          ) : (
             <>
               {' '}
-              (registered name: <Detail value={null} />)
+              It is run by <strong>{OPERATOR}</strong>, {OPERATOR_ADDRESS}.
             </>
-          )}
-          , address: <Detail value={LEGAL.address} />. In this policy, &ldquo;we&rdquo; and
-          &ldquo;us&rdquo; mean {OPERATOR}, and &ldquo;you&rdquo; means anyone who uses {BRAND.name}
-          : students, business owners and visitors.
+          )}{' '}
+          In this policy, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {OPERATOR}, and
+          &ldquo;you&rdquo; means anyone who uses {BRAND.name}: students, business owners and
+          visitors.
         </p>
         <p>
           For your personal data we are the <strong>Data Fiduciary</strong> under India&rsquo;s
-          Digital Personal Data Protection Act, 2023. This policy also follows the Information
-          Technology Act, 2000 and the rules made under it.
+          Digital Personal Data Protection Act, 2023 and the Digital Personal Data Protection Rules,
+          2025. This policy also follows the Information Technology Act, 2000 and the rules made
+          under it.
+        </p>
+        <p>
+          <strong>Questions about your data?</strong> Our{' '}
+          <Link href={ROUTES.grievance}>Grievance Officer</Link> answers questions about how we
+          process personal data: {mail}.
         </p>
       </>
     ),
@@ -55,7 +70,7 @@ const SECTIONS: LegalSection[] = [
         <p>
           <strong>When you verify that you are a student:</strong> either a link sent to your
           college email address, or a photo of your student ID card. The ID photo is kept privately,
-          seen only by our review staff, and{' '}
+          seen only by the {BRAND.name} admin who reviews it, and{' '}
           <strong>deleted as soon as it has been reviewed</strong>, whether it is approved or not.
         </p>
         <p>
@@ -81,7 +96,8 @@ const SECTIONS: LegalSection[] = [
         <p>
           <strong>Technical data:</strong> the IP address and browser or device type of your sign-in
           sessions (to keep your account safe), a random visitor number saved in your browser so we
-          can count daily visits, and records of actions our staff take, for accountability.
+          can count daily visits, and records of actions taken by {BRAND.name} admins, for
+          accountability.
         </p>
       </>
     ),
@@ -134,8 +150,8 @@ const SECTIONS: LegalSection[] = [
             order, enquiry, booking or request, and any file you attach to it.
           </li>
           <li>
-            <strong>Our staff</strong> see what they need to verify students, review suggestions,
-            and handle reports and complaints.
+            <strong>{BRAND.name} admins</strong> see only what they need to verify students, review
+            suggestions, and handle reports and complaints.
           </li>
           <li>
             <strong>Service providers</strong> who host our servers and deliver our emails, only to
@@ -167,7 +183,7 @@ const SECTIONS: LegalSection[] = [
           Invoices and order records: for as long as tax and accounting laws require, even after an
           account is closed.
         </li>
-        <li>Security and staff-action records: for as long as needed to keep the service safe.</li>
+        <li>Security and admin-action records: for as long as needed to keep the service safe.</li>
       </ul>
     ),
   },
@@ -175,13 +191,63 @@ const SECTIONS: LegalSection[] = [
     id: 'security',
     title: 'How we protect it',
     body: (
-      <p>
-        Passwords are stored only in a scrambled (hashed) form. Student ID photos and private files
-        never have a public web address: they are sent only to the people allowed to see them.
-        Connections to {BRAND.name} are encrypted when served over HTTPS, and access to personal
-        data is limited to the staff who need it. No system is perfectly secure; if a breach affects
-        your data, we will tell you and the Data Protection Board of India as the law requires.
-      </p>
+      <>
+        <ul>
+          <li>
+            <strong>Encrypted in transit:</strong> the website, the app and our servers talk only
+            over HTTPS (TLS), and our servers reach the database over an encrypted (TLS) connection.
+          </li>
+          <li>
+            <strong>Encrypted at rest:</strong> the database that holds your account and activity is
+            stored encrypted by our database provider.
+          </li>
+          <li>
+            <strong>Passwords</strong> are never stored: we keep only a one-way hash (Argon2), so
+            nobody, including us, can read your password.
+          </li>
+          <li>
+            Student ID photos and private files never have a public web address; they are sent only
+            to the people allowed to see them, and deleted on schedule (see above).
+          </li>
+          <li>
+            Only {BRAND.name} admin accounts can open the admin tools, and every admin action is
+            recorded.
+          </li>
+        </ul>
+        <p>
+          No system is perfectly secure. If a personal data breach affects you, we will tell you
+          without delay: what happened, which of your data was involved, the likely consequences,
+          what we are doing about it and what you can do to protect yourself. We also report it to
+          the Data Protection Board of India, as the law requires.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'where',
+    title: 'Where your data is stored',
+    body: (
+      <>
+        <p>
+          {BRAND.name} runs on cloud services. Your data is processed by these providers only to run{' '}
+          {BRAND.name} for us:
+        </p>
+        <ul>
+          <li>
+            <strong>Cloudflare</strong> serves the website and the app download (worldwide network).
+          </li>
+          <li>
+            <strong>Render</strong> runs our servers, and <strong>TiDB Cloud</strong> (on Amazon Web
+            Services) hosts our database, both currently in <strong>Singapore</strong>.
+          </li>
+          <li>An email provider delivers our emails (verification links, password resets).</li>
+          <li>Map images are loaded from OpenStreetMap (see our Cookie Policy).</li>
+        </ul>
+        <p>
+          This means your data may be stored and processed outside India. Indian law allows this,
+          except to countries the Government restricts, and we will follow any such restriction.
+        </p>
+      </>
     ),
   },
   {
@@ -204,20 +270,40 @@ const SECTIONS: LegalSection[] = [
         </ul>
         <p>
           To use any of these rights, including deleting your account, write to {mail} from the
-          email address on your account. We reply within the time the law allows.
+          email address on your account. We may ask you to confirm it is you. We acknowledge your
+          request within 24 hours and answer it within 7 days; the law allows us up to 90 days.
+          Withdrawing consent is as easy as giving it: write to us, or close your account. It does
+          not affect what we lawfully did before, and some features stop working without the data
+          they need.
+        </p>
+        <p>
+          If you are not satisfied with our answer, you can complain to the Data Protection Board of
+          India.
         </p>
       </>
     ),
   },
   {
     id: 'children',
-    title: 'Age',
+    title: 'Children (under 18)',
     body: (
-      <p>
-        {BRAND.name} is meant for people aged 18 and over. If you are under 18, you may use it only
-        with the consent of a parent or guardian, who is responsible for your use. If we learn that
-        we hold the data of someone under 18 without that consent, we will delete it.
-      </p>
+      <>
+        <p>
+          Under Indian law, anyone under 18 is a child. {BRAND.name} accounts are meant for people
+          aged 18 and over: when you register, you confirm that you are 18 or older.
+        </p>
+        <p>
+          A student under 18 may have an account only with the{' '}
+          <strong>verifiable consent of a parent or lawful guardian</strong>. The parent or guardian
+          writes to {mail}, and we check their identity before the account is used. Without that
+          consent, we do not knowingly process a child&rsquo;s data. If we learn that we hold one,
+          we delete it.
+        </p>
+        <p>
+          We never track, profile or show targeted advertising to children, and we do nothing that
+          is likely to harm a child&rsquo;s well-being.
+        </p>
+      </>
     ),
   },
   {
@@ -228,7 +314,8 @@ const SECTIONS: LegalSection[] = [
         We use your browser&rsquo;s storage only for things {BRAND.name} needs to work: keeping you
         signed in, a random visitor number for counting visits, your cart while you order, and small
         preferences such as a collapsed menu. We do not use advertising or cross-site tracking
-        cookies. Clearing your browser data removes them.
+        cookies. Clearing your browser data removes them. The full list is in our{' '}
+        <Link href={ROUTES.cookies}>Cookie Policy</Link>.
       </p>
     ),
   },
@@ -248,11 +335,18 @@ const SECTIONS: LegalSection[] = [
     id: 'changes',
     title: 'Changes to this policy',
     body: (
-      <p>
-        We may update this policy as {BRAND.name} changes. The date at the top always shows the
-        latest version, and we will let you know of important changes by email or in the app before
-        they take effect.
-      </p>
+      <>
+        <p>
+          We may update this policy as {BRAND.name} changes. The date at the top always shows the
+          latest version, and we will let you know of important changes by email or in the app
+          before they take effect.
+        </p>
+        <p>
+          This policy is written in English. If you would like it in another language listed in the
+          Eighth Schedule to the Constitution of India (for example Hindi or Marathi), write to{' '}
+          {mail}.
+        </p>
+      </>
     ),
   },
 ];

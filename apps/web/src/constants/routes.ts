@@ -13,9 +13,16 @@ export const ROUTES = {
   forBusinesses: '/for-businesses',
   about: '/about',
   suggestPlace: '/suggest-a-place',
+  /** The Android app (APK) download page. */
+  download: '/download',
   privacy: '/privacy',
   terms: '/terms',
   grievance: '/grievance',
+  /** The other legal pages (linked from the footer and from each legal page). */
+  refunds: '/refund-policy',
+  cookies: '/cookie-policy',
+  communityGuidelines: '/community-guidelines',
+  contact: '/contact',
   /** "Continue as": picks the student or business sign-in. */
   signIn: '/login',
   /** Student sign-in; also where `?next=` links from student pages go. */

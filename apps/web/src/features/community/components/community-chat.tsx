@@ -134,7 +134,7 @@ export function CommunityChat() {
               body: 'Openings nearby, lost things found.',
             },
           ]}
-          image="/images/amenities/libraries.jpg"
+          image="/images/life/friends-campus.jpg"
           primary={
             status === 'authenticated'
               ? { href: ROUTES.meVerification, label: 'Verify my college', icon: 'graduation' }

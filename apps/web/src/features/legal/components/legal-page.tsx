@@ -10,10 +10,15 @@ export interface LegalSection {
   body: ReactNode;
 }
 
-const OTHER_PAGES: Array<{ href: string; label: string; icon: IconName }> = [
+/** Every legal page, in the order the footer lists them. */
+export const LEGAL_PAGES: Array<{ href: string; label: string; icon: IconName }> = [
   { href: ROUTES.privacy, label: 'Privacy Policy', icon: 'shield' },
   { href: ROUTES.terms, label: 'Terms & Conditions', icon: 'file' },
+  { href: ROUTES.refunds, label: 'Refund & Cancellation', icon: 'receipt' },
+  { href: ROUTES.communityGuidelines, label: 'Community Guidelines', icon: 'users' },
+  { href: ROUTES.cookies, label: 'Cookie Policy', icon: 'info' },
   { href: ROUTES.grievance, label: 'Grievance Officer', icon: 'help' },
+  { href: ROUTES.contact, label: 'Contact Us', icon: 'mail' },
 ];
 
 /** A value from the settings, or a plain "to be published" when it is not set yet. */
@@ -47,7 +52,7 @@ export function LegalPage({
       <header className="border-b border-line bg-linear-to-b from-primary-50/70 to-surface">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-12 sm:px-6 lg:px-8">
           <nav aria-label="Legal" className="flex flex-wrap gap-2">
-            {OTHER_PAGES.map((page) => (
+            {LEGAL_PAGES.map((page) => (
               <Link
                 key={page.href}
                 href={page.href}

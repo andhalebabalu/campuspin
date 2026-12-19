@@ -50,6 +50,34 @@ interface Ripple {
 const LINK = 150; // node <-> node
 const REACH = 190; // cursor -> node
 const TRAIL_MS = 650;
+/** At most 30 frames a second. */
+const FRAME_MS = 1000 / 30;
+/**
+ * The network moves only while someone is using the page: for a few seconds after it opens and
+ * while the mouse moves. Left alone it rests as a still picture and costs nothing, which keeps
+ * scrolling and everything above it (blurred bars, cards) smooth.
+ */
+const RUN_AFTER_LOAD_MS = 4000;
+const RUN_AFTER_MOVE_MS = 2500;
+/** Drawing stops while the page scrolls and resumes this long after the last scroll event. */
+const SCROLL_REST_MS = 180;
+
+/**
+ * Phones, tablets, weak computers and data-saver mode get a still picture: the animation is pure
+ * decoration and would cost them battery and smooth scrolling.
+ */
+function prefersStill(): boolean {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return true;
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean };
+  };
+  if (nav.connection?.saveData) return true;
+  if (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4) return true;
+  if (nav.deviceMemory && nav.deviceMemory <= 4) return true;
+  return false;
+}
 
 function drawPin(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string) {
   const r = size * 0.42;
@@ -72,8 +100,10 @@ function drawPin(ctx: CanvasRenderingContext2D, x: number, y: number, size: numb
  * wherever it is to the pins nearby, it leaves a fading trail as it moves, and a soft ring pulses
  * at each new spot.
  *
- * One canvas, drawn by hand (no library); it never takes clicks, pauses when hidden or off screen,
- * and is a still picture with reduced motion.
+ * One canvas, drawn by hand (no library); it never takes clicks, runs only while the page is in use
+ * (see RUN_AFTER_*), pauses when hidden, off screen or while the page scrolls, draws at most 30
+ * frames a second at 1x resolution (it is faint decoration), and is a still picture with reduced
+ * motion and on phones or weak devices.
  */
 export function MapNetwork({
   tone = 'light',
@@ -92,7 +122,7 @@ export function MapNetwork({
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     const palette = PALETTES[tone];
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = prefersStill();
 
     let width = 0;
     let height = 0;
@@ -103,6 +133,11 @@ export function MapNetwork({
     const pointer = { x: 0, y: 0, active: false, lastRippleX: -999, lastRippleY: -999 };
     let frame = 0;
     let visible = true;
+    let lastDraw = 0;
+    let runUntil = performance.now() + RUN_AFTER_LOAD_MS;
+    let scrolledAt = 0;
+    /** Movement this frame, in 60 fps frames, so a lower frame rate drifts at the same speed. */
+    let step = 1;
 
     const makeNode = (index: number): Node => ({
       x: Math.random() * width,
@@ -118,13 +153,13 @@ export function MapNetwork({
 
     const resize = () => {
       const box = canvas.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = 1;
       width = box.width;
       height = box.height;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const wanted = Math.max(18, Math.min(90, Math.round((width * height) / 22000)));
+      const wanted = Math.max(18, Math.min(60, Math.round((width * height) / 26000)));
       nodes = nodes.filter((node) => node.x <= width && node.y <= height).slice(0, wanted);
       while (nodes.length < wanted) nodes.push(makeNode(nodes.length));
       packets = [];
@@ -146,8 +181,8 @@ export function MapNetwork({
       // Drift.
       if (!still)
         for (const node of nodes) {
-          node.x += node.vx;
-          node.y += node.vy;
+          node.x += node.vx * step;
+          node.y += node.vy * step;
           if (node.x < -20) node.x = width + 20;
           if (node.x > width + 20) node.x = -20;
           if (node.y < -20) node.y = height + 20;
@@ -156,8 +191,8 @@ export function MapNetwork({
           if (pointer.active) {
             const d = Math.hypot(pointer.x - node.x, pointer.y - node.y);
             if (d < REACH) {
-              node.x += (pointer.x - node.x) * 0.002;
-              node.y += (pointer.y - node.y) * 0.002;
+              node.x += (pointer.x - node.x) * 0.002 * step;
+              node.y += (pointer.y - node.y) * 0.002 * step;
             }
           }
         }
@@ -191,7 +226,7 @@ export function MapNetwork({
           const a = nodes[packet.from];
           const b = nodes[packet.to];
           if (!a || !b || Math.hypot(a.x - b.x, a.y - b.y) > LINK * 1.2) return false;
-          packet.t += packet.speed;
+          packet.t += packet.speed * step;
           if (packet.t >= 1) return false;
           const x = a.x + (b.x - a.x) * packet.t;
           const y = a.y + (b.y - a.y) * packet.t;
@@ -227,7 +262,7 @@ export function MapNetwork({
         for (const node of nodes) {
           const d = pointer.active ? Math.hypot(pointer.x - node.x, pointer.y - node.y) : Infinity;
           const target = d < REACH ? 1 : 0;
-          node.link += (target - node.link) * (target ? 0.07 : 0.12);
+          node.link += (target - node.link) * Math.min(1, (target ? 0.07 : 0.12) * step);
           if (node.link < 0.01) continue;
           const ex = pointer.x + (node.x - pointer.x) * node.link;
           const ey = pointer.y + (node.y - pointer.y) * node.link;
@@ -245,7 +280,7 @@ export function MapNetwork({
 
         for (let k = ripples.length - 1; k >= 0; k--) {
           const ripple = ripples[k]!;
-          ripple.age += 1;
+          ripple.age += step;
           const life = 1 - ripple.age / 50;
           if (life <= 0) {
             ripples.splice(k, 1);
@@ -287,7 +322,19 @@ export function MapNetwork({
     const loop = (now: number) => {
       frame = 0;
       if (!visible || document.hidden) return;
-      draw(now);
+      if (now > runUntil) {
+        lastDraw = 0;
+        return;
+      }
+      const elapsed = now - lastDraw;
+      if (now - scrolledAt > SCROLL_REST_MS && elapsed >= FRAME_MS) {
+        step = lastDraw ? Math.min(elapsed / (1000 / 60), 4) : 1;
+        lastDraw = now;
+        draw(now);
+      } else if (now - scrolledAt <= SCROLL_REST_MS) {
+        // Resume from rest without a jump after scrolling.
+        lastDraw = now;
+      }
       frame = requestAnimationFrame(loop);
     };
     const start = () => {
@@ -301,6 +348,8 @@ export function MapNetwork({
       const inside = x >= 0 && y >= 0 && x <= box.width && y <= box.height;
       pointer.active = inside;
       if (!inside) return;
+      runUntil = performance.now() + RUN_AFTER_MOVE_MS;
+      start();
       pointer.x = x;
       pointer.y = y;
       trail.push({ x, y, at: performance.now() });
@@ -313,12 +362,16 @@ export function MapNetwork({
     const onLeave = () => {
       pointer.active = false;
     };
+    const onScroll = () => {
+      scrolledAt = performance.now();
+    };
 
     resize();
     if (still) draw(0);
     else {
       start();
       window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('scroll', onScroll, { passive: true, capture: true });
       document.documentElement.addEventListener('pointerleave', onLeave);
       window.addEventListener('blur', onLeave);
       document.addEventListener('visibilitychange', start);
@@ -339,6 +392,7 @@ export function MapNetwork({
       sizes.disconnect();
       seen.disconnect();
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', onScroll, { capture: true });
       document.documentElement.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('blur', onLeave);
       document.removeEventListener('visibilitychange', start);

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { BRAND } from '@/constants/brand';
-import { CONTACT_EMAIL, LEGAL, OPERATOR } from '@/constants/legal';
+import { CONTACT_EMAIL, LEGAL, OPERATOR, OPERATOR_ADDRESS } from '@/constants/legal';
 import { ROUTES } from '@/constants/routes';
 import { Detail, LegalPage, type LegalSection } from '@/features/legal/components/legal-page';
 
@@ -47,7 +47,11 @@ function ContactRow({
 
 const officer = (
   <div className="grid gap-4 rounded-xl border border-line bg-surface p-5 shadow-sm sm:grid-cols-2">
-    <ContactRow icon="user" label="Grievance Officer" value={LEGAL.grievance.name} />
+    <ContactRow
+      icon="user"
+      label="Grievance Officer"
+      value={LEGAL.grievance.name ?? `Grievance Officer, ${BRAND.name}`}
+    />
     <ContactRow
       icon="mail"
       label="Email"
@@ -62,8 +66,8 @@ const officer = (
         href={`tel:${LEGAL.grievance.phone.replace(/\s+/g, '')}`}
       />
     )}
-    <ContactRow icon="pin" label="Address" value={LEGAL.address} />
-    <ContactRow icon="store" label="Operated by" value={LEGAL.entity ?? OPERATOR} />
+    <ContactRow icon="pin" label="Address" value={OPERATOR_ADDRESS} />
+    <ContactRow icon="store" label="Operated by" value={OPERATOR} />
   </div>
 );
 
@@ -77,7 +81,8 @@ const SECTIONS: LegalSection[] = [
           As required by the Information Technology (Intermediary Guidelines and Digital Media
           Ethics Code) Rules, 2021, the Consumer Protection (E-Commerce) Rules, 2020 and the Digital
           Personal Data Protection Act, 2023, {OPERATOR} has appointed a Grievance Officer for{' '}
-          {BRAND.name}:
+          {BRAND.name}. The Grievance Officer is also the person who answers questions about how we
+          process your personal data.
         </p>
         {officer}
       </>
@@ -135,13 +140,17 @@ const SECTIONS: LegalSection[] = [
     title: 'How quickly we respond',
     body: (
       <>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           {[
             { when: '24 hours', what: 'We acknowledge your complaint.' },
-            { when: '15 days', what: 'We resolve it and tell you what we did.' },
+            { when: '7 days', what: 'We resolve it and tell you what we did.' },
             {
-              when: '24 hours',
-              what: 'We remove intimate or sexual images of you shared without consent.',
+              when: '36 hours',
+              what: 'We act on a request to remove content the law prohibits (for example obscene, harmful to children, impersonating someone, or threatening).',
+            },
+            {
+              when: '2 hours',
+              what: 'We remove intimate or sexual images of you, real or morphed, shared without your consent.',
             },
           ].map((item) => (
             <div key={item.what} className="rounded-xl border border-line bg-surface p-4 shadow-xs">
@@ -151,9 +160,11 @@ const SECTIONS: LegalSection[] = [
           ))}
         </div>
         <p>
-          For a complaint about an order or another consumer matter, we acknowledge it within 48
-          hours and resolve it within one month of receiving it. These are the times the law sets;
-          we aim to be quicker.
+          These are the times set by the Information Technology (Intermediary Guidelines and Digital
+          Media Ethics Code) Rules, 2021, as amended in 2026. For a complaint about an order or
+          another consumer matter, we acknowledge it within 48 hours and resolve it within one month
+          (Consumer Protection (E-Commerce) Rules, 2020), and in practice we use the faster timeline
+          above. We act on a lawful order from a court or the Government within 3 hours.
         </p>
       </>
     ),
@@ -198,7 +209,8 @@ export default function GrievancePage() {
       summary={[
         'Use the Report button for a single post, review or listing.',
         'Email the Grievance Officer for anything else, including your personal data.',
-        'We acknowledge within 24 hours and resolve within 15 days.',
+        'We acknowledge within 24 hours and resolve within 7 days.',
+        'Intimate images shared without consent are removed within 2 hours of your complaint.',
         'Not satisfied? You can appeal to the Grievance Appellate Committee.',
       ]}
       sections={SECTIONS}

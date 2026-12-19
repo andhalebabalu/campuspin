@@ -22,6 +22,7 @@ apps/api/src/generated/
 !.env.example
 # Public NEXT_PUBLIC_* production values only (no secrets): read by `next build` on Cloudflare.
 !apps/web/.env.production
+!apps/mobile/.env.production
 # Wrangler local secrets
 .dev.vars
 .dev.vars.*
@@ -49,3 +50,7 @@ Thumbs.db
 # Misc
 *.pem
 .vercel
+
+# Android builds: far too big for git (and for Cloudflare static files). See DEPLOYMENT.md section 8.
+*.apk
+*.aab

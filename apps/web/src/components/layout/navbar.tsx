@@ -76,6 +76,12 @@ const NAV_ITEMS: NavItem[] = [
         hint: 'Add what is missing',
         icon: 'plus',
       },
+      {
+        href: ROUTES.download,
+        label: 'Android app',
+        hint: 'Download the free app',
+        icon: 'download',
+      },
     ],
   },
   {
@@ -255,10 +261,10 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-30 border-b backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-300 ${
+      className={`sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
         scrolled || open
-          ? 'border-line bg-surface/85 shadow-[0_8px_30px_-12px_rgb(11_18_32/0.18)]'
-          : 'border-transparent bg-surface/60'
+          ? 'border-line bg-surface/95 shadow-[0_8px_30px_-12px_rgb(11_18_32/0.18)]'
+          : 'border-transparent bg-surface/80'
       }`}
     >
       <div className="mx-auto flex h-[4.5rem] w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">

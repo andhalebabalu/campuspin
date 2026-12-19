@@ -1,9 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND } from '@/constants/brand';
-import { CONTACT_EMAIL, LEGAL, OPERATOR } from '@/constants/legal';
+import {
+  APP_DOWNLOAD_SITE,
+  CONTACT_EMAIL,
+  JURISDICTION,
+  OPERATOR,
+  OPERATOR_STATUS,
+} from '@/constants/legal';
 import { ROUTES } from '@/constants/routes';
-import { Detail, LegalPage, type LegalSection } from '@/features/legal/components/legal-page';
+import { LegalPage, type LegalSection } from '@/features/legal/components/legal-page';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
@@ -17,18 +23,14 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          These terms are an agreement between you and <strong>{OPERATOR}</strong>
-          {LEGAL.entity ? null : (
-            <>
-              {' '}
-              (registered name: <Detail value={null} />)
-            </>
-          )}{' '}
-          (&ldquo;we&rdquo;, &ldquo;us&rdquo;), which runs {BRAND.name}, the website and the mobile
-          app. By creating an account or using {BRAND.name} you accept these terms and our{' '}
+          These terms are an agreement between you and <strong>{OPERATOR}</strong>{' '}
+          (&ldquo;we&rdquo;, &ldquo;us&rdquo;), which runs {BRAND.name}: the website{' '}
+          <strong>{APP_DOWNLOAD_SITE}</strong> and the {BRAND.name} Android app. By creating an
+          account or using {BRAND.name} you accept these terms and our{' '}
           <Link href={ROUTES.privacy}>Privacy Policy</Link>. If you do not agree, please do not use{' '}
           {BRAND.name}.
         </p>
+        {OPERATOR_STATUS ? <p>{OPERATOR_STATUS}</p> : null}
         <p>
           {BRAND.name} is an intermediary under the Information Technology Act, 2000: it helps
           students find and contact places, businesses and each other. It does not itself sell the
@@ -43,8 +45,9 @@ const SECTIONS: LegalSection[] = [
     body: (
       <ul>
         <li>
-          You must be 18 or older, or have the consent of a parent or guardian who accepts these
-          terms for you.
+          You must be 18 or older. A student under 18 may use {BRAND.name} only with the verifiable
+          consent of a parent or lawful guardian, who accepts these terms for them (see the{' '}
+          <Link href={ROUTES.privacy}>Privacy Policy</Link>).
         </li>
         <li>Give true details, keep them up to date, and use one personal account.</li>
         <li>
@@ -72,9 +75,16 @@ const SECTIONS: LegalSection[] = [
           licences (such as FSSAI for food) and for the invoices you issue through {BRAND.name}.
         </li>
         <li>
+          Show your business&rsquo;s real name, address and contact details, honour the prices and
+          offers you publish, and refund customers promptly when an order or booking they paid you
+          for is cancelled, not delivered or wrong (see the{' '}
+          <Link href={ROUTES.refunds}>Refund &amp; Cancellation Policy</Link>). Reply to customer
+          complaints that we pass on to you.
+        </li>
+        <li>
           We may review, edit for accuracy, hide or remove a listing that is misleading, unsafe or
-          breaks these terms. A verified badge means our staff checked the listing at that time; it
-          is not a guarantee of quality.
+          breaks these terms. A verified badge means a {BRAND.name} admin checked the listing at
+          that time; it is not a guarantee of quality.
         </li>
       </ul>
     ),
@@ -110,7 +120,16 @@ const SECTIONS: LegalSection[] = [
         </ul>
         <p>
           Also do not scrape or copy {BRAND.name} in bulk, try to get around its security or limits,
-          or use it to send spam.
+          or use it to send spam. Do not post AI-generated or morphed images of a real person
+          without their consent, and label any image or video you made or substantially changed with
+          AI. The full rules, with examples, are in our{' '}
+          <Link href={ROUTES.communityGuidelines}>Community Guidelines</Link>, which are part of
+          these terms.
+        </p>
+        <p>
+          Breaking these rules can lead to the content being removed and your account being
+          suspended or closed, and can be an offence under Indian law. Where the law requires, we
+          report it to the authorities.
         </p>
       </>
     ),
@@ -164,7 +183,8 @@ const SECTIONS: LegalSection[] = [
         </li>
         <li>
           Problems with an order are first for the business to solve. If that does not work, contact
-          our Grievance Officer and we will help where we can.
+          our Grievance Officer and we will help where we can. Cancellations and refunds are
+          explained in the <Link href={ROUTES.refunds}>Refund &amp; Cancellation Policy</Link>.
         </li>
       </ul>
     ),
@@ -200,6 +220,38 @@ const SECTIONS: LegalSection[] = [
         your account at any time by writing to our Grievance Officer (see the{' '}
         <Link href={ROUTES.privacy}>Privacy Policy</Link> for what happens to your data).
       </p>
+    ),
+  },
+  {
+    id: 'android-app',
+    title: 'The Android app',
+    body: (
+      <ul>
+        <li>
+          The {BRAND.name} Android app is offered <strong>only</strong> as a download from{' '}
+          <strong>{APP_DOWNLOAD_SITE}</strong>, on the{' '}
+          <Link href={ROUTES.download}>Android app page</Link>. It is not on the Google Play Store
+          yet. A &ldquo;
+          {BRAND.name}&rdquo; app from anywhere else is not ours: do not install it.
+        </li>
+        <li>
+          To install it, Android asks you to allow installs from your browser (&ldquo;install
+          unknown apps&rdquo;). Allow it only for the download, and turn it off again afterwards if
+          you like. Google Play Protect may show a warning for apps from outside the Play Store.
+        </li>
+        <li>
+          Update the app only from {APP_DOWNLOAD_SITE}. We may stop an old version from working when
+          it is no longer safe to use.
+        </li>
+        <li>
+          The app asks for the camera and location only when you use a feature that needs them, and
+          you can refuse. We never ask for your passwords, OTPs or bank details.
+        </li>
+        <li>
+          You may install the app on your own devices for personal use. Do not modify, repackage or
+          redistribute it.
+        </li>
+      </ul>
     ),
   },
   {
@@ -239,12 +291,9 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         These terms are governed by the laws of India. Before going to court, please raise any
-        complaint with our Grievance Officer so we can try to resolve it. Any dispute is subject to
-        the courts at{' '}
-        <strong>
-          <Detail value={LEGAL.jurisdiction} />
-        </strong>
-        , India.
+        complaint with our Grievance Officer so we can try to resolve it. Any dispute is subject to{' '}
+        <strong>{JURISDICTION}</strong>. Nothing here takes away your right to approach a consumer
+        commission where you live.
       </p>
     ),
   },
