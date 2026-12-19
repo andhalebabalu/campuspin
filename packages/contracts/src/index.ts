@@ -27,6 +27,7 @@ export * from './requests.js';
 export * from './reviews.js';
 export * from './safety.js';
 export * from './services.js';
+export * from './site-access.js';
 export * from './students.js';
 export * from './submissions.js';
 export * from './text.js';

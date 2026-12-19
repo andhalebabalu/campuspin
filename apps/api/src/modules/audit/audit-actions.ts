@@ -113,6 +113,10 @@ export const AUDIT_ACTIONS = [
   // Marketplace listing limits and credits.
   'LISTING_LIMITS_UPDATED',
   'LISTING_CREDITS_ADJUSTED',
+  // Site access: live / launching / maintenance, and the allowed IP addresses.
+  'SITE_ACCESS_UPDATED',
+  'SITE_ACCESS_IP_ADDED',
+  'SITE_ACCESS_IP_REMOVED',
   // Daily-use services
   'SERVICE_TYPE_CREATED',
   'SERVICE_TYPE_UPDATED',

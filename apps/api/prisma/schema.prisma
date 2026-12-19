@@ -286,6 +286,7 @@ model User {
   creditEntries                ListingCreditEntry[]         @relation("CreditEntryUser")
   creditEntriesMade            ListingCreditEntry[]         @relation("CreditEntryActor")
   updatedSettings              PlatformSetting[]
+  addedSiteAccessIps           SiteAccessIp[]
   dailyVisits                  DailyVisit[]
   createdDailyMenus            DailyMenu[]                  @relation("DailyMenuCreatedBy")
   serviceOrders                ServiceOrder[]               @relation("ServiceOrderStudent")
@@ -1792,6 +1793,21 @@ model PlatformSetting {
   updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
 
   @@map("platform_settings")
+}
+
+// While the site is in LAUNCHING or MAINTENANCE mode (PlatformSetting "site.access"), visitors
+// from these addresses still see the real platform. One address or a CIDR range, stored in
+// canonical form (lowercase IPv6, host bits cleared) so the same entry is never added twice.
+model SiteAccessIp {
+  id          String   @id @default(uuid(7)) @db.Char(36)
+  address     String   @unique @db.VarChar(50)
+  label       String?  @db.VarChar(80)
+  createdById String?  @db.Char(36)
+  createdAt   DateTime @default(now())
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@map("site_access_ips")
 }
 
 enum CreditReason {
