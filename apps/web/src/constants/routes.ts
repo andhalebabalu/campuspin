@@ -92,6 +92,7 @@ export const ROUTES = {
   adminBusinesses: '/admin/businesses',
   adminPromotions: '/admin/promotions',
   adminListingLimits: '/admin/listing-limits',
+  adminSiteAccess: '/admin/site-access',
   adminAnalytics: '/admin/analytics',
   adminServices: '/admin/services',
   adminBusiness: (id: string) => `/admin/businesses/${id}`,

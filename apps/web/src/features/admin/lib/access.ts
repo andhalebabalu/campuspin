@@ -155,6 +155,12 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         permission: 'promotions.manage',
       },
       {
+        href: ROUTES.adminSiteAccess,
+        label: 'Site access',
+        icon: 'globe',
+        permission: 'settings.manage',
+      },
+      {
         href: ROUTES.adminListingLimits,
         label: 'Settings',
         icon: 'settings',
