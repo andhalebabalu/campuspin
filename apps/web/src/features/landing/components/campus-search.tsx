@@ -1,10 +1,13 @@
 'use client';
 
-import type { CollegeCard } from '@platform/contracts';
+import { displayName, type CollegeCard } from '@platform/contracts';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useId, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import { Icon } from '@/components/ui/icon';
+import { useToast } from '@/components/ui/toast';
+import { collegesService } from '@/services/colleges.service';
+import { SearchBox, rememberSearch } from '@/features/landing/components/search-box';
 import { CollegePicker, type PickedCollege } from '@/features/colleges/components/college-picker';
 import { IconChip } from '@/features/landing/components/primitives';
 import { QUICK_CATEGORIES } from '@/features/landing/lib/landing-content';
@@ -19,14 +22,113 @@ const FIELD =
  * narrows the college suggestions; the quick-category chips carry the chosen college too, so
  * "Mess" after picking a college means "messes near that college".
  */
+/** The last city and college chosen here, so a returning student starts where they left off. */
+const CHOICE_KEY = 'cp-campus-choice';
+
+function readChoice(): { city: string; college: PickedCollege | null } | null {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(CHOICE_KEY) ?? 'null') as {
+      city?: unknown;
+      college?: { slug?: unknown; name?: unknown; city?: unknown } | null;
+    } | null;
+    if (!parsed) return null;
+    const college =
+      parsed.college &&
+      typeof parsed.college.slug === 'string' &&
+      typeof parsed.college.name === 'string' &&
+      typeof parsed.college.city === 'string'
+        ? { slug: parsed.college.slug, name: parsed.college.name, city: parsed.college.city }
+        : null;
+    return { city: typeof parsed.city === 'string' ? parsed.city : '', college };
+  } catch {
+    return null;
+  }
+}
+
+function saveChoice(city: string, college: PickedCollege | null) {
+  try {
+    window.localStorage.setItem(
+      CHOICE_KEY,
+      JSON.stringify({
+        city,
+        college: college ? { slug: college.slug, name: college.name, city: college.city } : null,
+      }),
+    );
+  } catch {
+    /* storage blocked */
+  }
+}
+
 export function CampusSearch({ colleges }: { colleges: CollegeCard[] }) {
   const router = useRouter();
+  const toast = useToast();
   const [q, setQ] = useState('');
-  const [city, setCity] = useState('');
-  const [picked, setPicked] = useState<PickedCollege | null>(null);
+  const [city, setCityState] = useState('');
+  const [picked, setPickedState] = useState<PickedCollege | null>(null);
+  const [locating, setLocating] = useState(false);
   const college = picked?.slug ?? '';
-  const queryId = useId();
   const cityId = useId();
+
+  // Restore the last choice after hydration (the server cannot know it).
+  useEffect(() => {
+    const saved = readChoice();
+    if (!saved) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from storage.
+    setCityState(saved.city);
+    setPickedState(saved.college);
+  }, []);
+
+  const setCity = (value: string) => {
+    setCityState(value);
+    setPickedState(null);
+    saveChoice(value, null);
+  };
+  const setPicked = (value: PickedCollege | null) => {
+    setPickedState(value);
+    saveChoice(value ? city || value.city : city, value);
+  };
+
+  /** "Use my location": the nearest college to where the visitor is. */
+  function locateMe() {
+    if (!('geolocation' in navigator)) {
+      toast.show('This browser cannot share a location.', 'error');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        collegesService
+          .list({
+            sort: 'nearest',
+            lat: Number(position.coords.latitude.toFixed(5)),
+            lng: Number(position.coords.longitude.toFixed(5)),
+            limit: 1,
+          })
+          .then((result) => {
+            const nearest = result.data[0];
+            if (!nearest) {
+              toast.show('No college found near you yet.', 'error');
+              return;
+            }
+            setCityState('');
+            setPicked(nearest);
+            toast.show(`Nearest college: ${displayName(nearest.name)}`);
+          })
+          .catch(() => toast.show('Could not find colleges near you. Try again.', 'error'))
+          .finally(() => setLocating(false));
+      },
+      () => {
+        setLocating(false);
+        toast.show('Location is off. Pick your college instead.', 'error');
+      },
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
+    );
+  }
+
+  function go(href: string) {
+    if (gatedNavigation(href)) return;
+    router.push(href);
+  }
 
   const cities = useMemo(
     () => [...new Set(colleges.map((c) => c.city).filter(Boolean))].sort(),
@@ -36,9 +138,8 @@ export function CampusSearch({ colleges }: { colleges: CollegeCard[] }) {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    const href = searchHref({ q: q.trim(), college });
-    if (gatedNavigation(href)) return;
-    router.push(href);
+    rememberSearch(q);
+    go(searchHref({ q: q.trim(), college }));
   }
 
   return (
@@ -70,10 +171,7 @@ export function CampusSearch({ colleges }: { colleges: CollegeCard[] }) {
           <select
             id={cityId}
             value={city}
-            onChange={(event) => {
-              setCity(event.target.value);
-              setPicked(null);
-            }}
+            onChange={(event) => setCity(event.target.value)}
             className={`${FIELD} appearance-none pr-10 pl-12 font-medium`}
           >
             <option value="">All cities</option>
@@ -100,20 +198,18 @@ export function CampusSearch({ colleges }: { colleges: CollegeCard[] }) {
           inputClassName={`${FIELD} pr-10 pl-12`}
         />
 
-        <div className="relative md:col-span-2 lg:col-span-1">
-          <label htmlFor={queryId} className="sr-only">
-            Search for mess, rooms, services
-          </label>
-          <Icon
-            name="search"
-            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted"
-          />
-          <input
-            id={queryId}
-            type="search"
+        <div className="md:col-span-2 lg:col-span-1">
+          <SearchBox
             value={q}
-            onChange={(event) => setQ(event.target.value)}
-            placeholder="Search for mess, rooms, services..."
+            onChange={setQ}
+            onSubmitText={(text) => {
+              rememberSearch(text);
+              go(searchHref({ q: text, college }));
+            }}
+            onPickCategory={(slug) => go(searchHref({ category: slug, college }))}
+            categories={QUICK_CATEGORIES.flatMap((chip) =>
+              chip.slug ? [{ label: chip.label, icon: chip.icon, slug: chip.slug }] : [],
+            )}
             className={`${FIELD} pr-4 pl-12`}
           />
         </div>
@@ -126,6 +222,28 @@ export function CampusSearch({ colleges }: { colleges: CollegeCard[] }) {
           <Icon name="navigation" className="size-4" />
         </button>
       </form>
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <button
+          type="button"
+          onClick={locateMe}
+          disabled={locating}
+          aria-busy={locating || undefined}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink disabled:opacity-60"
+        >
+          <Icon name="navigation" className="size-4 text-brand" />
+          <span className="link-draw">{locating ? 'Finding the nearest college…' : 'Use my location'}</span>
+        </button>
+        {picked && (
+          <button
+            type="button"
+            onClick={() => setPicked(null)}
+            className="text-sm text-muted hover:text-ink"
+          >
+            Clear college
+          </button>
+        )}
+      </div>
 
       <ul className="mt-5 flex flex-wrap gap-2.5" aria-label="Popular categories">
         {QUICK_CATEGORIES.map((chip) => (

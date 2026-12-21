@@ -18,6 +18,9 @@ export interface CollegeListParams {
   /** Any of these management types. */
   management?: readonly CollegeManagement[];
   sort?: (typeof COLLEGE_SORTS)[number];
+  /** With `sort: 'nearest'`: distance from this point. */
+  lat?: number;
+  lng?: number;
   page?: number;
   limit?: number;
 }
