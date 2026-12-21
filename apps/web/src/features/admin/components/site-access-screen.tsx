@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import { siteAccessService } from '@/services/site-access.service';
 import { AdminHeader, dateFormat, errorMessage } from './admin-ui';
+import { WaitlistPanel } from './waitlist-panel';
 
 const MODE_INFO: Record<SiteMode, { icon: IconName; body: string }> = {
   LIVE: { icon: 'globe', body: 'Everyone sees the platform.' },
@@ -301,6 +302,8 @@ export function SiteAccessScreen() {
           myIp={myIp}
           onChange={(ips) => setData((current) => (current ? { ...current, ips } : current))}
         />
+
+        <WaitlistPanel />
       </div>
     </div>
   );

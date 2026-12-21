@@ -8,6 +8,7 @@ import { BRAND, COVERAGE } from '@/constants/brand';
 import { ROUTES } from '@/constants/routes';
 import { Countdown } from './countdown';
 import styles from './site-closed.module.css';
+import { WaitlistForm } from './waitlist-form';
 
 const delay = (seconds: number) => ({ '--delay': `${seconds}s` }) as CSSProperties;
 
@@ -111,6 +112,16 @@ export function SiteClosedScreen({ status }: { status: SiteStatus }) {
                 {launching ? 'Opens' : 'Expected back'} {day}, {IST_TIME.format(new Date(target))}{' '}
                 IST
               </p>
+            </div>
+          )}
+
+          {launching && !arrived && (
+            <div
+              className={`${styles.rise} flex w-full max-w-md flex-col items-center gap-3`}
+              style={delay(0.7)}
+            >
+              <h2 className="text-base font-bold text-ink sm:text-lg">Get notified at launch</h2>
+              <WaitlistForm source="launch-page" showRole center />
             </div>
           )}
 

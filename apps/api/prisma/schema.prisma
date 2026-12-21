@@ -2485,3 +2485,20 @@ model Booking {
   @@index([status, startAt])
   @@map("bookings")
 }
+
+/// The launch waitlist: people who asked to be told when CampusPin opens. One row per email or
+/// mobile number (stored as +91XXXXXXXXXX); a repeat signup changes nothing.
+model WaitlistSignup {
+  id        String   @id @default(uuid(7)) @db.Char(36)
+  email     String?  @unique @db.VarChar(254)
+  phone     String?  @unique @db.VarChar(16)
+  /// STUDENT or BUSINESS.
+  role      String   @default("STUDENT") @db.VarChar(16)
+  city      String?  @db.VarChar(80)
+  /// The form it came from (home, launch-page, gate-modal, business).
+  source    String   @db.VarChar(24)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("waitlist_signups")
+}

@@ -470,3 +470,121 @@
     font-size: 16px;
   }
 }
+
+/*
+ * Buttons and links shared by the marketing pages. Pills; hover lifts 1px with a larger shadow
+ * (150ms), press scales to 0.98, the primary gets a soft shine sweep. Reduced motion keeps the
+ * colour change only (the global rule above shortens every transition to nothing).
+ */
+@layer components {
+  .btn-primary,
+  .btn-secondary,
+  .btn-on-dark {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 3rem;
+    padding-inline: 1.5rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    transition:
+      transform var(--dur-hover) var(--ease),
+      box-shadow var(--dur-hover) var(--ease),
+      background-color var(--dur-hover) var(--ease),
+      border-color var(--dur-hover) var(--ease),
+      color var(--dur-hover) var(--ease);
+  }
+  .btn-primary {
+    background: var(--brand);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-primary:hover {
+    background: var(--brand-hover);
+  }
+  /* The shine: a soft band of light crossing the button once per hover. */
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.28) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+    pointer-events: none;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .btn-primary:hover::after {
+      transform: translateX(120%);
+      transition: transform 700ms var(--ease);
+    }
+  }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-secondary:hover {
+    border-color: color-mix(in srgb, var(--ink) 30%, var(--border));
+  }
+  .btn-on-dark {
+    color: #fff;
+    border: 1px solid rgb(255 255 255 / 0.35);
+  }
+  .btn-on-dark:hover {
+    background: rgb(255 255 255 / 0.08);
+    border-color: rgb(255 255 255 / 0.6);
+  }
+  @media (hover: hover) {
+    .btn-primary:hover,
+    .btn-secondary:hover,
+    .btn-on-dark:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+  }
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-on-dark:active {
+    transform: scale(0.98);
+  }
+  .btn-primary:disabled {
+    cursor: not-allowed;
+    opacity: 0.75;
+    transform: none;
+  }
+  .btn-primary svg,
+  .btn-secondary svg {
+    transition: transform var(--dur-hover) var(--ease);
+  }
+  .btn-primary:hover svg[data-arrow],
+  .btn-secondary:hover svg[data-arrow] {
+    transform: translateX(2px);
+  }
+
+  /* A text link whose underline draws from left to right on hover and focus. */
+  .link-draw {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition:
+      background-size var(--dur-ui) var(--ease),
+      color var(--dur-hover) var(--ease);
+    padding-bottom: 2px;
+  }
+  .link-draw:hover,
+  .link-draw:focus-visible {
+    background-size: 100% 1px;
+  }
+}

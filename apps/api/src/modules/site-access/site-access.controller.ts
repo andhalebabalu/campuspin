@@ -50,7 +50,7 @@ export class SiteStatusController {
   @ApiOperation({
     summary: 'Is the site open?',
     description:
-      'The mode in force and whether a visitor gets the platform. `ip` is the visitor as the website saw them; without it, the caller\'s own address is used. `open` is true when the site is live or the address is on the allowed list.',
+      "The mode in force and whether a visitor gets the platform. `ip` is the visitor as the website saw them; without it, the caller's own address is used. `open` is true when the site is live or the address is on the allowed list.",
   })
   @ApiQuery({ name: 'ip', required: false, example: '49.36.12.7' })
   @ApiEnvelopeResponse(siteStatusSchema, {
@@ -68,7 +68,10 @@ export class SiteStatusController {
       },
     },
   })
-  status(@Query('ip') ip: string | undefined, @RequestClient() client: ClientContext): Promise<SiteStatus> {
+  status(
+    @Query('ip') ip: string | undefined,
+    @RequestClient() client: ClientContext,
+  ): Promise<SiteStatus> {
     const asked = typeof ip === 'string' && ip.trim() ? ip.trim().slice(0, 64) : client.ipAddress;
     return this.siteAccess.status(asked);
   }
@@ -112,7 +115,8 @@ export class AdminSiteAccessController {
   @ResponseMessage('Address added')
   @ApiOperation({
     summary: 'Allow an IP address or range',
-    description: 'One address (49.36.12.7) or a CIDR range (49.36.12.0/24, 2405:201::/64). Audited.',
+    description:
+      'One address (49.36.12.7) or a CIDR range (49.36.12.0/24, 2405:201::/64). Audited.',
   })
   @ApiEnvelopeResponse(siteAccessIpSchema, { status: 201, description: 'The new entry.' })
   @ApiErrorResponses(UNAUTHORIZED, FORBIDDEN, {
