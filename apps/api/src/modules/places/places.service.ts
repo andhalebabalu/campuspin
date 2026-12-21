@@ -99,14 +99,22 @@ export class PlacesService {
       });
     }
 
-    // Nearest (distance from a point), cheapest (comparing across a nullable column) and rating (a
-    // Bayesian score computed from two columns) cannot be expressed as a portable ORDER BY, so every match is read (a directory has hundreds to a few
+    // Nearest (distance from a point), cheapest (comparing across a nullable column), rating (a
+    // Bayesian score computed from two columns) and recommended (built on rating) cannot be expressed as a portable ORDER BY, so every match is read (a directory has hundreds to a few
     // thousand places, not millions), ordered here and then cut into the requested page.
     const rows = await this.prisma.place.findMany({
       where,
-      select: { ...CARD_SELECT, latitude: true, longitude: true },
+      select: { ...CARD_SELECT, latitude: true, longitude: true, isDemo: true },
     });
-    const ordered = sortCards(rows.map(card), query.sort);
+    let ordered = sortCards(rows.map(card), query.sort);
+    if (query.sort === 'recommended') {
+      // Sample data is marked verified; it must never lead the list a student sees first.
+      const demo = new Set(rows.filter((row) => row.isDemo).map((row) => row.id));
+      ordered = [
+        ...ordered.filter((item) => !demo.has(item.id)),
+        ...ordered.filter((item) => demo.has(item.id)),
+      ];
+    }
     const { skip, take } = pageWindow(query);
     return Paginated.of(ordered.slice(skip, skip + take), {
       page: query.page,

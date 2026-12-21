@@ -37,11 +37,14 @@ export function hasFilters(
 
 /**
  * The sort the API is asked for. `relevance` ("Best match") needs a query: without one it means
- * nearest first around the chosen college, or top rated. `nearest` needs a college.
+ * nearest first around the chosen college, or `recommended` (the most useful listings first).
+ * `nearest` needs a college.
  */
 export function effectiveSort(applied: Pick<Applied, 'q' | 'sort' | 'college'>): Applied['sort'] {
-  if (applied.sort === 'nearest' && !applied.college) return 'rating';
-  if (applied.sort === 'relevance' && !applied.q) return applied.college ? 'nearest' : 'rating';
+  if (applied.sort === 'nearest' && !applied.college) return 'recommended';
+  if (applied.sort === 'relevance' && !applied.q) {
+    return applied.college ? 'nearest' : 'recommended';
+  }
   return applied.sort;
 }
 

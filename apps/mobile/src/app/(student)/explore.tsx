@@ -106,7 +106,7 @@ export default function Explore() {
         ? 'relevance'
         : collegeSlug
           ? 'nearest'
-          : 'rating';
+          : 'recommended';
 
   const topRated = useQuery({
     queryKey: ['places', 'top', collegeSlug ?? null],

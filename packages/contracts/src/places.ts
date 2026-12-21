@@ -39,6 +39,7 @@ export const PLACE_SORTS = [
   'cheapest',
   'relevance',
   'rating',
+  'recommended',
 ] as const;
 export const ADMIN_PLACE_SORTS = ['newest', 'updated', 'name'] as const;
 
@@ -95,6 +96,9 @@ const verifiedFlagSchema = z
  * `categorySlug` narrows further. `sort=relevance` needs `q`: it ranks by MySQL full-text relevance,
  * blended with distance from a point, rating and verified status. `sort=rating` is "top rated": a
  * Bayesian average, so one 5-star review does not outrank forty 4.6-star ones (unrated places last).
+ * `sort=recommended` is the default list with nothing typed: verified places first, then rated
+ * ones, then those with a photo or a price; within each, student essentials (mess, PG, library,
+ * xerox, café...) first and names that start with a symbol or digit last; sample data at the end.
  */
 export const listPlacesQuerySchema = paginationQuerySchema
   .extend({

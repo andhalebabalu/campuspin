@@ -168,6 +168,44 @@ describe('sortCards', () => {
     ]);
   });
 
+  it('rating: unrated names that start with a symbol or digit come after letters', () => {
+    const cards = [
+      card({ id: 'hash', name: '#Masala' }),
+      card({ id: 'digit', name: '0 to 9 Clinic' }),
+      card({ id: 'letter', name: 'Annapurna Mess' }),
+    ];
+    expect(sortCards(cards, 'rating').map((c) => c.id)).toEqual(['letter', 'hash', 'digit']);
+  });
+
+  it('recommended: verified, then rated, then with a photo or price, then the rest', () => {
+    const cards = [
+      card({ id: 'bare-hash', name: '#Plaaza' }),
+      card({ id: 'bare', name: 'Zen Cafe' }),
+      card({ id: 'priced', name: 'Yash PG', priceMin: 4000 }),
+      card({ id: 'photo', name: 'Xerox Point', coverImageUrl: 'https://example.test/a.jpg' }),
+      card({ id: 'rated', name: 'Wada Mess', ratingAverage: 4, ratingCount: 3 }),
+      card({ id: 'verified', name: 'Vidya Library', verified: true }),
+    ];
+    expect(sortCards(cards, 'recommended').map((c) => c.id)).toEqual([
+      'verified',
+      'rated',
+      'photo',
+      'priced',
+      'bare',
+      'bare-hash',
+    ]);
+  });
+
+  it('recommended: among equally bare places, student essentials (mess, PG, library...) first', () => {
+    const category = (slug: string) => ({ id: slug, slug, name: slug, icon: null });
+    const cards = [
+      card({ id: 'bus', name: 'Aadarshnagar', primaryCategory: category('bus') }),
+      card({ id: 'mess', name: 'Zara Mess', primaryCategory: category('mess') }),
+      card({ id: 'library', name: 'Vidya Library', primaryCategory: category('libraries') }),
+    ];
+    expect(sortCards(cards, 'recommended').map((c) => c.id)).toEqual(['library', 'mess', 'bus']);
+  });
+
   it('rating: an equal score is broken by the larger review count, then by name', () => {
     const cards = [
       card({ id: 'few', name: 'A', ratingAverage: 3.5, ratingCount: 2 }),

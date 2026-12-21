@@ -98,19 +98,70 @@ const byName = (a: PlaceCard, b: PlaceCard): number =>
 /** A place with no price in the comparison unit sorts last, never first (never "cheapest: free"). */
 const priceRank = (card: PlaceCard): number => card.priceMin ?? Number.POSITIVE_INFINITY;
 
+/**
+ * Among otherwise equal places, a name that starts with a letter first: imported names such as
+ * "#Masala" or "0 to 9 Clinic" would otherwise lead every alphabetical tie.
+ */
+const startsWithLetter = (card: PlaceCard): number => (/^\p{L}/u.test(card.name.trim()) ? 1 : 0);
+const lettersFirst = (a: PlaceCard, b: PlaceCard): number =>
+  startsWithLetter(b) - startsWithLetter(a);
+
+/** What students look for first (the home page chips): ahead of other places of equal standing. */
+const STUDENT_ESSENTIALS = new Set([
+  'mess',
+  'tiffin',
+  'pg',
+  'rooms',
+  'hostels',
+  'libraries',
+  'reading-rooms',
+  'xerox',
+  'printing',
+  'cafes',
+]);
+const essentialsFirst = (a: PlaceCard, b: PlaceCard): number =>
+  Number(STUDENT_ESSENTIALS.has(b.primaryCategory?.slug ?? '')) -
+  Number(STUDENT_ESSENTIALS.has(a.primaryCategory?.slug ?? ''));
+
+/**
+ * How much a student can learn from the listing: 0 verified by staff, 1 has reviews, 2 has a photo
+ * or a price, 3 only a name and a map point (most imported places).
+ */
+const infoTier = (card: PlaceCard): number =>
+  card.verified
+    ? 0
+    : card.ratingCount > 0
+      ? 1
+      : card.coverImageUrl !== null || card.priceMin !== null
+        ? 2
+        : 3;
+
 /** Higher is better. An unrated place sorts after every rated one, never at the prior's 3.5 stars. */
 const ratingRank = (card: PlaceCard): number =>
   card.ratingCount > 0
     ? bayesianRating(card.ratingAverage, card.ratingCount)
     : Number.NEGATIVE_INFINITY;
 
-const COMPARE: Record<'nearest' | 'cheapest' | 'rating', (a: PlaceCard, b: PlaceCard) => number> = {
+type ComputedSort = 'nearest' | 'cheapest' | 'rating' | 'recommended';
+
+const COMPARE: Record<ComputedSort, (a: PlaceCard, b: PlaceCard) => number> = {
   nearest: (a, b) =>
     (a.distanceMeters ?? Number.POSITIVE_INFINITY) -
       (b.distanceMeters ?? Number.POSITIVE_INFINITY) || byName(a, b),
-  cheapest: (a, b) => priceRank(a) - priceRank(b) || byName(a, b),
+  cheapest: (a, b) => priceRank(a) - priceRank(b) || lettersFirst(a, b) || byName(a, b),
   // Both unrated: -Infinity - -Infinity is NaN, which `||` treats as a tie, so name decides.
-  rating: (a, b) => ratingRank(b) - ratingRank(a) || b.ratingCount - a.ratingCount || byName(a, b),
+  rating: (a, b) =>
+    ratingRank(b) - ratingRank(a) ||
+    b.ratingCount - a.ratingCount ||
+    lettersFirst(a, b) ||
+    byName(a, b),
+  recommended: (a, b) =>
+    infoTier(a) - infoTier(b) ||
+    ratingRank(b) - ratingRank(a) ||
+    b.ratingCount - a.ratingCount ||
+    essentialsFirst(a, b) ||
+    lettersFirst(a, b) ||
+    byName(a, b),
 };
 
 /**
@@ -118,10 +169,7 @@ const COMPARE: Record<'nearest' | 'cheapest' | 'rating', (a: PlaceCard, b: Place
  * comparing prices across rows that may be null, and a Bayesian "top rated" score). Ties fall back to
  * name then id, so a page never repeats or skips a row.
  */
-export function sortCards(
-  cards: readonly PlaceCard[],
-  sort: 'nearest' | 'cheapest' | 'rating',
-): PlaceCard[] {
+export function sortCards(cards: readonly PlaceCard[], sort: ComputedSort): PlaceCard[] {
   return [...cards].sort(COMPARE[sort]);
 }
 
