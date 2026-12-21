@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { BRAND } from '@/constants/brand';
 import { env } from '@/lib/env';
 import { DAY_NAMES } from './open-status';
+import { isImportNotice } from './about';
 
 export const absoluteUrl = (path: string) => new URL(path, env.NEXT_PUBLIC_SITE_URL).toString();
 
@@ -15,9 +16,11 @@ export function describe(
 ): string {
   const near = place.nearbyColleges[0];
   const lead = `${category ? `${category} ` : ''}${near ? `near ${near.shortName ?? near.name}` : `in ${place.city}`}`;
-  const base = description
-    ? description.replace(/\s+/g, ' ').trim()
-    : `Discover ${name}, ${lead.trim()}, on ${BRAND.name}.`;
+  // An OpenStreetMap import notice says nothing about the place: use the generated line instead.
+  const base =
+    description && !isImportNotice(description)
+      ? description.replace(/\s+/g, ' ').trim()
+      : `Discover ${name}, ${lead.trim()}, on ${BRAND.name}.`;
   return base.length > 160 ? `${base.slice(0, 157).trimEnd()}…` : base;
 }
 
@@ -81,7 +84,9 @@ export function localBusinessJsonLd(
     name: business?.name ?? place.name,
     url,
     ...(image ? { image } : {}),
-    ...(place.description ? { description: place.description } : {}),
+    ...(place.description && !isImportNotice(place.description)
+      ? { description: place.description }
+      : {}),
     ...((business?.phone ?? place.phone) ? { telephone: business?.phone ?? place.phone } : {}),
     address: {
       '@type': 'PostalAddress',

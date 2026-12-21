@@ -12,6 +12,7 @@ import { PlaceServicesSection } from '@/features/services/components/place-servi
 import { PlaceArtwork } from '@/features/places/components/place-artwork';
 import { SavePlaceButton } from '@/features/services/components/save-place-button';
 import { UNIT_LABELS, formatPrice } from '@/utils/format-price';
+import { isImportNotice, placeSummary } from '../lib/about';
 import { HoursList, NearbyColleges } from './info-parts';
 import { OpenStatusPill } from './open-status-pill';
 import { PhotoGallery } from './photo-gallery';
@@ -144,7 +145,10 @@ export function BusinessPageView({
   const whatsapp = business?.whatsapp ?? null;
   const email = business?.email ?? place.email;
   const website = business?.website ?? place.website;
-  const description = business?.description ?? place.description;
+  const storedDescription = business?.description ?? place.description;
+  /** An OpenStreetMap import notice is not an "About": see lib/about.ts. */
+  const imported = !business && isImportNotice(storedDescription);
+  const description = imported ? null : storedDescription;
   const cover = business?.coverUrl ?? place.coverImageUrl ?? place.images[0]?.imageUrl ?? null;
   const category = business?.category?.name ?? place.primaryCategory?.name ?? null;
   const ratingAverage = business ? business.ratingAverage : place.ratingAverage;
@@ -153,6 +157,16 @@ export function BusinessPageView({
   const otherBranches = business?.branches.filter((branch) => branch.id !== place.id) ?? [];
   const shareText = `${name}${category ? ` · ${category}` : ''} on ${BRAND.name}`;
   const directions = directionsLink(place);
+  const nearest = place.nearbyColleges[0] ?? null;
+  const summary = imported
+    ? placeSummary({
+        category,
+        city: place.city,
+        nearest: nearest
+          ? { name: displayName(nearest.name), distanceMeters: nearest.distanceMeters }
+          : null,
+      })
+    : null;
   const socials: Array<{ href: string; icon: IconName; label: string }> = [];
   if (business?.instagramUrl) {
     socials.push({ href: business.instagramUrl, icon: 'instagram', label: 'Instagram' });
@@ -247,7 +261,7 @@ export function BusinessPageView({
                     className="size-full object-cover"
                   />
                 ) : (
-                  <span aria-hidden="true">{name.charAt(0).toUpperCase()}</span>
+                  <span aria-hidden="true">{(name.match(/[\p{L}\p{N}]/u)?.[0] ?? name.charAt(0)).toUpperCase()}</span>
                 )}
               </div>
               <div className="flex min-w-0 flex-col gap-2">
@@ -300,9 +314,47 @@ export function BusinessPageView({
         {/* Body */}
         <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="flex min-w-0 flex-col gap-6">
-            {description && (
+            {(description || imported) && (
               <Section title="About" icon="info">
-                <p className="leading-relaxed whitespace-pre-line text-body">{description}</p>
+                {description && (
+                  <p className="leading-relaxed whitespace-pre-line text-body">{description}</p>
+                )}
+                {imported && (
+                  <>
+                    {summary && <p className="leading-relaxed text-body">{summary}</p>}
+                    <div className="mt-4 flex gap-3 rounded-xl bg-subtle p-4 text-sm text-body">
+                      <Icon name="info" className="mt-0.5 size-4 shrink-0 text-muted" />
+                      <div className="flex flex-col gap-1.5">
+                        <p>
+                          Not yet checked by {BRAND.name}, so prices, timings and contact details
+                          may be missing.{phone ? ' Call before you go.' : ''}
+                        </p>
+                        <p>
+                          Is this your place?{' '}
+                          <Link
+                            href={ROUTES.registerBusiness}
+                            className="font-semibold text-brand hover:underline"
+                          >
+                            List it free
+                          </Link>{' '}
+                          to add photos, prices and timings.
+                        </p>
+                        <p className="text-xs text-muted">
+                          Listing from{' '}
+                          <a
+                            href="https://www.openstreetmap.org/copyright"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline hover:text-ink"
+                          >
+                            © OpenStreetMap contributors
+                          </a>{' '}
+                          (ODbL).
+                        </p>
+                      </div>
+                    </div>
+                  </>
+                )}
                 {place.amenities.length > 0 && (
                   <div className="mt-5 flex flex-wrap gap-2">
                     {place.amenities.map((amenity) => (
@@ -346,7 +398,9 @@ export function BusinessPageView({
                 <p className="text-sm text-muted">
                   {formatPrice(place.priceMin, place.priceMax, place.priceUnit) ===
                   'Price on request'
-                    ? 'Prices on request. Call or message to ask.'
+                    ? phone
+                      ? 'Prices on request. Call or message to ask.'
+                      : 'Prices not listed yet.'
                     : formatPrice(place.priceMin, place.priceMax, place.priceUnit)}
                 </p>
               )}
@@ -460,7 +514,9 @@ export function BusinessPageView({
                 {place.hours.length > 0 ? (
                   <HoursList hours={place.hours} />
                 ) : (
-                  <p className="text-sm text-muted">Hours not listed yet. Call to check.</p>
+                  <p className="text-sm text-muted">
+                    {phone ? 'Hours not listed yet. Call to check.' : 'Hours not listed yet.'}
+                  </p>
                 )}
               </div>
               {place.nearbyColleges.length > 0 && (
