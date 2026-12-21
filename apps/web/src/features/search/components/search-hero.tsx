@@ -1,5 +1,4 @@
 import { Icon } from '@/components/ui/icon';
-import { HandNote } from '@/features/landing/components/primitives';
 
 /**
  * The Discover page's header: the title on the left, the campus photo on the right with a pin on
@@ -40,13 +39,6 @@ export function SearchHero({ area }: { area: { name: string; city: string } | nu
         </div>
 
         <div className="relative hidden min-h-40 md:block">
-          <HandNote arrow="down-left" className="absolute top-0 right-[14%] text-[1.4rem]">
-            Everything
-            <br />
-            near your college
-            <br />
-            in one place!
-          </HandNote>
           <div className="absolute bottom-2 left-[38%] flex items-end gap-2">
             <svg viewBox="0 0 48 60" className="h-16 w-13 drop-shadow-xl" aria-hidden="true">
               <path

@@ -88,7 +88,6 @@
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-hand: var(--font-caveat), cursive;
 
   --animate-float: float 6s ease-in-out infinite;
   /* Motion (docs/06-design-system.md): one easing everywhere, so the site moves as one thing. */
@@ -709,5 +708,45 @@ html:has(dialog[open]) {
   from {
     opacity: 0;
     transform: translateY(12px);
+  }
+}
+
+/* The no-photo placeholder (PlaceArtwork): a faint brand tint with a dot grid. */
+.placeholder-art {
+  background:
+    radial-gradient(rgb(5 47 99 / 0.08) 1px, transparent 1px) 0 0 / 14px 14px,
+    radial-gradient(80% 70% at 30% 20%, var(--brand-tint), transparent 70%),
+    var(--surface-2);
+}
+
+/* The home hero: a clean light background with a soft brand glow and a faint dot grid. */
+.hero-bg {
+  background:
+    radial-gradient(55% 60% at 78% 38%, rgb(31 122 46 / 0.09), transparent 70%),
+    radial-gradient(45% 50% at 10% 0%, rgb(5 47 99 / 0.06), transparent 70%), var(--surface-2);
+}
+.hero-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(5 47 99 / 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 80% 70% at 60% 40%, black 10%, transparent 75%);
+}
+/* Place chips around the hero phone bob gently, each on its own beat. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-chip {
+    animation: bob var(--bob-duration, 5s) ease-in-out var(--bob-delay, 0s) infinite;
+  }
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(-6px);
+  }
+  50% {
+    transform: translateY(6px);
   }
 }

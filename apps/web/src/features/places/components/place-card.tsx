@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/icon';
 import { ROUTES } from '@/constants/routes';
 import { CATEGORY_TONES, categoryVisual } from '@/features/places/lib/category-visual';
 import { PlaceArtwork } from '@/features/places/components/place-artwork';
+import { PlacePhoto } from '@/features/places/components/place-photo';
 import { SavePlaceButton } from '@/features/services/components/save-place-button';
 import { formatPrice } from '@/utils/format-price';
 
@@ -31,32 +32,25 @@ export function PlaceCard({ place, saved }: { place: PlaceCardData; saved?: bool
     <article
       data-reveal
       data-spotlight
-      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+      data-cursor="View"
+      className="card-link group relative h-full flex-col overflow-hidden"
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-subtle">
+      <div className="card-media relative aspect-[4/3] bg-subtle">
         {image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- uploaded images live on the API host.
-          <img
-            src={image}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+          <div className="absolute inset-0">
+            <PlacePhoto src={image} />
+          </div>
         ) : (
-          <PlaceArtwork
-            categorySlug={place.primaryCategory?.slug}
-            seed={place.id}
-            className="transition-transform duration-500 group-hover:scale-105"
-          />
+          <PlaceArtwork categorySlug={place.primaryCategory?.slug} />
         )}
 
         <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1">
           {place.verified ? (
-            <span className={`${PILL} !text-accent-600`}>
+            <span className={`${PILL} !text-brand`}>
               <Icon name="shield" className="size-3.5" /> Verified
             </span>
           ) : popular ? (
-            <span className={`${PILL} !bg-amber-600 !text-white`}>
+            <span className={`${PILL} !bg-ink !text-white`}>
               <Icon name="trending" className="size-3.5" /> Popular
             </span>
           ) : null}
@@ -73,7 +67,7 @@ export function PlaceCard({ place, saved }: { place: PlaceCardData; saved?: bool
           )}
           {place.ratingCount > 0 && (
             <span className={PILL}>
-              <Icon name="star" className="size-3.5 fill-current text-amber-600" />
+              <Icon name="star" className="size-3.5 fill-current text-ink" />
               {place.ratingAverage.toFixed(1)}
               <span className="font-normal text-muted">({place.ratingCount})</span>
             </span>
@@ -92,7 +86,7 @@ export function PlaceCard({ place, saved }: { place: PlaceCardData; saved?: bool
             {place.primaryCategory.name}
           </p>
         )}
-        <h3 className="line-clamp-1 text-base font-bold text-primary-800">
+        <h3 className="line-clamp-1 text-base font-bold text-ink">
           {/* The whole card is the link; the heart sits above it. */}
           <Link href={href} className="after:absolute after:inset-0 after:content-['']">
             {displayName(place.name)}
@@ -102,10 +96,10 @@ export function PlaceCard({ place, saved }: { place: PlaceCardData; saved?: bool
           {[place.city, place.state].filter(Boolean).join(', ')}
         </p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-          <p className="text-sm font-bold text-primary-800">
+          <p className="text-sm font-bold text-ink">
             {formatPrice(place.priceMin, place.priceMax, place.priceUnit)}
           </p>
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600 transition-colors group-hover:bg-primary-600 group-hover:text-white">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-tint text-ink transition-colors duration-150 group-hover:bg-brand group-hover:text-white">
             <Icon name="arrowRight" className="size-4" />
           </span>
         </div>

@@ -1,16 +1,18 @@
 import type { IconName } from '@/components/ui/icon';
 
 /**
- * Icon-chip colour pairs. Written out as literal class strings (not built from the tone name) so
- * Tailwind's scanner sees every class.
+ * Icon chips: one look for every category (an outline icon in navy on a light brand-green tint),
+ * so a grid of places never turns into a rainbow. The tone names stay as data (and keep older
+ * call sites compiling); they no longer change the colour.
  */
+const CHIP = 'bg-brand-tint text-ink';
 export const CATEGORY_TONES = {
-  blue: 'bg-primary-50 text-primary-600',
-  green: 'bg-accent-50 text-accent-400',
-  amber: 'bg-amber-50 text-amber-600',
-  violet: 'bg-violet-50 text-violet-600',
-  rose: 'bg-rose-50 text-rose-600',
-  teal: 'bg-teal-50 text-teal-600',
+  blue: CHIP,
+  green: CHIP,
+  amber: CHIP,
+  violet: CHIP,
+  rose: CHIP,
+  teal: CHIP,
 } as const;
 export type CategoryTone = keyof typeof CATEGORY_TONES;
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ROUTES } from '@/constants/routes';
 import { BRAND } from '@/constants/brand';
 import { LaptopDashboard, TrackPhone } from '@/features/landing/components/device-mockups';
-import { Container, HandNote } from '@/features/landing/components/primitives';
+import { Container } from '@/features/landing/components/primitives';
 import {
   ClosingCta,
   Faq,
@@ -158,9 +158,6 @@ export default async function ForBusinessesPage() {
             <div className="absolute -bottom-2 -left-2 w-36 rotate-[-6deg] animate-float sm:left-0">
               <TrackPhone className="h-[17rem] w-full" />
             </div>
-            <HandNote arrow="down-left" className="absolute -top-4 right-2 hidden text-2xl md:flex">
-              Orders, live!
-            </HandNote>
           </div>
         }
       />

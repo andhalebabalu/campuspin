@@ -97,21 +97,21 @@ export const HERO_MAP_LABELS: Array<{
   icon: IconName;
   tone: Tone;
   slug: string;
-  /** Position over the map, in percent of the hero visual. */
+  /** Position around the phone, in percent of the hero visual. */
   x: number;
   y: number;
 }> = [
-  { label: 'Mess', distance: '300 m', icon: 'utensils', tone: 'blue', slug: 'mess', x: 50, y: 20 },
-  { label: 'Rooms', distance: '400 m', icon: 'bed', tone: 'blue', slug: 'rooms', x: 79, y: 28 },
+  { label: 'Mess', distance: '300 m', icon: 'utensils', tone: 'blue', slug: 'mess', x: 14, y: 24 },
+  { label: 'Rooms', distance: '400 m', icon: 'bed', tone: 'blue', slug: 'rooms', x: 86, y: 18 },
   {
     label: 'Library',
     distance: '450 m',
     icon: 'book',
     tone: 'blue',
     slug: 'libraries',
-    x: 85,
-    y: 50,
+    x: 90,
+    y: 56,
   },
-  { label: 'Café', distance: '200 m', icon: 'coffee', tone: 'blue', slug: 'cafes', x: 76, y: 72 },
-  { label: 'Xerox', distance: '150 m', icon: 'printer', tone: 'blue', slug: 'xerox', x: 56, y: 84 },
+  { label: 'Café', distance: '200 m', icon: 'coffee', tone: 'blue', slug: 'cafes', x: 10, y: 66 },
+  { label: 'Xerox', distance: '150 m', icon: 'printer', tone: 'blue', slug: 'xerox', x: 78, y: 88 },
 ];

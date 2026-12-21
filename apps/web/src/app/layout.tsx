@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Caveat, Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 import { SiteChrome } from '@/components/layout/site-chrome';
-import { MapNetwork } from '@/components/motion/map-network';
 import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { SpotlightEffects } from '@/components/motion/spotlight-effects';
 import { ToastProvider } from '@/components/ui/toast';
@@ -22,8 +21,6 @@ const jakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta',
   display: 'swap',
 });
-/** Handwritten notes on the landing page ("Your campus nearby!"). */
-const caveat = Caveat({ subsets: ['latin'], variable: '--font-caveat', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
@@ -42,11 +39,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${inter.variable} ${jakarta.variable} ${caveat.variable}`}
-    >
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jakarta.variable}`}>
       <head>
         {/* Before the first paint: marks <html> for the pre-launch view (no flash, no shift). */}
         <script dangerouslySetInnerHTML={{ __html: PRELAUNCH_SCRIPT }} />
@@ -59,8 +52,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <ScrollReveal />
             <SpotlightEffects />
             <SiteChrome>
-              {/* The living map behind every page: it follows the mouse. Not in the workspaces. */}
-              <MapNetwork fixed />
               <Navbar />
             </SiteChrome>
             {children}

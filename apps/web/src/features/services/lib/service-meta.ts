@@ -17,15 +17,8 @@ const ICONS: Readonly<Record<string, IconName>> = {
 
 export const serviceIcon = (key: string | null): IconName => (key && ICONS[key]) || 'sparkles';
 
-/** Soft background + ink for each quick action tile, cycling through the brand's secondary hues. */
-export const TILE_TONES = [
-  'bg-amber-50 text-amber-600',
-  'bg-primary-50 text-primary-700',
-  'bg-teal-50 text-teal-600',
-  'bg-violet-50 text-violet-600',
-  'bg-accent-50 text-accent-700',
-  'bg-rose-50 text-rose-600',
-] as const;
+/** One chip look for every service tile (see CATEGORY_TONES). */
+export const TILE_TONES = ['bg-brand-tint text-ink'] as const;
 
 /** Only meals that have dishes, in order, as "Breakfast: Poha • Tea". */
 export function mealLines(meals: Meals): Array<{ label: string; dishes: string }> {

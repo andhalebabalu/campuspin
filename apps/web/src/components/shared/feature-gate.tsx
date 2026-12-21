@@ -92,7 +92,7 @@ export function FeatureGate({
         {/* eslint-disable-next-line @next/next/no-img-element -- local stock photo. */}
         <img src={image} alt="" className="absolute inset-0 size-full object-cover" />
         <div className="absolute inset-0 bg-linear-to-t from-primary-900/70 via-primary-900/10 to-transparent" />
-        <p className="absolute right-6 bottom-6 left-6 font-[family-name:var(--font-hand)] text-3xl leading-tight text-white">
+        <p className="absolute right-6 bottom-6 left-6 font-display text-2xl leading-tight font-bold text-white">
           Built for students.
           <br />
           Powered by community.

@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react';
-import { HandNote } from '@/features/landing/components/primitives';
 
 /** Three phones fanned out, the middle one in front. */
 export function PhoneFan({
   left,
   center,
   right,
-  note,
 }: {
   left: ReactNode;
   center: ReactNode;
   right: ReactNode;
+  /** No longer drawn (the site has no handwritten notes); kept so callers still compile. */
   note?: string;
 }) {
   return (
@@ -26,14 +25,6 @@ export function PhoneFan({
       <div className="absolute right-[4%] top-16 hidden w-44 rotate-6 animate-float sm:block [animation-delay:-4s]">
         {right}
       </div>
-      {note && (
-        <HandNote
-          arrow="down-left"
-          className="absolute -top-2 right-0 hidden text-[1.6rem] md:flex"
-        >
-          {note}
-        </HandNote>
-      )}
     </div>
   );
 }
@@ -69,7 +60,7 @@ export function PhotoMosaic() {
           </div>
         ))}
         <div className="flex flex-col items-center justify-center gap-1 rounded-2xl bg-primary-800 p-3 text-center text-white shadow-lg">
-          <span className="font-[family-name:var(--font-hand)] text-2xl leading-tight">
+          <span className="font-display text-lg leading-tight font-bold">
             All near
             <br />
             your gate

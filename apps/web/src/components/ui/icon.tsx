@@ -1,7 +1,7 @@
 import type { ReactNode, SVGAttributes } from 'react';
 
 /**
- * A small inline icon set (24×24, 2px stroke, round joins — the same grid as Lucide) so the app
+ * A small inline icon set (24×24, 1.5px outline stroke, round joins — the same grid as Lucide) so the app
  * needs no icon dependency. Add a glyph here rather than pasting an <svg> into a component.
  */
 const GLYPHS = {
@@ -387,7 +387,7 @@ export function Icon({ name, label, className = 'size-5', ...props }: IconProps)
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={`shrink-0 ${className}`}

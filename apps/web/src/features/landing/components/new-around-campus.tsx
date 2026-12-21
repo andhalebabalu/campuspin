@@ -9,30 +9,26 @@ import { ROUTES } from '@/constants/routes';
 import { Container, Eyebrow } from '@/features/landing/components/primitives';
 import { searchHref } from '@/features/search/lib/search-filters';
 import { PlaceArtwork } from '@/features/places/components/place-artwork';
+import { PlacePhoto } from '@/features/places/components/place-photo';
 
 function Card({ place }: { place: PlaceCard }) {
   const image = place.coverImageUrl;
   return (
     <Link
-      data-spotlight
       href={ROUTES.placeDetail(place.slug)}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-xs transition-all hover:-translate-y-1 hover:shadow-lg"
+      draggable={false}
+      className="card-link group h-full flex-col overflow-hidden"
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-subtle">
+      <div className="card-media relative aspect-[4/3] bg-subtle">
         {image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- uploaded images live on the API host.
-          <img
-            src={image}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+          <div className="absolute inset-0">
+            <PlacePhoto
+              src={image}
+              sizes="(min-width: 1024px) 270px, (min-width: 640px) 33vw, 78vw"
+            />
+          </div>
         ) : (
-          <PlaceArtwork
-            categorySlug={place.primaryCategory?.slug}
-            seed={place.id}
-            className="transition-transform duration-500 group-hover:scale-105"
-          />
+          <PlaceArtwork categorySlug={place.primaryCategory?.slug} />
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-3.5">
@@ -49,7 +45,7 @@ function Card({ place }: { place: PlaceCard }) {
         </p>
         {place.ratingCount > 0 && (
           <p className="flex items-center gap-1 text-xs font-semibold text-ink">
-            <Icon name="star" className="size-3.5 fill-current text-amber-600" />
+            <Icon name="star" className="size-3.5 fill-current text-ink" />
             {place.ratingAverage.toFixed(1)}
             <span className="font-normal text-muted">({place.ratingCount})</span>
           </p>

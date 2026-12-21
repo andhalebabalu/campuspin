@@ -85,57 +85,6 @@ export function SectionHeading({
   );
 }
 
-/** A handwritten note with a curly arrow, like the ones pencilled around the mockups. */
-export function HandNote({
-  children,
-  className = '',
-  arrow = 'down-left',
-  light = false,
-}: {
-  children: ReactNode;
-  className?: string;
-  arrow?: 'down-left' | 'up-right' | 'down-right' | 'none';
-  light?: boolean;
-}) {
-  const stroke = light ? 'stroke-white' : 'stroke-primary-800';
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none flex flex-col font-[family-name:var(--font-hand)] text-2xl leading-tight ${
-        light ? 'text-white' : 'text-primary-800'
-      } ${className}`}
-    >
-      {arrow === 'up-right' && (
-        <svg
-          viewBox="0 0 60 50"
-          className={`ml-auto h-10 w-12 fill-none ${stroke}`}
-          strokeWidth="2"
-        >
-          <path d="M4 46 C 14 20, 30 30, 26 18 C 22 8, 40 6, 54 6" strokeLinecap="round" />
-          <path d="M46 1 L55 6 L47 12" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
-      <span className="-rotate-6">{children}</span>
-      {arrow === 'down-left' && (
-        <svg viewBox="0 0 60 50" className={`h-10 w-12 fill-none ${stroke}`} strokeWidth="2">
-          <path d="M56 4 C 40 10, 46 26, 34 30 C 22 34, 14 30, 6 44" strokeLinecap="round" />
-          <path d="M3 34 L6 45 L16 41" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
-      {arrow === 'down-right' && (
-        <svg
-          viewBox="0 0 60 50"
-          className={`ml-auto h-10 w-12 fill-none ${stroke}`}
-          strokeWidth="2"
-        >
-          <path d="M4 4 C 20 10, 14 26, 26 30 C 38 34, 46 30, 54 44" strokeLinecap="round" />
-          <path d="M44 41 L54 45 L57 34" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
-    </div>
-  );
-}
-
 /** Page-width container shared by every section so edges line up. */
 export function Container({
   children,
