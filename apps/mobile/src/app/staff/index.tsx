@@ -17,7 +17,7 @@ import {
   TabHeader,
   TextField,
 } from '@/components/ui';
-import { timeAgo } from '@/lib/format';
+import { plural, timeAgo } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { adminService } from '@/services/admin.service';
 import { colors, radius, shadows, space } from '@/theme/tokens';
@@ -137,7 +137,7 @@ function CommunityRow({ row }: { row: AdminCommunityCollege }) {
           {row.college.city} · {row.lastMessageAt ? timeAgo(row.lastMessageAt) : 'No messages yet'}
         </AppText>
         <AppText variant="small">
-          {row.members} members · {row.messages} messages
+          {plural(row.members, 'member')} · {plural(row.messages, 'message')}
           {row.hidden > 0 ? ` · ${row.hidden} hidden` : ''}
         </AppText>
       </View>

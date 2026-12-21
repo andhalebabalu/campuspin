@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ChatHeader } from '@/components/chat';
 import { AppText, Badge, ErrorState, Icon, ListSkeleton, Screen } from '@/components/ui';
 import { CATEGORY_META } from '@/features/community/meta';
-import { timeAgo } from '@/lib/format';
+import { plural, timeAgo } from '@/lib/format';
 import { adminService } from '@/services/admin.service';
 import { colors, radius, shadows, space, tints } from '@/theme/tokens';
 
@@ -34,7 +34,7 @@ export default function CollegeCommunity() {
         title={community?.college.name ?? 'Community'}
         subtitle={
           community
-            ? `${community.college.city} · ${community.members} members · ${community.messages} messages`
+            ? `${community.college.city} · ${plural(community.members, 'member')} · ${plural(community.messages, 'message')}`
             : undefined
         }
       />
@@ -85,7 +85,7 @@ export default function CollegeCommunity() {
                       {last ? `${last.authorName}: ${last.text}` : meta.hint}
                     </AppText>
                     <AppText variant="caption">
-                      {channel.messages} messages
+                      {plural(channel.messages, 'message')}
                       {channel.hidden > 0 ? ` · ${channel.hidden} hidden` : ''}
                       {channel.removed > 0 ? ` · ${channel.removed} removed` : ''}
                     </AppText>

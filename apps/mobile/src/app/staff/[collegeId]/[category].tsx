@@ -26,7 +26,7 @@ import {
 } from '@/components/ui';
 import { CATEGORY_META } from '@/features/community/meta';
 import { errorMessage } from '@/lib/errors';
-import { clockTime, dayLabel } from '@/lib/format';
+import { clockTime, dayLabel, plural } from '@/lib/format';
 import { adminService } from '@/services/admin.service';
 import { colors, radius, space, tints } from '@/theme/tokens';
 
@@ -327,7 +327,7 @@ function Message({ post, onLongPress }: { post: AdminCommunityPost; onLongPress:
         ) : null}
         <View style={styles.meta}>
           {post.commentCount > 0 ? (
-            <AppText variant="caption">{post.commentCount} replies</AppText>
+            <AppText variant="caption">{plural(post.commentCount, 'reply', 'replies')}</AppText>
           ) : null}
           <AppText variant="caption">{clockTime(post.createdAt)}</AppText>
         </View>

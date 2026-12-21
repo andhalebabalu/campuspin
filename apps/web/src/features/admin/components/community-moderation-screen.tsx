@@ -45,6 +45,9 @@ const STATUS: Record<CommunityContentStatus, { label: string; tone: BadgeTone }>
 const POLL_MS = 10_000;
 const PAGE = 50;
 
+const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count.toLocaleString('en-IN')} ${count === 1 ? one : many}`;
+
 const timeFormat = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' });
 
 const collegeHref = (collegeId: string) =>
@@ -351,7 +354,7 @@ function CollegeSections({ collegeId }: { collegeId: string }) {
                       )}
                     </p>
                     <p className="mt-auto text-xs text-muted">
-                      {channel.messages} messages
+                      {plural(channel.messages, 'message')}
                       {channel.hidden > 0 && ` · ${channel.hidden} hidden`}
                       {channel.removed > 0 && ` · ${channel.removed} removed`}
                       {channel.lastMessage && ` · ${ago(channel.lastMessage.createdAt)}`}
@@ -616,8 +619,8 @@ function SectionMessages({
             })}
           </div>
           <p className="border-t border-border px-4 py-2 text-xs text-muted">
-            {meta ? `${meta.total} messages` : ''} · new messages appear here on their own. Only
-            students of this college can write here.
+            {meta ? plural(meta.total, 'message') : ''} · new messages appear here on their own.
+            Only students of this college can write here.
           </p>
         </Card>
       )}
@@ -668,7 +671,9 @@ function Message({
       )}
       <footer className="mt-2 flex flex-wrap items-center gap-2">
         {post.commentCount > 0 && (
-          <span className="text-xs text-muted">{post.commentCount} replies</span>
+          <span className="text-xs text-muted">
+            {plural(post.commentCount, 'reply', 'replies')}
+          </span>
         )}
         <Link
           href={ROUTES.communityPost(post.id)}
