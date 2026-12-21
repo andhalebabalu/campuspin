@@ -1,5 +1,6 @@
 'use client';
 
+import { displayName } from '@platform/contracts';
 import type { PlaceCard } from '@platform/contracts';
 import Link from 'next/link';
 import { useRef } from 'react';
@@ -35,7 +36,7 @@ function Card({ place }: { place: PlaceCard }) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-3.5">
-        <h3 className="line-clamp-1 text-sm font-bold text-ink">{place.name}</h3>
+        <h3 className="line-clamp-1 text-sm font-bold text-ink">{displayName(place.name)}</h3>
         {place.primaryCategory && (
           <p className="flex items-center gap-1.5 text-xs text-body">
             <Icon name="tag" className="size-3.5 text-muted" />

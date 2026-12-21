@@ -1,18 +1,19 @@
 import type { IconName } from '@/components/ui/icon';
 import { ROUTES } from '@/constants/routes';
-import { searchHref } from '@/features/search/lib/search-filters';
 
 /**
- * Icon-chip colour pairs. Written out as literal class strings (not built from the tone name) so
- * Tailwind's scanner sees every class.
+ * Icon chips have one look everywhere: an outline icon in navy on a light brand-green tint. The
+ * tone names remain so older call sites (and the device mockups) keep compiling; they no longer
+ * change the colour.
  */
+const CHIP = 'bg-brand-tint text-ink';
 export const TONES = {
-  blue: 'bg-primary-50 text-primary-600',
-  green: 'bg-accent-50 text-accent-400',
-  amber: 'bg-amber-50 text-amber-600',
-  violet: 'bg-violet-50 text-violet-600',
-  rose: 'bg-rose-50 text-rose-600',
-  teal: 'bg-teal-50 text-teal-600',
+  blue: CHIP,
+  green: CHIP,
+  amber: CHIP,
+  violet: CHIP,
+  rose: CHIP,
+  teal: CHIP,
 } as const;
 export type Tone = keyof typeof TONES;
 
@@ -70,77 +71,22 @@ export const PLATFORM_FEATURES: Array<Linked & { body: string }> = [
   },
 ];
 
-/** "Explore everything around you": the ten tiles, each a working search or page. */
-export const EXPLORE_TILES: Array<Linked & { blurb: string }> = [
+/** "How it works": the three steps from opening the site to getting what you came for. */
+export const HOW_IT_WORKS: Array<{ title: string; body: string; icon: IconName }> = [
   {
-    label: 'Order Food',
-    blurb: 'From nearby cafés & mess',
-    icon: 'utensils',
-    tone: 'blue',
-    href: searchHref({ category: 'mess' }),
+    title: 'Pick your college',
+    body: 'Choose it once. Everything is then sorted by distance from your campus gate.',
+    icon: 'graduation',
   },
   {
-    label: 'Print',
-    blurb: 'Xerox, printing & scanning',
-    icon: 'printer',
-    tone: 'blue',
-    href: searchHref({ category: 'xerox' }),
+    title: 'Find what you need',
+    body: 'Messes, rooms, libraries, xerox and more, with prices, timings and photos.',
+    icon: 'search',
   },
   {
-    label: 'Laundry',
-    blurb: 'Clean clothes, happy you',
-    icon: 'shirt',
-    tone: 'green',
-    href: searchHref({ category: 'laundry' }),
-  },
-  {
-    label: 'Book Appointment',
-    blurb: 'Haircut, doctor, services',
-    icon: 'calendar',
-    tone: 'rose',
-    href: searchHref({ category: 'medical' }),
-  },
-  {
-    label: 'Find Room',
-    blurb: 'PG, rental & hostel',
-    icon: 'bed',
-    tone: 'violet',
-    href: searchHref({ category: 'rooms' }),
-  },
-  {
-    label: 'Study Space',
-    blurb: 'Quiet places to study',
-    icon: 'laptop',
-    tone: 'violet',
-    href: searchHref({ category: 'reading-rooms' }),
-  },
-  {
-    label: 'Repair',
-    blurb: 'Mobile, laptop & more',
-    icon: 'wrench',
-    tone: 'rose',
-    href: searchHref({ q: 'repair' }),
-  },
-  {
-    label: 'Offers',
-    blurb: 'Exclusive deals & discounts',
-    icon: 'receipt',
-    tone: 'amber',
-    href: ROUTES.offers,
-  },
-  {
-    label: 'Notes & Books',
-    blurb: 'Buy / Sell / Exchange',
-    icon: 'book',
-    tone: 'green',
-    href: ROUTES.marketplace,
-  },
-  {
-    label: 'Community',
-    blurb: 'Connect with fellow students',
-    icon: 'heart',
-    tone: 'teal',
-    href: ROUTES.community,
+    title: 'Order, book or just go',
+    body: 'Order from places that take orders, enquire about a room, or get directions.',
+    icon: 'navigation',
   },
 ];
 
@@ -156,59 +102,16 @@ export const HERO_MAP_LABELS: Array<{
   y: number;
 }> = [
   { label: 'Mess', distance: '300 m', icon: 'utensils', tone: 'blue', slug: 'mess', x: 50, y: 20 },
-  { label: 'Rooms', distance: '400 m', icon: 'bed', tone: 'green', slug: 'rooms', x: 79, y: 28 },
+  { label: 'Rooms', distance: '400 m', icon: 'bed', tone: 'blue', slug: 'rooms', x: 79, y: 28 },
   {
     label: 'Library',
-    distance: '400 m',
+    distance: '450 m',
     icon: 'book',
     tone: 'blue',
     slug: 'libraries',
     x: 85,
     y: 50,
   },
-  {
-    label: 'Library',
-    distance: '300 m',
-    icon: 'book',
-    tone: 'blue',
-    slug: 'reading-rooms',
-    x: 56,
-    y: 84,
-  },
-  {
-    label: 'Hostel',
-    distance: '700 m',
-    icon: 'building',
-    tone: 'violet',
-    slug: 'hostels',
-    x: 76,
-    y: 72,
-  },
-];
-
-/**
- * Sample reviews in the shape real ones will take. Shown under a heading that says they are
- * examples: swap in real student quotes (with their permission) before calling them real.
- */
-export const SAMPLE_TESTIMONIALS: Array<{ name: string; course: string; quote: string }> = [
-  {
-    name: 'Aditya Patil',
-    course: 'S.Y. B.Tech',
-    quote: 'CampusPin helped me find the best mess near my college. Super useful!',
-  },
-  {
-    name: 'Sneha Kulkarni',
-    course: 'F.Y. B.Sc',
-    quote: 'I found a great room through CampusPin. It’s so easy to use!',
-  },
-  {
-    name: 'Rahul Deshmukh',
-    course: 'T.Y. B.Com',
-    quote: 'The student marketplace is amazing, I sold my old books here.',
-  },
-  {
-    name: 'Priya More',
-    course: 'M.Sc',
-    quote: 'All my daily needs are in one place. Love this app!',
-  },
+  { label: 'Café', distance: '200 m', icon: 'coffee', tone: 'blue', slug: 'cafes', x: 76, y: 72 },
+  { label: 'Xerox', distance: '150 m', icon: 'printer', tone: 'blue', slug: 'xerox', x: 56, y: 84 },
 ];

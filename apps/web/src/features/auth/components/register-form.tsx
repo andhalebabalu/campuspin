@@ -1,5 +1,6 @@
 'use client';
 
+import { displayName } from '@platform/contracts';
 import { ApiClientError } from '@platform/api-client';
 import {
   PAGE_LIMIT_MAX,
@@ -287,7 +288,7 @@ export function RegisterForm({
               <option value="">{colleges ? 'Choose later' : 'Loading…'}</option>
               {colleges?.map((college) => (
                 <option key={college.id} value={college.id}>
-                  {college.name}, {college.city}
+                  {displayName(college.name)}, {college.city}
                 </option>
               ))}
             </select>

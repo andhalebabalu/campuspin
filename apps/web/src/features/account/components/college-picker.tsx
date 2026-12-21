@@ -1,5 +1,6 @@
 'use client';
 
+import { displayName } from '@platform/contracts';
 import type { CollegeCard } from '@platform/contracts';
 import { useEffect, useId, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
@@ -106,7 +107,7 @@ export function CollegePicker({
                   }}
                   className="flex w-full flex-col items-start px-3.5 py-2.5 text-left hover:bg-subtle"
                 >
-                  <span className="text-sm font-medium text-ink">{college.name}</span>
+                  <span className="text-sm font-medium text-ink">{displayName(college.name)}</span>
                   <span className="text-xs text-muted">{college.city}</span>
                 </button>
               </li>

@@ -2,6 +2,7 @@ import type { CollegeCard } from '@platform/contracts';
 import Link from 'next/link';
 import { Tilt } from '@/components/motion/tilt';
 import { Icon, type IconName } from '@/components/ui/icon';
+import { COVERAGE } from '@/constants/brand';
 import { ROUTES } from '@/constants/routes';
 import { CampusSearch } from '@/features/landing/components/campus-search';
 import { HeroPhone } from '@/features/landing/components/device-mockups';
@@ -166,8 +167,8 @@ export function HeroSection({ colleges, stats }: { colleges: CollegeCard[]; stat
       <Container className="grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.02fr_1fr] lg:pt-14">
         <div className="flex min-w-0 animate-fade-up flex-col gap-6">
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary-200 bg-surface/90 px-3 py-1 text-xs font-semibold text-primary-800 shadow-xs">
-            <Icon name="pin" className="size-3.5" />
-            Student Focused • Ahilyanagar
+            <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
+            Launching 1 Jan 2027 · {COVERAGE}
           </span>
           <h1
             id="hero-title"
@@ -179,11 +180,9 @@ export function HeroSection({ colleges, stats }: { colleges: CollegeCard[]; stat
             <br />
             <span className="text-accent-600">campus.</span>
           </h1>
-          <p className="max-w-md text-base leading-relaxed text-body sm:text-lg">
-            Discover nearby essentials, connect with your community, find the best services and
-            explore opportunities, all in one place.{' '}
-            <span className="font-semibold text-primary-800">CampusPin</span> is your student
-            companion, built for college life in Ahilyanagar (Ahmednagar) and Pune.
+          <p className="max-w-[34rem] text-base leading-relaxed text-body sm:text-lg">
+            Messes, rooms, libraries, xerox shops and cafés near your college, with distance, prices
+            and timings. Plus a verified student community and a campus buy &amp; sell.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href={ROUTES.register} className={CTA_CLASSES}>
@@ -203,7 +202,7 @@ export function HeroSection({ colleges, stats }: { colleges: CollegeCard[]; stat
             {stats.colleges !== null && stats.colleges > 0 && (
               <Stat icon="graduation" value={atLeast(stats.colleges)} label="Colleges" />
             )}
-            <Stat icon="users" value="5K+" label="Students (Target)" />
+            <Stat icon="pin" value="3" label="Districts covered" />
           </div>
         </div>
 

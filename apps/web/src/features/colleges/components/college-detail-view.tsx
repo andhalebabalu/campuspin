@@ -1,3 +1,4 @@
+import { displayName } from '@platform/contracts';
 import type {
   CollegeDetail,
   CollegeNearbyCategory,
@@ -48,7 +49,7 @@ function Fact({ icon, label, value }: { icon: IconName; label: string; value: Re
 function aboutText(college: CollegeDetail, facts: ReturnType<typeof collegeFacts>): string[] {
   const kind = kindLabel(facts.kind);
   const lead =
-    `${college.name} is a ${kind ? `${kind.toLowerCase()} ` : ''}college in ${college.city}, ${college.state}` +
+    `${displayName(college.name)} is a ${kind ? `${kind.toLowerCase()} ` : ''}college in ${college.city}, ${college.state}` +
     (facts.university ? `, affiliated to ${facts.university}.` : '.');
   const courses = facts.courses ? `It offers ${facts.courses} programmes.` : null;
   return [lead, ...(courses ? [courses] : []), ...facts.about];
@@ -89,7 +90,9 @@ export function CollegeDetailView({
             <Icon name="arrowLeft" className="size-4" />
             Back to colleges
           </Link>
-          <h1 className="text-3xl font-bold leading-tight text-ink sm:text-4xl">{college.name}</h1>
+          <h1 className="text-3xl font-bold leading-tight text-ink sm:text-4xl">
+            {displayName(college.name)}
+          </h1>
           <div className="flex flex-wrap items-center gap-2">
             {kind && (
               <span className="inline-flex items-center gap-1 rounded-full bg-success-50 px-2.5 py-1 text-xs font-medium text-success-700">

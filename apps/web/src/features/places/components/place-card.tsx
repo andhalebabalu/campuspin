@@ -1,3 +1,4 @@
+import { displayName } from '@platform/contracts';
 import type { PlaceCard as PlaceCardData } from '@platform/contracts';
 import Link from 'next/link';
 import { Icon } from '@/components/ui/icon';
@@ -94,7 +95,7 @@ export function PlaceCard({ place, saved }: { place: PlaceCardData; saved?: bool
         <h3 className="line-clamp-1 text-base font-bold text-primary-800">
           {/* The whole card is the link; the heart sits above it. */}
           <Link href={href} className="after:absolute after:inset-0 after:content-['']">
-            {place.name}
+            {displayName(place.name)}
           </Link>
         </h3>
         <p className="line-clamp-1 text-sm text-body">

@@ -212,7 +212,7 @@ const RECENT_ORDERS: Array<{
 }> = [
   { title: 'Table 07', sub: 'Order Food', time: '12:45 PM', icon: 'utensils', tone: 'rose' },
   { title: 'Order Food', sub: 'Order Food', time: '11:32 AM', icon: 'cart', tone: 'violet' },
-  { title: 'Bill Requested', sub: 'Table 03', time: '10:18 PM', icon: 'receipt', tone: 'amber' },
+  { title: 'Bill Requested', sub: 'Table 03', time: '10:18 AM', icon: 'receipt', tone: 'amber' },
 ];
 
 /** The business dashboard on a laptop, with the recent-orders card floating beside it. */

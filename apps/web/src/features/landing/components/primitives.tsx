@@ -3,31 +3,26 @@ import { Icon, type IconName } from '@/components/ui/icon';
 import { TONES, type Tone } from '@/features/landing/lib/landing-content';
 
 const CHIP_SIZES = {
-  sm: 'size-8 rounded-md [&>svg]:size-4',
-  md: 'size-11 rounded-lg [&>svg]:size-5',
+  sm: 'size-8 rounded-lg [&>svg]:size-4',
+  md: 'size-11 rounded-xl [&>svg]:size-5',
   lg: 'size-14 rounded-xl [&>svg]:size-6',
 } as const;
 
-/**
- * Link styled as the landing page's green call-to-action button: lifts on hover, with a light
- * sweeping across it.
- */
-export const CTA_CLASSES =
-  'group/cta relative inline-flex h-12 items-center justify-center gap-2 overflow-hidden rounded-lg bg-accent-600 px-6 text-sm font-semibold text-white shadow-md shadow-accent-600/25 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-accent-650 hover:shadow-lg hover:shadow-accent-600/30 active:translate-y-0 before:pointer-events-none before:absolute before:inset-y-0 before:-left-1/3 before:w-1/4 before:-skew-x-12 before:bg-white/30 before:transition-transform before:duration-700 hover:before:translate-x-[600%] [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:translate-x-0.5';
+/** The primary call-to-action link: a brand-green pill (lift, press and shine in globals.css). */
+export const CTA_CLASSES = 'btn-primary';
 
-/** Link styled as the outlined companion to {@link CTA_CLASSES}. */
-export const CTA_OUTLINE_CLASSES =
-  'inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-primary-800/70 bg-surface/90 px-6 text-sm font-semibold text-primary-800 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary-800 hover:bg-primary-50 hover:shadow-md';
+/** The outlined companion to {@link CTA_CLASSES}. */
+export const CTA_OUTLINE_CLASSES = 'btn-secondary';
 
-/** A tinted square with an icon in it: the landing page's recurring visual unit. */
+/** A tinted square with an outline icon in it: one style on every page. */
 export function IconChip({
   icon,
-  tone,
+  tone = 'blue',
   size = 'md',
   className = '',
 }: {
   icon: IconName;
-  tone: Tone;
+  tone?: Tone;
   size?: keyof typeof CHIP_SIZES;
   className?: string;
 }) {
@@ -45,14 +40,15 @@ export function stagger(index: number, stepMs = 80): CSSProperties {
   return { '--reveal-delay': `${index * stepMs}ms` } as CSSProperties;
 }
 
-/** The small green pill above a section heading ("WHY CAMPUSPIN"). */
+/** The small label above a section heading ("WHY CAMPUSPIN"). */
 export function Eyebrow({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   return (
     <p
-      className={`w-fit rounded-full px-2.5 py-1 text-[11px] font-bold tracking-[0.08em] uppercase ${
-        dark ? 'bg-accent-600 text-white' : 'bg-accent-50 text-accent-600'
+      className={`flex w-fit items-center gap-2 text-xs font-bold tracking-[0.12em] uppercase ${
+        dark ? 'text-[#9fd8a8]' : 'text-brand'
       }`}
     >
+      <span aria-hidden="true" className="h-px w-6 bg-current" />
       {children}
     </p>
   );
@@ -75,13 +71,16 @@ export function SectionHeading({
   return (
     <div
       data-reveal
-      className={`flex flex-col gap-3 ${align === 'center' ? 'items-center text-center' : ''}`}
+      className={`flex flex-col gap-4 ${align === 'center' ? 'items-center text-center' : ''}`}
     >
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 id={id} className="text-3xl leading-tight font-extrabold text-primary-800 sm:text-4xl">
+      <h2
+        id={id}
+        className="max-w-3xl text-3xl leading-[1.15] font-extrabold tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]"
+      >
         {title}
       </h2>
-      {lead && <p className="max-w-xl text-base leading-relaxed text-body">{lead}</p>}
+      {lead && <p className="measure text-base leading-relaxed text-body sm:text-lg">{lead}</p>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { displayName } from '@platform/contracts';
 import { ApiClientError } from '@platform/api-client';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -60,7 +61,7 @@ export default async function PlaceReviewPage({ params }: { params: Promise<Page
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="text-sm font-medium text-muted">How was your visit?</p>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-ink">{place.name}</h1>
+            <h1 className="text-2xl font-bold text-ink">{displayName(place.name)}</h1>
             {place.verified && <VerifiedBadge />}
           </div>
           <p className="text-sm text-body">

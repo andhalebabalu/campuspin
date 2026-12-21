@@ -1,3 +1,4 @@
+import { displayName } from '@platform/contracts';
 import type { PlaceDetail, PublicBusiness } from '@platform/contracts';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -137,7 +138,7 @@ export function BusinessPageView({
   pageUrl: string;
   preview?: boolean;
 }) {
-  const name = business?.name ?? place.name;
+  const name = displayName(business?.name ?? place.name);
   const trackSlug = business && !preview ? business.slug : null;
   const phone = business?.phone ?? place.phone;
   const whatsapp = business?.whatsapp ?? null;

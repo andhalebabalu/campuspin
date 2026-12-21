@@ -572,6 +572,42 @@
     transform: translateX(2px);
   }
 
+  /*
+   * A card that is a link: hover lifts it 4px, the border takes the brand green at 40% and an
+   * image inside a .card-media frame zooms to 1.04 (the frame clips it).
+   */
+  .card-link {
+    display: flex;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform var(--dur-ui) var(--ease),
+      box-shadow var(--dur-ui) var(--ease),
+      border-color var(--dur-ui) var(--ease);
+  }
+  .card-media {
+    overflow: hidden;
+  }
+  .card-media > img,
+  .card-media > svg,
+  .card-media > div {
+    transition: transform 500ms var(--ease);
+  }
+  @media (hover: hover) {
+    .card-link:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: color-mix(in srgb, var(--brand) 40%, transparent);
+    }
+    .card-link:hover .card-media > img,
+    .card-link:hover .card-media > svg,
+    .card-link:hover .card-media > div {
+      transform: scale(1.04);
+    }
+  }
+
   /* A text link whose underline draws from left to right on hover and focus. */
   .link-draw {
     background-image: linear-gradient(currentColor, currentColor);
