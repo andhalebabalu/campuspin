@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { Logo } from '@/components/ui/logo';
 import { ROUTES } from '@/constants/routes';
-import { BRAND } from '@/constants/brand';
 import { isStaff } from '@/features/admin/lib/access';
 import { useSession } from '@/lib/auth/session-context';
 import { MessagesLink } from './messages-link';
@@ -272,8 +272,7 @@ export function Navbar() {
           href={ROUTES.home}
           className="flex shrink-0 items-center transition-transform duration-300 hover:scale-[1.03]"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset. */}
-          <img src="/logo.png" alt={BRAND.name} width={165} height={44} className="h-11 w-auto" />
+          <Logo className="h-7 sm:h-8" priority />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-6 xl:flex">

@@ -25,7 +25,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
 /**
  * Days, hours, minutes and seconds until `target`. Counted on the server's clock (`serverNow`),
  * so a visitor whose phone clock is wrong still sees the right time left. Calls `onDone` once it
- * reaches zero.
+ * reaches zero. The first render matches the server's HTML, so the numbers are there at once.
  */
 export function Countdown({
   target,
@@ -38,7 +38,6 @@ export function Countdown({
 }) {
   const targetMs = new Date(target).getTime();
   const serverMs = new Date(serverNow).getTime();
-  // The first render matches the server's HTML exactly; the clock takes over after mount.
   const [left, setLeft] = useState(() => targetMs - serverMs);
   const done = useRef(false);
 
@@ -74,12 +73,11 @@ export function Countdown({
       {cells.map(([label, value]) => (
         <div
           key={label}
-          className="relative flex flex-col items-center overflow-hidden rounded-2xl bg-[#111214] px-1 py-3 shadow-[0_14px_30px_-14px_rgb(0_0_0/0.6)] ring-1 ring-white/5 sm:py-4"
+          className="flex flex-col items-center rounded-xl border border-border bg-surface px-1 py-3 shadow-sm sm:py-4"
         >
-          <span className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-white/5" />
           <span
             aria-hidden="true"
-            className="font-display text-3xl leading-none font-extrabold text-[#95d44f] tabular-nums sm:text-5xl"
+            className="font-display text-3xl leading-none font-extrabold text-ink tabular-nums sm:text-[2.75rem]"
           >
             <span key={value} className={styles.tick}>
               {label === 'Days' ? value : pad(value)}
@@ -87,7 +85,7 @@ export function Countdown({
           </span>
           <span
             aria-hidden="true"
-            className="mt-2 text-[10px] font-semibold tracking-[0.16em] text-white/55 uppercase sm:text-xs"
+            className="mt-2 text-[11px] font-semibold tracking-[0.12em] text-muted uppercase sm:text-xs"
           >
             {label}
           </span>

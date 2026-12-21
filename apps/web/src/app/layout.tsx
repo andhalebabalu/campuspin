@@ -33,14 +33,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0b63cf',
+  themeColor: '#052f63',
   width: 'device-width',
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${caveat.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${jakarta.variable} ${caveat.variable}`}
+    >
       <body className="flex min-h-dvh flex-col">
         <SessionProvider>
           <ToastProvider>

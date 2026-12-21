@@ -60,7 +60,13 @@ export function HeroPhone({ className = '' }: { className?: string }) {
     <PhoneFrame className={className}>
       <div className="flex flex-1 flex-col gap-3 px-3.5 pt-2">
         {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset. */}
-        <img src="/logo.png" alt="" className="mx-auto h-7 w-auto" />
+        <img
+          src="/logo-wordmark.webp"
+          alt=""
+          width={461}
+          height={96}
+          className="mx-auto h-4 w-auto"
+        />
         <div className="flex items-center gap-2 rounded-full border border-accent-400/60 px-3 py-1.5 text-[9px] text-muted">
           <Icon name="search" className="size-3" />
           Search anything...

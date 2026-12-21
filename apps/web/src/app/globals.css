@@ -12,15 +12,17 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  /* Primary: CampusPin navy (from the logo mark; primary-800 is the logo's own navy) */
-  --color-primary-50: #eff6fe;
-  --color-primary-100: #dbeafd;
-  --color-primary-200: #bad7fb;
-  --color-primary-300: #8abcf9;
-  --color-primary-400: #509bf6;
-  --color-primary-500: #187bf3;
-  --color-primary-600: #0b63cf;
-  --color-primary-700: #084590;
+  /* Primary: CampusPin navy (from the logo mark; primary-800 is the logo's own navy). The lighter
+     steps are muted navy tints, not a second bright blue: the only accent on the site is the
+     brand green. primary-600 is 8.9:1 on white. */
+  --color-primary-50: #f1f5fa;
+  --color-primary-100: #e2eaf4;
+  --color-primary-200: #c7d5e7;
+  --color-primary-300: #9fb5d2;
+  --color-primary-400: #6d8bb4;
+  --color-primary-500: #3f6596;
+  --color-primary-600: #1f4a80;
+  --color-primary-700: #0f3a6e;
   --color-primary-800: #052f63;
   --color-primary-900: #042349;
 
@@ -69,15 +71,20 @@
   --color-teal-50: #e7f7f6;
   --color-teal-600: #0e8a83;
 
+  /* Radius: 12px for every card and panel, pills (999px) for buttons and chips. The larger
+     steps stay so a big band can be a touch softer, never rounder than 20px. */
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+  --radius-3xl: 20px;
 
-  --shadow-xs: 0 1px 2px rgb(11 18 32 / 0.06);
-  --shadow-sm: 0 1px 3px rgb(11 18 32 / 0.08), 0 1px 2px rgb(11 18 32 / 0.04);
-  --shadow-md: 0 6px 16px -4px rgb(11 18 32 / 0.1), 0 2px 6px -2px rgb(11 18 32 / 0.06);
-  --shadow-lg: 0 16px 40px -12px rgb(11 18 32 / 0.18);
+  /* Shadows: two levels only, soft and navy-tinted. xs/md are aliases kept for old call sites. */
+  --shadow-sm: 0 1px 2px rgb(5 47 99 / 0.05), 0 2px 8px -2px rgb(5 47 99 / 0.06);
+  --shadow-lg: 0 18px 40px -16px rgb(5 47 99 / 0.18), 0 4px 12px -6px rgb(5 47 99 / 0.06);
+  --shadow-xs: var(--shadow-sm);
+  --shadow-md: var(--shadow-lg);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -218,18 +225,67 @@
  * Semantic tokens: components use THESE, not raw palette values. That makes a re-brand or a
  * future dark theme a token swap instead of a rewrite.
  */
+:root {
+  /* The brand, as plain CSS variables (also usable outside Tailwind, e.g. CSS modules). */
+  --brand: #1f7a2e; /* 5.4:1 on white: white-on-green buttons pass AA */
+  --brand-hover: #196626;
+  --brand-tint: #edf8ee;
+  --ink: #052f63; /* headings: the logo's navy, 12.6:1 on white */
+  --text: #3f4a5e; /* body copy, 8.6:1 on white */
+  --muted: #5f6a7f; /* secondary copy, 5.5:1 on white */
+  --surface: #ffffff;
+  --surface-2: #f5f7fa;
+  --border: #e2e7ee;
+
+  --radius-card: 12px;
+  --radius-pill: 999px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-hover: 150ms;
+  --dur-ui: 250ms;
+  --dur-reveal: 600ms;
+
+  /* 8px scale; every marketing section uses the same vertical rhythm. */
+  --section-y: 64px;
+  --header-h: 72px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --section-y: 96px;
+  }
+}
+
 @theme inline {
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-tint: var(--brand-tint);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+
   --color-canvas: var(--color-neutral-25);
-  --color-surface: var(--color-white);
-  --color-subtle: var(--color-neutral-50);
-  --color-inverse: var(--color-ink-900);
-  --color-ink: var(--color-ink-900);
-  --color-body: var(--color-neutral-600);
-  --color-muted: var(--color-neutral-500);
-  --color-line: var(--color-neutral-200);
-  --color-action: var(--color-primary-600);
-  --color-action-hover: var(--color-primary-700);
-  --color-ring: var(--color-primary-500);
+  --color-surface: var(--surface);
+  --color-subtle: var(--surface-2);
+  --color-inverse: var(--ink);
+  --color-ink: var(--ink);
+  --color-body: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  /* One accent: actions are the brand green, focus rings too. */
+  --color-action: var(--brand);
+  --color-action-hover: var(--brand-hover);
+  --color-ring: var(--brand);
+
+  --ease-brand: var(--ease);
+}
+
+/* The same vertical padding on every marketing section: 64px on phones, 96px from 1024px. */
+@utility section-y {
+  padding-block: var(--section-y);
+}
+/* Readable measure for running text. */
+@utility measure {
+  max-width: 65ch;
 }
 
 @layer base {
@@ -241,8 +297,9 @@
      carries the page colour, so nothing else changes. */
   body {
     background: transparent;
-    color: var(--color-ink);
+    color: var(--text);
     font-family: var(--font-sans);
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -251,13 +308,25 @@
   h2,
   h3,
   h4 {
+    color: var(--ink);
     font-family: var(--font-display);
     letter-spacing: -0.02em;
+    line-height: 1.2;
   }
 
+  /* A visible ring on every focusable thing, in the brand green, clear of the element's edge. */
   :focus-visible {
     outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
+    outline-offset: 3px;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   /*
@@ -352,7 +421,7 @@
     z-index: -1;
     background: radial-gradient(
       320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      rgb(11 99 207 / 0.08),
+      rgb(31 122 46 / 0.07),
       transparent 65%
     );
   }
@@ -360,8 +429,8 @@
     padding: 1px;
     background: radial-gradient(
       220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      rgb(11 99 207 / 0.7),
-      rgb(44 150 60 / 0.35) 45%,
+      rgb(31 122 46 / 0.55),
+      rgb(31 122 46 / 0.2) 45%,
       transparent 75%
     );
     -webkit-mask:
