@@ -123,7 +123,11 @@ const V4_MAPPED_PREFIX = 0xffffn << 32n;
  * servers report IPv4 visitors) is read as the IPv4 address, so either spelling matches.
  */
 export function parseIp(input: string): ParsedIp | null {
-  const text = input.trim().replace(/^\[|\]$/g, '').split('%')[0] ?? '';
+  const text =
+    input
+      .trim()
+      .replace(/^\[|\]$/g, '')
+      .split('%')[0] ?? '';
   if (!text) return null;
   if (!text.includes(':')) {
     const v4 = parseIpv4(text);
@@ -145,7 +149,7 @@ function formatIp({ version, value }: ParsedIp): string {
   // Shorten the longest run of zero groups to "::".
   let bestStart = -1;
   let bestLength = 0;
-  for (let i = 0; i < 8; ) {
+  for (let i = 0; i < 8;) {
     if (groups[i] !== '0') {
       i += 1;
       continue;
@@ -242,3 +246,96 @@ export const adminSiteAccessSchema = z.object({
   ips: z.array(siteAccessIpSchema),
 });
 export type AdminSiteAccess = z.infer<typeof adminSiteAccessSchema>;
+
+// ── Early access requests ────────────────────────────────────────────────────────────────────────
+
+/**
+ * "Request early access" on the closed page. The visitor sends who they are; staff see it in
+ * Admin → Site access with the visitor's IP and approve it (the IP joins the allowed list, so
+ * the site opens for them) or decline it. The IP is the one the website's gate checks (the page
+ * reads it from the website's /site-ip), so an approval opens exactly what the gate tests.
+ */
+export const SITE_ACCESS_REQUEST_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'] as const;
+export type SiteAccessRequestStatus = (typeof SITE_ACCESS_REQUEST_STATUSES)[number];
+export const siteAccessRequestStatusSchema = z.enum(SITE_ACCESS_REQUEST_STATUSES);
+
+export const createSiteAccessRequestSchema = z
+  .object({
+    /** The visitor's IP as the website sees it. */
+    ip: z
+      .string()
+      .trim()
+      .max(64)
+      .refine((value) => parseIp(value) !== null, { message: 'Could not read your IP address' }),
+    name: singleLineField('Name', 80).refine((value) => value.length >= 2, {
+      message: 'Enter your name',
+    }),
+    /** An email or an Indian mobile number (the same rules as the waitlist). */
+    contact: singleLineField('Email or mobile', 254),
+    reason: singleLineField('Reason', 300).optional(),
+  })
+  .strict();
+export type CreateSiteAccessRequest = z.output<typeof createSiteAccessRequestSchema>;
+
+/** What the visitor's page sees: only its own request, found by its id. */
+export const siteAccessRequestReceiptSchema = z.object({
+  id: z.string(),
+  status: siteAccessRequestStatusSchema,
+  /** The address the request is for, canonical form. */
+  ip: z.string(),
+  /** Set when declined, if staff gave a reason. */
+  note: z.string().nullable(),
+  createdAt: isoDate,
+  decidedAt: isoDate.nullable(),
+});
+export type SiteAccessRequestReceipt = z.infer<typeof siteAccessRequestReceiptSchema>;
+
+export const adminSiteAccessRequestSchema = siteAccessRequestReceiptSchema.extend({
+  name: z.string(),
+  contact: z.string(),
+  reason: z.string().nullable(),
+  /** The browser, trimmed: helps tell two requests from one address apart. */
+  userAgent: z.string().nullable(),
+  /** Whether this address is on the allowed list right now. */
+  allowedNow: z.boolean(),
+  decidedBy: z.object({ id: z.string(), name: z.string() }).nullable(),
+});
+export type AdminSiteAccessRequest = z.infer<typeof adminSiteAccessRequestSchema>;
+
+export const adminSiteAccessRequestsQuerySchema = z.object({
+  status: siteAccessRequestStatusSchema.optional(),
+});
+export type AdminSiteAccessRequestsQuery = z.output<typeof adminSiteAccessRequestsQuerySchema>;
+
+export const approveSiteAccessRequestSchema = z
+  .object({
+    /**
+     * Allow the visitor's whole network (/24 for IPv4, /64 for IPv6) instead of the one address.
+     * Mobile data and home routers often change the last part of the address.
+     */
+    network: z.boolean().optional(),
+  })
+  .strict()
+  .optional();
+export type ApproveSiteAccessRequest = z.output<typeof approveSiteAccessRequestSchema>;
+
+export const rejectSiteAccessRequestSchema = z
+  .object({ note: singleLineField('Note', 300).optional() })
+  .strict()
+  .optional();
+export type RejectSiteAccessRequest = z.output<typeof rejectSiteAccessRequestSchema>;
+
+/** The canonical spelling of one address ("::ffff:1.2.3.4" → "1.2.3.4"). */
+export function canonicalIp(input: string): string | null {
+  const ip = parseIp(input);
+  return ip ? formatIp(ip) : null;
+}
+
+/** The visitor's network as an allowed-list range: a.b.c.0/24, or the IPv6 /64. */
+export function networkOf(input: string): string | null {
+  const ip = parseIp(input);
+  if (!ip) return null;
+  const prefix = ip.version === 4 ? 24 : 64;
+  const rule = parseIpRule(`${formatIp(ip)}/${prefix}`);
+  return rule ? formatIpRule(rule) : null;
+}

@@ -287,6 +287,7 @@ model User {
   creditEntriesMade            ListingCreditEntry[]         @relation("CreditEntryActor")
   updatedSettings              PlatformSetting[]
   addedSiteAccessIps           SiteAccessIp[]
+  decidedSiteAccessRequests    SiteAccessRequest[]
   dailyVisits                  DailyVisit[]
   createdDailyMenus            DailyMenu[]                  @relation("DailyMenuCreatedBy")
   serviceOrders                ServiceOrder[]               @relation("ServiceOrderStudent")
@@ -1808,6 +1809,37 @@ model SiteAccessIp {
   createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@map("site_access_ips")
+}
+
+enum SiteAccessRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// "Request early access" from the closed page: a visitor asks to see the site before launch.
+/// Approving adds the IP (or its network) to site_access_ips.
+model SiteAccessRequest {
+  id          String                  @id @default(uuid(7)) @db.Char(36)
+  /// The visitor's IP as the website's gate saw it, canonical form.
+  ip          String                  @db.VarChar(50)
+  name        String                  @db.VarChar(80)
+  /// An email (lower case) or +91 mobile number.
+  contact     String                  @db.VarChar(254)
+  reason      String?                 @db.VarChar(300)
+  userAgent   String?                 @db.VarChar(200)
+  status      SiteAccessRequestStatus @default(PENDING)
+  /// Staff's note when declining (the visitor sees it).
+  note        String?                 @db.VarChar(300)
+  decidedById String?                 @db.Char(36)
+  decidedAt   DateTime?
+  createdAt   DateTime                @default(now())
+
+  decidedBy User? @relation(fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([ip])
+  @@map("site_access_requests")
 }
 
 enum CreditReason {
