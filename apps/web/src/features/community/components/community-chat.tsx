@@ -23,23 +23,13 @@ import { useSession } from '@/lib/auth/session-context';
 import { eventTime } from '@/lib/format/time';
 import { communityService } from '@/services/community.service';
 import { safetyService } from '@/services/safety.service';
+import { SECTION_HINTS } from '../sections';
 import { CATEGORY_ICONS } from './post-card';
 
 /** How often an open section checks for new messages, and the section list for new activity. */
 const MESSAGES_POLL_MS = 6_000;
 const CHANNELS_POLL_MS = 20_000;
 const PAGE = 40;
-
-const SECTION_HINTS: Record<CommunityCategory, string> = {
-  DISCUSSION: 'Talk about anything on campus',
-  QUESTION: 'Ask your classmates',
-  ANNOUNCEMENT: 'Important updates for everyone',
-  EVENT: 'Fests, workshops, meetups',
-  STUDY: 'Notes, doubts, study groups',
-  JOB: 'Internships and part-time work',
-  LOST_FOUND: 'Lost something? Found something?',
-  STUDENT_UPDATE: 'Share what you are up to',
-};
 
 // ── Small helpers ────────────────────────────────────────────────────────────────────────────────
 

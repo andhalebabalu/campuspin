@@ -85,11 +85,58 @@ export type AdminCommunityPost = z.infer<typeof adminCommunityPostSchema>;
 export const adminListCommunityPostsQuerySchema = paginationQuerySchema.extend({
   status: communityContentStatusSchema.optional(),
   collegeId: uuidSchema.optional(),
+  /** One chat section of the college (Lost & found, Questions...). */
+  category: communityCategorySchema.optional(),
   q: z.string().trim().max(100).optional(),
   /** Only posts with open reports. */
   reported: z.literal('true').optional(),
 });
 export type AdminListCommunityPostsQuery = z.output<typeof adminListCommunityPostsQuerySchema>;
+
+/**
+ * Admin → Community: one community per college. The list shows each college's community with its
+ * activity; opening one shows its chat sections (one per category), then the messages of a section.
+ */
+export const adminCommunityCollegeSchema = z.object({
+  college: z.object({ id: z.string(), slug: z.string(), name: z.string(), city: z.string() }),
+  /** Verified students of this college (the members of its community). */
+  members: z.number().int(),
+  /** Every message ever posted, whatever its status. */
+  messages: z.number().int(),
+  hidden: z.number().int(),
+  openReports: z.number().int(),
+  lastMessageAt: z.string().nullable(),
+});
+export type AdminCommunityCollege = z.infer<typeof adminCommunityCollegeSchema>;
+
+export const adminListCommunitiesQuerySchema = paginationQuerySchema.extend({
+  /** College name or city. */
+  q: z.string().trim().max(100).optional(),
+  /** Every college, also those whose community has no message yet. */
+  all: z.literal('true').optional(),
+  /** Only communities with open reports. */
+  reported: z.literal('true').optional(),
+});
+export type AdminListCommunitiesQuery = z.output<typeof adminListCommunitiesQuerySchema>;
+
+export const adminCommunityChannelSchema = z.object({
+  category: communityCategorySchema,
+  messages: z.number().int(),
+  active: z.number().int(),
+  hidden: z.number().int(),
+  removed: z.number().int(),
+  openReports: z.number().int(),
+  lastMessage: z
+    .object({ id: z.string(), text: z.string(), authorName: z.string(), createdAt: z.string() })
+    .nullable(),
+});
+export type AdminCommunityChannel = z.infer<typeof adminCommunityChannelSchema>;
+
+export const adminCommunityChannelsSchema = z.object({
+  community: adminCommunityCollegeSchema,
+  channels: z.array(adminCommunityChannelSchema),
+});
+export type AdminCommunityChannels = z.infer<typeof adminCommunityChannelsSchema>;
 
 // ── Marketplace moderation ───────────────────────────────────────────────────────────────────────
 

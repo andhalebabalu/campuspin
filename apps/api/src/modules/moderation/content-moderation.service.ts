@@ -1,10 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import type {
-  AdminCommunityPost,
-  AdminListCommunityPostsQuery,
-  AdminListListingsQuery,
-  AdminListing,
-  ReportTargetType,
+import {
+  COMMUNITY_CATEGORIES,
+  type AdminCommunityChannels,
+  type AdminCommunityCollege,
+  type AdminCommunityPost,
+  type AdminListCommunitiesQuery,
+  type AdminListCommunityPostsQuery,
+  type AdminListListingsQuery,
+  type AdminListing,
+  type ReportTargetType,
 } from '@platform/contracts';
 import { AppException } from '../../common/http/app-exception.js';
 import { Paginated, pageWindow } from '../../common/http/paginated.js';
@@ -42,7 +46,10 @@ export class ContentModerationService {
     const where: Prisma.CommunityPostWhereInput = {
       ...(query.status ? { status: query.status } : {}),
       ...(query.collegeId ? { collegeId: query.collegeId } : {}),
-      ...(query.q ? { title: { contains: query.q } } : {}),
+      ...(query.category ? { category: query.category } : {}),
+      ...(query.q
+        ? { OR: [{ title: { contains: query.q } }, { body: { contains: query.q } }] }
+        : {}),
       ...(reportedIds ? { id: { in: reportedIds } } : {}),
     };
     const [total, rows] = await Promise.all([
@@ -75,6 +82,160 @@ export class ContentModerationService {
       })),
       { ...query, total },
     );
+  }
+
+  /**
+   * One community per college: each college with its members (verified students), messages, held
+   * messages and open reports. Busiest first; `all` adds the colleges with no activity yet.
+   */
+  async communities(query: AdminListCommunitiesQuery): Promise<Paginated<AdminCommunityCollege>> {
+    const now = new Date();
+    const [posts, hidden, members, reportsByCollege] = await Promise.all([
+      this.prisma.communityPost.groupBy({
+        by: ['collegeId'],
+        _count: { _all: true },
+        _max: { createdAt: true },
+      }),
+      this.prisma.communityPost.groupBy({
+        by: ['collegeId'],
+        where: { status: 'HIDDEN' },
+        _count: { _all: true },
+      }),
+      this.prisma.user.groupBy({
+        by: ['verifiedCollegeId'],
+        where: { verifiedCollegeId: { not: null }, studentVerifiedUntil: { gt: now } },
+        _count: { _all: true },
+      }),
+      this.openReportsBy('collegeId'),
+    ]);
+    const postsOf = new Map(posts.map((row) => [row.collegeId, row]));
+    const hiddenOf = new Map(hidden.map((row) => [row.collegeId, row._count._all]));
+    const membersOf = new Map(
+      members.map((row) => [row.verifiedCollegeId as string, row._count._all]),
+    );
+    const active = new Set([...postsOf.keys(), ...membersOf.keys()]);
+    const colleges = await this.prisma.college.findMany({
+      where: {
+        ...(query.all ? {} : { id: { in: [...active] } }),
+        ...(query.q
+          ? { OR: [{ name: { contains: query.q } }, { city: { contains: query.q } }] }
+          : {}),
+      },
+      select: { id: true, slug: true, name: true, city: true },
+    });
+    let rows: AdminCommunityCollege[] = colleges.map((college) => {
+      const stats = postsOf.get(college.id);
+      return {
+        college,
+        members: membersOf.get(college.id) ?? 0,
+        messages: stats?._count._all ?? 0,
+        hidden: hiddenOf.get(college.id) ?? 0,
+        openReports: reportsByCollege.get(college.id) ?? 0,
+        lastMessageAt: stats?._max.createdAt?.toISOString() ?? null,
+      };
+    });
+    if (query.reported) rows = rows.filter((row) => row.openReports > 0);
+    rows.sort(
+      (a, b) =>
+        b.openReports - a.openReports ||
+        (b.lastMessageAt ?? '').localeCompare(a.lastMessageAt ?? '') ||
+        b.members - a.members ||
+        a.college.name.localeCompare(b.college.name),
+    );
+    const { skip, take } = pageWindow(query);
+    return Paginated.of(rows.slice(skip, skip + take), { ...query, total: rows.length });
+  }
+
+  /** A college's community opened: its chat sections, each with counts and its latest message. */
+  async communityChannels(collegeId: string): Promise<AdminCommunityChannels> {
+    const college = await this.prisma.college.findUnique({
+      where: { id: collegeId },
+      select: { id: true, slug: true, name: true, city: true },
+    });
+    if (!college) throw AppException.notFound('College not found.');
+    const [byStatus, latest, members, reports] = await Promise.all([
+      this.prisma.communityPost.groupBy({
+        by: ['category', 'status'],
+        where: { collegeId },
+        _count: { _all: true },
+        _max: { createdAt: true },
+      }),
+      Promise.all(
+        COMMUNITY_CATEGORIES.map((category) =>
+          this.prisma.communityPost.findFirst({
+            where: { collegeId, category },
+            orderBy: { id: 'desc' },
+            select: { id: true, title: true, body: true, createdAt: true, author: MEMBER },
+          }),
+        ),
+      ),
+      this.prisma.user.count({
+        where: { verifiedCollegeId: collegeId, studentVerifiedUntil: { gt: new Date() } },
+      }),
+      this.openReportsBy('category', collegeId),
+    ]);
+    const count = (category: string, status?: string) =>
+      byStatus
+        .filter((row) => row.category === category && (!status || row.status === status))
+        .reduce((sum, row) => sum + row._count._all, 0);
+    const channels = COMMUNITY_CATEGORIES.map((category, index) => {
+      const last = latest[index];
+      return {
+        category,
+        messages: count(category),
+        active: count(category, 'ACTIVE'),
+        hidden: count(category, 'HIDDEN'),
+        removed: count(category, 'REMOVED'),
+        openReports: reports.get(category) ?? 0,
+        lastMessage: last
+          ? {
+              id: last.id,
+              text: excerptOf(last.title ?? last.body, 80),
+              authorName: last.author.name,
+              createdAt: last.createdAt.toISOString(),
+            }
+          : null,
+      };
+    });
+    const lastAt = channels
+      .map((channel) => channel.lastMessage?.createdAt ?? '')
+      .sort()
+      .at(-1);
+    return {
+      community: {
+        college,
+        members,
+        messages: channels.reduce((sum, channel) => sum + channel.messages, 0),
+        hidden: channels.reduce((sum, channel) => sum + channel.hidden, 0),
+        openReports: channels.reduce((sum, channel) => sum + channel.openReports, 0),
+        lastMessageAt: lastAt || null,
+      },
+      channels,
+    };
+  }
+
+  /** Open reports on community posts, counted per college or per section of one college. */
+  private async openReportsBy(
+    key: 'collegeId' | 'category',
+    collegeId?: string,
+  ): Promise<Map<string, number>> {
+    const reports = await this.prisma.report.groupBy({
+      by: ['targetId'],
+      where: { targetType: 'COMMUNITY_POST', status: { in: ['PENDING', 'IN_REVIEW'] } },
+      _count: { _all: true },
+    });
+    if (reports.length === 0) return new Map();
+    const reportsOf = new Map(reports.map((row) => [row.targetId, row._count._all]));
+    const posts = await this.prisma.communityPost.findMany({
+      where: { id: { in: [...reportsOf.keys()] }, ...(collegeId ? { collegeId } : {}) },
+      select: { id: true, collegeId: true, category: true },
+    });
+    const totals = new Map<string, number>();
+    for (const post of posts) {
+      const at = post[key];
+      totals.set(at, (totals.get(at) ?? 0) + (reportsOf.get(post.id) ?? 0));
+    }
+    return totals;
   }
 
   async setPostStatus(

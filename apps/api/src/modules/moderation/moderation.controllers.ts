@@ -1,7 +1,10 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  type AdminCommunityChannels,
+  type AdminCommunityCollege,
   type AdminCommunityPost,
+  type AdminListCommunitiesQuery,
   type AdminListCommunityPostsQuery,
   type AdminListListingsQuery,
   type AdminListReportsQuery,
@@ -11,7 +14,10 @@ import {
   type ModerationNote,
   type ModerationReason,
   type ResolveReportRequest,
+  adminCommunityChannelsSchema,
+  adminCommunityCollegeSchema,
   adminCommunityPostSchema,
+  adminListCommunitiesQuerySchema,
   adminListCommunityPostsQuerySchema,
   adminListListingsQuerySchema,
   adminListReportsQuerySchema,
@@ -167,13 +173,65 @@ export class AdminReportsController {
   }
 }
 
-/** Community moderation: every college's posts, and removing comments. */
+const EXAMPLE_COMMUNITY = {
+  college: {
+    id: '01a0cd43-97e5-76be-bc3a-8f8eaaf0f902',
+    slug: 'example-college',
+    name: 'Example College',
+    city: 'Ahilyanagar',
+  },
+  members: 42,
+  messages: 310,
+  hidden: 2,
+  openReports: 1,
+  lastMessageAt: '2026-12-21T09:30:00.000Z',
+};
+
+/** Community moderation: one community per college, its sections, posts, and removing comments. */
 @ApiTags('Admin: Community')
 @ApiBearerAuth()
 @Permissions('community.moderate')
 @Controller('admin/community')
 export class AdminCommunityController {
   constructor(private readonly content: ContentModerationService) {}
+
+  @Get('colleges')
+  @ResponseMessage('Communities retrieved')
+  @ApiOperation({
+    summary: 'Communities, one per college',
+    description:
+      'Each college with its verified students, messages, held messages and open reports. ' +
+      '`all=true` adds colleges with no activity yet; `reported=true` keeps those with open reports.',
+  })
+  @ApiEnvelopeResponse(z.array(adminCommunityCollegeSchema), {
+    description: 'A page of communities.',
+    example: { message: 'Communities retrieved', data: [EXAMPLE_COMMUNITY], meta: PAGE },
+  })
+  @ApiErrorResponses(UNAUTHORIZED, FORBIDDEN)
+  communities(
+    @Query({ schema: adminListCommunitiesQuerySchema }) query: AdminListCommunitiesQuery,
+  ): Promise<Paginated<AdminCommunityCollege>> {
+    return this.content.communities(query);
+  }
+
+  @Get('colleges/:id/channels')
+  @ResponseMessage('Sections retrieved')
+  @ApiOperation({
+    summary: "A college's community sections",
+    description:
+      'One section per category (Lost & found, Questions…) with counts and its latest message.',
+  })
+  @ApiEnvelopeResponse(adminCommunityChannelsSchema, {
+    description: 'The community and its sections.',
+    example: {
+      message: 'Sections retrieved',
+      data: { community: EXAMPLE_COMMUNITY, channels: [] },
+    },
+  })
+  @ApiErrorResponses(UNAUTHORIZED, FORBIDDEN, 404)
+  channels(@Param('id', idParam) id: string): Promise<AdminCommunityChannels> {
+    return this.content.communityChannels(id);
+  }
 
   @Get('posts')
   @ResponseMessage('Posts retrieved')

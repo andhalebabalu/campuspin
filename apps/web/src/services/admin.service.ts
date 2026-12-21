@@ -1,5 +1,7 @@
 import {
   adminAmenitySchema,
+  adminCommunityChannelsSchema,
+  adminCommunityCollegeSchema,
   adminCommunityPostSchema,
   adminListingSchema,
   adminReportSchema,
@@ -19,6 +21,7 @@ import {
   type AddCollegeImageRequest,
   type AddPlaceImageRequest,
   type AdminListBusinessesQuery,
+  type AdminListCommunitiesQuery,
   type AdminListCommunityPostsQuery,
   type AdminListListingsQuery,
   type AdminListReportsQuery,
@@ -310,6 +313,17 @@ export const adminService = {
     apiClient.post(`/admin/reports/${id(reportId)}/dismiss`, {
       body: note ? { note } : {},
       schema: adminReportSchema,
+    }),
+  communities: (query: Query<AdminListCommunitiesQuery>, signal?: AbortSignal) =>
+    apiClient.get('/admin/community/colleges', {
+      query: { ...query },
+      schema: z.array(adminCommunityCollegeSchema),
+      signal,
+    }),
+  communityChannels: (collegeId: string, signal?: AbortSignal) =>
+    apiClient.get(`/admin/community/colleges/${id(collegeId)}/channels`, {
+      schema: adminCommunityChannelsSchema,
+      signal,
     }),
   communityPosts: (query: Query<AdminListCommunityPostsQuery>, signal?: AbortSignal) =>
     apiClient.get('/admin/community/posts', {
