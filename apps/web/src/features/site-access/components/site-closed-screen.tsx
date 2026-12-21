@@ -7,6 +7,7 @@ import { Logo } from '@/components/ui/logo';
 import { BRAND, COVERAGE } from '@/constants/brand';
 import { ROUTES } from '@/constants/routes';
 import { Countdown } from './countdown';
+import { EarlyAccessRequest } from './early-access-request';
 import styles from './site-closed.module.css';
 import { WaitlistForm } from './waitlist-form';
 
@@ -122,6 +123,7 @@ export function SiteClosedScreen({ status }: { status: SiteStatus }) {
             >
               <h2 className="text-base font-bold text-ink sm:text-lg">Get notified at launch</h2>
               <WaitlistForm source="launch-page" showRole center />
+              <EarlyAccessRequest />
             </div>
           )}
 

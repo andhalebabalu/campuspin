@@ -20,6 +20,7 @@ import { Icon, type IconName } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import { siteAccessService } from '@/services/site-access.service';
+import { AccessRequestsPanel } from './access-requests-panel';
 import { AdminHeader, dateFormat, errorMessage } from './admin-ui';
 import { WaitlistPanel } from './waitlist-panel';
 
@@ -296,6 +297,20 @@ export function SiteAccessScreen() {
             </div>
           </Card>
         </form>
+
+        <AccessRequestsPanel
+          onAllowed={() => {
+            // Only the list changes: the mode form above may hold unsaved edits.
+            siteAccessService
+              .view()
+              .then((result) =>
+                setData((current) => (current ? { ...current, ips: result.data.ips } : current)),
+              )
+              .catch(() => {
+                /* the list catches up on the next visit */
+              });
+          }}
+        />
 
         <AllowedIps
           ips={data.ips}
