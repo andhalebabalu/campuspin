@@ -13,6 +13,7 @@ import { MessagesLink } from './messages-link';
 import { NotificationBell } from './notification-bell';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { ScrollProgress } from '@/components/motion/scroll-progress';
+import { JoinWaitlistButton } from '@/features/site-access/components/join-waitlist-button';
 
 type IconName = Parameters<typeof Icon>[0]['name'];
 
@@ -164,17 +165,18 @@ function AccountActions({ onNavigate }: { onNavigate?: () => void }) {
   }
   return (
     <div className="flex items-center gap-2">
+      <JoinWaitlistButton className="btn-primary !h-10 !px-5 !text-sm" onClick={onNavigate} />
       <Link
         href={ROUTES.signIn}
         onClick={onNavigate}
-        className="inline-flex h-10 items-center justify-center rounded-full border border-line bg-surface px-5 text-sm font-semibold text-primary-800 shadow-xs transition-colors hover:bg-subtle"
+        className="launched-only inline-flex h-10 items-center justify-center rounded-full border border-line bg-surface px-5 text-sm font-semibold text-primary-800 shadow-xs transition-colors hover:bg-subtle"
       >
         Log in
       </Link>
       <Link
         href={ROUTES.register}
         onClick={onNavigate}
-        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-accent-600 px-5 text-sm font-semibold text-white shadow-md shadow-accent-600/25 transition-colors hover:bg-accent-650"
+        className="launched-only inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-accent-600 px-5 text-sm font-semibold text-white shadow-md shadow-accent-600/25 transition-colors hover:bg-accent-650"
       >
         <Icon name="bell" className="size-4" />
         Get started

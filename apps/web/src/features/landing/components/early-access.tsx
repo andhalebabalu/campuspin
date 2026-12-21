@@ -1,16 +1,18 @@
+import Link from 'next/link';
 import { COVERAGE } from '@/constants/brand';
+import { ROUTES } from '@/constants/routes';
 import { Container, Eyebrow } from '@/features/landing/components/primitives';
 import { WaitlistForm } from '@/features/site-access/components/waitlist-form';
 
 /**
- * The closing band of the home page: early access for the first students. A real signup (the
- * launch waitlist), not a mailing-list promise: see Admin → Site access for the list.
+ * The closing band of the home page. Before launch: early access for the first students, a real
+ * signup (the launch waitlist, see Admin → Site access). After launch: create an account.
  */
 export function EarlyAccessSection() {
   return (
     <section aria-labelledby="early-title" className="section-y bg-ink text-white">
       <Container className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-        <div data-reveal className="flex flex-col gap-4">
+        <div data-reveal className="prelaunch-only flex flex-col gap-4">
           <Eyebrow dark>Early access</Eyebrow>
           <h2
             id="early-title"
@@ -23,8 +25,27 @@ export function EarlyAccessSection() {
             tell you the moment it opens. One message, no spam.
           </p>
         </div>
-        <div data-reveal className="w-full max-w-lg lg:justify-self-end">
+        <div data-reveal className="prelaunch-only w-full max-w-lg lg:justify-self-end">
           <WaitlistForm source="home" showRole dark submitLabel="Join waitlist" />
+        </div>
+
+        {/* After launch: the same band asks for an account instead. */}
+        <div data-reveal className="launched-only flex flex-col gap-4">
+          <Eyebrow dark>Get started</Eyebrow>
+          <h2 className="text-3xl leading-[1.15] font-extrabold tracking-tight !text-white sm:text-4xl lg:text-[2.75rem]">
+            Your campus, sorted in a minute.
+          </h2>
+          <p className="measure text-base leading-relaxed text-primary-100 sm:text-lg">
+            Free for students across {COVERAGE}. Pick your college and see what is around it.
+          </p>
+        </div>
+        <div data-reveal className="launched-only flex flex-wrap gap-3 lg:justify-self-end">
+          <Link href={ROUTES.registerStudent} data-magnetic className="btn-primary">
+            Create your free account
+          </Link>
+          <Link href={ROUTES.search} className="btn-on-dark">
+            Explore places
+          </Link>
         </div>
       </Container>
     </section>

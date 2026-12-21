@@ -5,6 +5,7 @@ import { Icon, type IconName } from '@/components/ui/icon';
 import { COVERAGE } from '@/constants/brand';
 import { ROUTES } from '@/constants/routes';
 import { CampusSearch } from '@/features/landing/components/campus-search';
+import { JoinWaitlistButton } from '@/features/site-access/components/join-waitlist-button';
 import { HeroPhone } from '@/features/landing/components/device-mockups';
 import {
   Container,
@@ -166,9 +167,10 @@ export function HeroSection({ colleges, stats }: { colleges: CollegeCard[]; stat
 
       <Container className="grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.02fr_1fr] lg:pt-14">
         <div className="flex min-w-0 animate-fade-up flex-col gap-6">
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary-200 bg-surface/90 px-3 py-1 text-xs font-semibold text-primary-800 shadow-xs">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-surface/90 px-3 py-1 text-xs font-semibold text-ink shadow-sm">
             <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
-            Launching 1 Jan 2027 · {COVERAGE}
+            <span className="prelaunch-only">Launching 1 Jan 2027 · {COVERAGE}</span>
+            <span className="launched-only">Now open in {COVERAGE}</span>
           </span>
           <h1
             id="hero-title"
@@ -185,10 +187,10 @@ export function HeroSection({ colleges, stats }: { colleges: CollegeCard[]; stat
             and timings. Plus a verified student community and a campus buy &amp; sell.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href={ROUTES.register} className={CTA_CLASSES}>
-              <Icon name="bell" className="size-4" />
-              Get Started for Free
+            <Link href={ROUTES.register} data-magnetic className={`launched-only ${CTA_CLASSES}`}>
+              Get started free
             </Link>
+            <JoinWaitlistButton />
             <Link href={ROUTES.features} className={CTA_OUTLINE_CLASSES}>
               Explore Features
               <Icon name="arrowRight" className="size-4" />

@@ -7,12 +7,17 @@ import {
   isAlwaysOpen,
   unknownStatus,
 } from '@/lib/site-access/gate';
+import { LAUNCH_COOKIE, LAUNCH_PREVIEW_COOKIE, isPreviewPath } from '@/lib/site-access/launch';
 
 /**
  * Site access gate (Admin → Site access). While the site is LAUNCHING or in MAINTENANCE, every
  * page is answered with the closed page ("Launching soon" with a countdown, or "Back soon")
  * before anything renders, unless the visitor's IP address is on the allowed list. The admin
  * panel and the legal pages always stay open, so staff can switch it back from anywhere.
+ *
+ * While LAUNCHING, the preview pages (home and the marketing pages, see lib/site-access/launch.ts)
+ * stay open for everyone, marked with the `cp_launch` cookie so their links into the platform open
+ * the "Get notified" dialog instead of this dead end. Maintenance closes them too.
  *
  * Runs before every page request except static files (see `config.matcher`).
  */
@@ -36,6 +41,25 @@ async function statusFor(ip: string | null): Promise<SiteStatus | null> {
   return status;
 }
 
+/** A cookie for the page's scripts (not httpOnly: the <head> script reads it), never past launch. */
+function setLaunchCookie(response: NextResponse, launchAt: string, session: boolean) {
+  const seconds = Math.floor((new Date(launchAt).getTime() - Date.now()) / 1000);
+  response.cookies.set(LAUNCH_COOKIE, launchAt, {
+    path: '/',
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    ...(session ? {} : { maxAge: Math.max(60, seconds) }),
+  });
+}
+
+/** `?preview=prelaunch` (on an allowed IP): see the home page the way visitors see it. */
+function previewChoice(request: NextRequest): 'on' | 'off' | null {
+  const value = request.nextUrl.searchParams.get('preview');
+  if (value === 'prelaunch') return 'on';
+  if (value === 'off') return 'off';
+  return request.cookies.get(LAUNCH_PREVIEW_COOKIE)?.value === '1' ? 'on' : null;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   // Nobody may hand the closed page a status of their own.
@@ -45,7 +69,34 @@ export async function proxy(request: NextRequest) {
   if (isAlwaysOpen(pathname)) return NextResponse.next({ request: { headers } });
 
   const status = (await statusFor(clientIpFrom(request.headers))) ?? unknownStatus();
-  if (status.open) return NextResponse.next({ request: { headers } });
+  const launchAt = status.mode === 'LAUNCHING' ? status.launchAt : null;
+
+  if (status.open) {
+    const response = NextResponse.next({ request: { headers } });
+    const preview = previewChoice(request);
+    if (preview === 'on' && isPreviewPath(pathname)) {
+      response.cookies.set(LAUNCH_PREVIEW_COOKIE, '1', { path: '/', sameSite: 'lax' });
+      setLaunchCookie(
+        response,
+        launchAt ?? new Date(Date.now() + 7 * 86_400_000).toISOString(),
+        true,
+      );
+    } else if (preview === 'off') {
+      response.cookies.delete(LAUNCH_PREVIEW_COOKIE);
+      response.cookies.delete(LAUNCH_COOKIE);
+    } else if (preview !== 'on' && request.cookies.has(LAUNCH_COOKIE)) {
+      // Launched (or this address was allowed meanwhile): the pre-launch view ends.
+      response.cookies.delete(LAUNCH_COOKIE);
+    }
+    return response;
+  }
+
+  // Before launch, the preview pages are open to everyone.
+  if (launchAt && isPreviewPath(pathname)) {
+    const response = NextResponse.next({ request: { headers } });
+    setLaunchCookie(response, launchAt, false);
+    return response;
+  }
 
   // Header values must be plain ASCII; the message may hold any text.
   headers.set(SITE_STATUS_HEADER, encodeURIComponent(JSON.stringify(status)));

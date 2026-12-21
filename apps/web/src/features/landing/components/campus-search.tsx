@@ -9,6 +9,7 @@ import { CollegePicker, type PickedCollege } from '@/features/colleges/component
 import { IconChip } from '@/features/landing/components/primitives';
 import { QUICK_CATEGORIES } from '@/features/landing/lib/landing-content';
 import { searchHref } from '@/features/search/lib/search-filters';
+import { gatedNavigation } from '@/lib/site-access/launch';
 
 const FIELD =
   'h-14 w-full rounded-lg border border-line bg-surface text-sm text-ink placeholder:text-muted';
@@ -35,7 +36,9 @@ export function CampusSearch({ colleges }: { colleges: CollegeCard[] }) {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    router.push(searchHref({ q: q.trim(), college }));
+    const href = searchHref({ q: q.trim(), college });
+    if (gatedNavigation(href)) return;
+    router.push(href);
   }
 
   return (

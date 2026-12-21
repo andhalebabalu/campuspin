@@ -624,3 +624,52 @@
     background-size: 100% 1px;
   }
 }
+
+/*
+ * Pre-launch variants (lib/site-access/launch.ts): `<html data-prelaunch>` is set by a <head>
+ * script before the first paint, so the right variant shows at once and nothing shifts.
+ */
+html:not([data-prelaunch]) .prelaunch-only,
+html[data-prelaunch] .launched-only {
+  display: none !important;
+}
+
+/* An open modal dialog locks the page behind it. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* The "Get notified" dialog (LaunchGate): a centred card that fades and rises in. */
+.launch-dialog {
+  width: min(100% - 2rem, 30rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+}
+.launch-dialog::backdrop {
+  background: rgb(5 47 99 / 0.45);
+  backdrop-filter: blur(2px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .launch-dialog[open] {
+    animation: dialog-in var(--dur-ui) var(--ease);
+  }
+  .launch-dialog[open]::backdrop {
+    animation: backdrop-in var(--dur-ui) var(--ease);
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}

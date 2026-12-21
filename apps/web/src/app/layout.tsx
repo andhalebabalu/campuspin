@@ -9,6 +9,8 @@ import { ScrollReveal } from '@/components/motion/scroll-reveal';
 import { SpotlightEffects } from '@/components/motion/spotlight-effects';
 import { ToastProvider } from '@/components/ui/toast';
 import { BRAND } from '@/constants/brand';
+import { LaunchGate } from '@/features/site-access/components/launch-gate';
+import { PRELAUNCH_SCRIPT } from '@/lib/site-access/launch';
 import { VisitTracker } from '@/lib/analytics/visit-tracker';
 import { SessionProvider } from '@/lib/auth/session-context';
 import { env } from '@/lib/env';
@@ -45,10 +47,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
       className={`${inter.variable} ${jakarta.variable} ${caveat.variable}`}
     >
+      <head>
+        {/* Before the first paint: marks <html> for the pre-launch view (no flash, no shift). */}
+        <script dangerouslySetInnerHTML={{ __html: PRELAUNCH_SCRIPT }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <SessionProvider>
           <ToastProvider>
             <VisitTracker />
+            <LaunchGate />
             <ScrollReveal />
             <SpotlightEffects />
             <SiteChrome>

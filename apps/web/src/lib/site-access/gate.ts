@@ -17,8 +17,23 @@ export function clientIpFrom(headers: Headers): string | null {
 /** Request header the gate uses to hand the status to the closed page. */
 export const SITE_STATUS_HEADER = 'x-campuspin-site-status';
 
-/** Paths that are never closed: staff must always reach the admin panel to switch it back. */
-const ALWAYS_OPEN = ['/admin', '/site-closed', '/site-ip', '/privacy', '/terms', '/grievance'];
+/**
+ * Paths that are never closed: staff must always reach the admin panel to switch it back, and
+ * every legal page (privacy, terms, refunds, cookies, community rules, grievance, contact) stays
+ * readable for anyone.
+ */
+const ALWAYS_OPEN = [
+  '/admin',
+  '/site-closed',
+  '/site-ip',
+  '/privacy',
+  '/terms',
+  '/grievance',
+  '/refund-policy',
+  '/cookie-policy',
+  '/community-guidelines',
+  '/contact',
+];
 
 export function isAlwaysOpen(pathname: string): boolean {
   return ALWAYS_OPEN.some((path) => pathname === path || pathname.startsWith(`${path}/`));
