@@ -50,7 +50,7 @@ export function SearchHero({ area }: { area: { name: string; city: string } | nu
             <span className="mb-6 flex max-w-52 flex-col rounded-xl bg-surface/95 px-3.5 py-2 text-sm shadow-lg ring-1 ring-line">
               <span className="font-bold text-primary-800">College Area</span>
               <span className="line-clamp-2 text-body">
-                {area ? `${area.name}, ${area.city}` : 'Ahilyanagar & Pune'}
+                {area ? `${area.name}, ${area.city}` : 'Pune, Nashik & Ahilyanagar'}
               </span>
             </span>
           </div>

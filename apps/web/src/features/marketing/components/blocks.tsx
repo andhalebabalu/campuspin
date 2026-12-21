@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CountUp } from '@/components/motion/count-up';
-import { MapNetwork } from '@/components/motion/map-network';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Container, CTA_CLASSES, stagger } from '@/features/landing/components/primitives';
 import { CATEGORY_TONES, type CategoryTone } from '@/features/places/lib/category-visual';
@@ -193,7 +192,7 @@ export function Heading({
   );
 }
 
-/** The dark closing band on every marketing page, with the living map behind it. */
+/** The closing band on every marketing page: solid navy, one brand-green button. */
 export function ClosingCta({
   title,
   lead,
@@ -206,31 +205,23 @@ export function ClosingCta({
   secondary?: { href: string; label: string };
 }) {
   return (
-    <section className="py-16 lg:py-20">
+    <section className="section-y">
       <Container>
         <div
           data-reveal
-          className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-primary-900 via-primary-800 to-accent-700 px-6 py-14 text-center text-white sm:px-12"
+          className="rounded-3xl bg-ink px-6 py-16 text-center text-white sm:px-12 lg:py-20"
         >
-          <MapNetwork tone="dark" className="-z-10" />
-          <div
-            aria-hidden="true"
-            className="absolute -top-24 -right-16 -z-10 size-80 animate-blob rounded-full bg-accent-400/25 blur-3xl"
-          />
-          <h2 className="mx-auto max-w-2xl text-3xl leading-tight font-extrabold sm:text-4xl">
+          <h2 className="mx-auto max-w-2xl text-3xl leading-tight font-extrabold tracking-tight !text-white sm:text-4xl">
             {title}
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-primary-100">{lead}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href={primary.href} className={CTA_CLASSES}>
+            <Link href={primary.href} data-magnetic className={CTA_CLASSES}>
               {primary.label}
-              <Icon name="arrowRight" className="size-4" />
+              <Icon name="arrowRight" data-arrow className="size-4" />
             </Link>
             {secondary && (
-              <Link
-                href={secondary.href}
-                className="inline-flex h-12 items-center justify-center rounded-lg border border-white/50 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-              >
+              <Link href={secondary.href} className="btn-on-dark">
                 {secondary.label}
               </Link>
             )}

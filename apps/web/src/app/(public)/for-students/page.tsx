@@ -140,7 +140,7 @@ const FAQ = [
   },
   {
     q: 'Which colleges are on CampusPin?',
-    a: 'Colleges across Ahilyanagar (Ahmednagar) district and Pune, from the official government lists. Search for yours on the Colleges page.',
+    a: 'Colleges across Pune, Nashik and Ahilyanagar (Ahmednagar) districts, from the official government lists. Search for yours on the Colleges page.',
   },
   {
     q: 'Why do I need to verify my college?',

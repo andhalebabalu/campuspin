@@ -101,7 +101,7 @@ export default async function AboutPage() {
               { value: colleges?.meta?.total ?? 0, label: 'colleges' },
               { value: places?.meta?.total ?? 0, label: 'places around them' },
               { value: categoryCount, label: 'kinds of places' },
-              { value: 2, suffix: '', label: 'districts: Ahilyanagar & Pune' },
+              { value: 3, suffix: '', label: 'districts: Pune, Nashik & Ahilyanagar' },
             ]}
           />
         </Container>
@@ -124,9 +124,9 @@ export default async function AboutPage() {
               minutes. Freshers don&rsquo;t. CampusPin is that senior, for everyone.
             </p>
             <p>
-              We started in Ahilyanagar (Ahmednagar) district and Pune, college by college, with the
-              places around each one and the distance from its gate. Local businesses get a page and
-              the tools to serve students, free to start.
+              We started in Pune, Nashik and Ahilyanagar (Ahmednagar) districts, college by college,
+              with the places around each one and the distance from its gate. Local businesses get a
+              page and the tools to serve students, free to start.
             </p>
           </div>
         </Container>

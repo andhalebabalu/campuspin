@@ -13,7 +13,7 @@ import { BRAND } from '@/constants/brand';
 
 export const metadata: Metadata = {
   title: 'Colleges',
-  description: `Discover colleges in Pune and Ahmednagar districts on ${BRAND.name}, and everything a student needs around them.`,
+  description: `Discover colleges in Pune, Nashik and Ahilyanagar (Ahmednagar) districts on ${BRAND.name}, and everything a student needs around them.`,
 };
 
 const SORTS: ReadonlyArray<DirectoryQuery['sort']> = ['relevance', 'name', 'popular', 'newest'];

@@ -169,7 +169,7 @@ export default async function ForBusinessesPage() {
               stats={[
                 { value: collegeCount, label: 'colleges on CampusPin' },
                 { value: placeCount, label: 'places listed' },
-                { value: 2, suffix: '', label: 'districts: Ahilyanagar & Pune' },
+                { value: 3, suffix: '', label: 'districts: Pune, Nashik & Ahilyanagar' },
                 { text: '₹0', label: 'to get started' },
               ]}
             />
