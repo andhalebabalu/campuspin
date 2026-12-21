@@ -9,6 +9,7 @@ import {
   isPrelaunch,
   launchAt,
 } from '@/lib/site-access/launch';
+import { useFocusLoop } from '@/lib/focus-loop';
 import { WaitlistForm } from './waitlist-form';
 
 const DAY = new Intl.DateTimeFormat('en-IN', {
@@ -49,6 +50,7 @@ function gatedLink(event: MouseEvent): HTMLAnchorElement | null {
  */
 export function LaunchGate() {
   const dialog = useRef<HTMLDialogElement>(null);
+  useFocusLoop(dialog);
   const [day, setDay] = useState('soon');
   // A new key each time it opens: the form starts fresh (or shows "already on the list").
   const [openCount, setOpenCount] = useState(0);

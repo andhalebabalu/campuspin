@@ -673,3 +673,41 @@ html:has(dialog[open]) {
     opacity: 0;
   }
 }
+
+/* The phone menu (Navbar): a full-height sheet whose links rise in 40ms apart. */
+.mobile-sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+}
+.mobile-sheet::backdrop {
+  background: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-sheet[open] {
+    animation: sheet-in var(--dur-ui) var(--ease);
+  }
+  .mobile-sheet[open] .sheet-item {
+    animation: sheet-item-in 0.4s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 40ms + 80ms);
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
