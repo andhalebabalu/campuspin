@@ -30,8 +30,8 @@ function atLeast(value: number): string {
 
 function Stat({ icon, value, label }: { icon: IconName; value: string; label: string }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <span className="flex size-10 items-center justify-center rounded-full bg-brand-tint text-ink">
+    <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-tint text-ink sm:size-10">
         <Icon name={icon} className="size-5" />
       </span>
       <span className="flex flex-col leading-tight">
@@ -128,7 +128,8 @@ export function HeroSection({ colleges, stats }: { colleges: CollegeCard[]; stat
             </Link>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-4 pt-1">
+          {/* Three across on a phone, a row with room to breathe from 640px. */}
+          <div className="grid grid-cols-3 gap-3 pt-1 sm:flex sm:flex-wrap sm:items-center sm:gap-x-7 sm:gap-y-4">
             {stats.places !== null && stats.places > 0 && (
               <Stat icon="store" value={atLeast(stats.places)} label="Nearby Places" />
             )}
@@ -139,7 +140,8 @@ export function HeroSection({ colleges, stats }: { colleges: CollegeCard[]; stat
           </div>
         </div>
 
-        <div data-hero-visual>
+        {/* Decoration only: below 1024px it would push the search a screen down. */}
+        <div data-hero-visual className="hidden lg:block">
           <Tilt max={6}>
             <HeroVisual />
           </Tilt>
