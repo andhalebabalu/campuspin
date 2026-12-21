@@ -112,7 +112,7 @@ export function SearchPageClient({
   selectedCollege = null,
 }: SearchPageClientProps) {
   const router = useRouter();
-  const ids = { category: useId(), min: useId(), max: useId(), rating: useId(), sort: useId() };
+  const ids = { category: useId(), min: useId(), max: useId(), rating: useId(), filters: useId() };
   const savedIds = useSavedPlaceIds();
 
   const [qInput, setQInput] = useState(initialApplied.q);
@@ -123,6 +123,8 @@ export function SearchPageClient({
   const [places, setPlaces] = useState(initialPlaces);
   const [meta, setMeta] = useState(initialMeta);
   const [view, setView] = useState<'grid' | 'map'>('grid');
+  /** Phones fold the extra filters away so the results start on the first screen. */
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>(
     initialError ? 'error' : 'idle',
   );
@@ -191,6 +193,13 @@ export function SearchPageClient({
   }
 
   const collegeName = applied.college ? pickedCollege?.name : null;
+  const activeFilters = [
+    applied.category,
+    applied.minPrice,
+    applied.maxPrice,
+    applied.minRating,
+    applied.verified ? 'yes' : '',
+  ].filter(Boolean).length;
   const sortSelect = (id?: string) => (
     <select
       id={id}
@@ -247,14 +256,37 @@ export function SearchPageClient({
           />
           <button
             type="submit"
-            className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-primary-600 px-8 text-sm font-semibold text-white shadow-md shadow-primary-600/25 transition-colors hover:bg-primary-700"
+            className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-brand px-8 text-sm font-semibold text-white shadow-md shadow-brand/25 transition-colors hover:bg-brand-hover"
           >
             Search Places
             <Icon name="arrowRight" className="size-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr_1.3fr_auto]">
+        <button
+          type="button"
+          onClick={() => setFiltersOpen((open) => !open)}
+          aria-expanded={filtersOpen}
+          aria-controls={ids.filters}
+          className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink md:hidden"
+        >
+          <Icon name="filter" className="size-4" />
+          {filtersOpen ? 'Hide filters' : 'Filters'}
+          {activeFilters > 0 && (
+            <span className="inline-flex size-5 items-center justify-center rounded-full bg-brand text-xs text-white">
+              {activeFilters}
+            </span>
+          )}
+          <Icon
+            name="chevronDown"
+            className={`size-4 text-muted transition-transform ${filtersOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
+
+        <div
+          id={ids.filters}
+          className={`${filtersOpen ? 'grid' : 'hidden'} grid-cols-2 gap-3 md:grid md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr_auto]`}
+        >
           <div className="col-span-2 md:col-span-1">
             <FilterBox
               icon={<Icon name="grid" className="size-4" />}
@@ -332,13 +364,6 @@ export function SearchPageClient({
               ))}
             </select>
           </FilterBox>
-          <FilterBox
-            icon={<Icon name="filter" className="size-4" />}
-            label="Sort by"
-            htmlFor={ids.sort}
-          >
-            {sortSelect(ids.sort)}
-          </FilterBox>
           <label className="flex h-14 cursor-pointer items-center gap-2.5 px-2 text-sm font-medium text-ink">
             <input
               type="checkbox"
@@ -393,9 +418,17 @@ export function SearchPageClient({
           <button
             type="button"
             onClick={() => {
-              const select = document.getElementById(ids.category) as HTMLSelectElement | null;
-              select?.focus();
-              select?.showPicker?.();
+              // On a phone the list may be folded away: open it first, then focus it.
+              setFiltersOpen(true);
+              requestAnimationFrame(() => {
+                const select = document.getElementById(ids.category) as HTMLSelectElement | null;
+                select?.focus();
+                try {
+                  select?.showPicker?.();
+                } catch {
+                  // Some browsers refuse; the focused list still opens with a tap.
+                }
+              });
             }}
             className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold whitespace-nowrap text-ink shadow-xs transition-colors hover:border-primary-200"
           >
@@ -447,7 +480,7 @@ export function SearchPageClient({
                 </button>
               ))}
             </div>
-            <div className="relative hidden h-11 items-center rounded-xl border border-line bg-surface pr-3 pl-3.5 sm:flex">
+            <div className="relative flex h-11 items-center rounded-xl border border-line bg-surface pr-3 pl-3.5">
               <label htmlFor="results-sort" className="sr-only">
                 Sort results
               </label>
@@ -467,9 +500,9 @@ export function SearchPageClient({
             onRetry={() => setRetryCount((n) => n + 1)}
           />
         ) : status === 'loading' ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {Array.from({ length: 8 }, (_, index) => (
-              <PlaceCardSkeleton key={index} />
+              <PlaceCardSkeleton key={index} layout="list" />
             ))}
           </div>
         ) : places.length === 0 ? (
@@ -480,10 +513,10 @@ export function SearchPageClient({
         ) : view === 'map' ? (
           <ResultsMap places={places} />
         ) : (
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {places.map((place) => (
               <li key={place.id}>
-                <PlaceCard place={place} saved={savedIds.has(place.id)} />
+                <PlaceCard place={place} saved={savedIds.has(place.id)} layout="list" />
               </li>
             ))}
           </ul>

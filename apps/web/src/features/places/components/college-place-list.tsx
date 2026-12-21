@@ -175,9 +175,9 @@ export function CollegePlaceList({
           onRetry={() => setRetryCount((n) => n + 1)}
         />
       ) : status === 'loading' ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {Array.from({ length: 3 }, (_, index) => (
-            <PlaceCardSkeleton key={index} />
+            <PlaceCardSkeleton key={index} layout="list" />
           ))}
         </div>
       ) : places.length === 0 ? (
@@ -193,9 +193,14 @@ export function CollegePlaceList({
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {places.map((place) => (
-              <PlaceCard key={place.id} place={place} saved={savedIds.has(place.id)} />
+              <PlaceCard
+                key={place.id}
+                place={place}
+                saved={savedIds.has(place.id)}
+                layout="list"
+              />
             ))}
           </div>
 

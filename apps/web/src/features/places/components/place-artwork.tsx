@@ -6,7 +6,8 @@ import { categoryVisual } from '@/features/places/lib/category-visual';
  * with the category's outline icon (never a stock photo that could be mistaken for the place,
  * and no per-category colours). Pure CSS/SVG: sharp at any size, nothing to download.
  *
- * `size="hero"` is the big business-page cover; `"card"` fills a list card. `seed` is accepted for
+ * `size="hero"` is the big business-page cover; `"card"` fills a list card; `"fluid"` is a small
+ * phone thumbnail that grows into the card size from 640px. `seed` is accepted for
  * older call sites; every placeholder now looks the same on purpose.
  */
 export function PlaceArtwork({
@@ -18,7 +19,7 @@ export function PlaceArtwork({
   categorySlug: string | null | undefined;
   categoryName?: string | null | undefined;
   seed?: string;
-  size?: 'card' | 'hero';
+  size?: 'card' | 'hero' | 'fluid';
   className?: string;
 }) {
   const { icon } = categoryVisual(categorySlug);
@@ -32,10 +33,13 @@ export function PlaceArtwork({
     >
       <span
         className={`flex items-center justify-center rounded-xl bg-surface text-ink shadow-sm ring-1 ring-border ${
-          hero ? 'size-20 sm:size-24' : 'size-14'
+          hero ? 'size-20 sm:size-24' : size === 'fluid' ? 'size-10 sm:size-14' : 'size-14'
         }`}
       >
-        <Icon name={icon} className={hero ? 'size-9 sm:size-10' : 'size-6'} />
+        <Icon
+          name={icon}
+          className={hero ? 'size-9 sm:size-10' : size === 'fluid' ? 'size-5 sm:size-6' : 'size-6'}
+        />
       </span>
       {categoryName && (
         <span className={`font-medium text-muted ${hero ? 'text-sm' : 'text-xs'}`}>
