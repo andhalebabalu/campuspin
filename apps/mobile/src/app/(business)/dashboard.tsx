@@ -105,7 +105,8 @@ export default function Dashboard() {
               { label: 'Daily menu', icon: 'restaurant', tint: 'green', href: '/business/menu' },
               { label: 'Food menu', icon: 'fast-food', tint: 'rose', href: '/business/food-menu' },
               { label: 'Offers', icon: 'pricetag', tint: 'green', href: '/business/offers' },
-              { label: 'QR codes', icon: 'qr-code', tint: 'violet', href: '/business/qr-codes' },
+              { label: 'Review QR', icon: 'qr-code', tint: 'violet', href: '/business/review-qr' },
+              { label: 'Order QR', icon: 'scan', tint: 'slate', href: '/business/qr-codes' },
               { label: 'Services', icon: 'options', tint: 'blue', href: '/business/services' },
               { label: 'Reviews', icon: 'star', tint: 'teal', href: '/reviews' },
             ]}

@@ -2,7 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { Stars } from '@/components/stars';
-import { AppText, Badge, Card, EmptyState, ErrorState, ListSkeleton, TabHeader } from '@/components/ui';
+import { AppText, Badge, Button, Card, EmptyState, ErrorState, ListSkeleton, TabHeader } from '@/components/ui';
 import { formatDate } from '@/lib/format';
 import { businessService } from '@/services/business.service';
 import { colors, space } from '@/theme/tokens';
@@ -21,7 +21,20 @@ export default function BusinessReviews() {
 
   return (
     <View style={styles.root}>
-      <TabHeader title="Reviews" subtitle="What students say about your places" />
+      <TabHeader
+        title="Reviews"
+        subtitle="What students say about your places"
+        right={
+          <Button
+            title="Review QR"
+            icon="qr-code-outline"
+            size="sm"
+            variant="secondary"
+            fullWidth={false}
+            onPress={() => router.push('/business/review-qr')}
+          />
+        }
+      />
       {query.isPending ? (
         <ListSkeleton />
       ) : query.isError ? (
@@ -41,8 +54,8 @@ export default function BusinessReviews() {
               icon="star-outline"
               title="No reviews yet"
               message="Put your review QR code on the counter: students scan it and rate you in seconds."
-              actionLabel="Go to my listings"
-              onAction={() => router.navigate('/dashboard')}
+              actionLabel="Get my review QR code"
+              onAction={() => router.push('/business/review-qr')}
             />
           }
           renderItem={({ item }) => (
