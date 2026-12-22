@@ -1,8 +1,12 @@
 import { COMMUNITY_CATEGORY_LABELS, type CommunityPost } from '@platform/contracts';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { PhotoViewer } from '@/components/photo-viewer';
 import { AppText, Avatar, Badge, Icon } from '@/components/ui';
 import { eventTime, timeAgo } from '@/lib/format';
+import { mediaUrl } from '@/lib/media';
 import { colors, radius, shadows, space } from '@/theme/tokens';
 import { CATEGORY_META } from './meta';
 
@@ -26,7 +30,8 @@ export function PostCard({ post }: { post: CommunityPost }) {
         <Badge label={COMMUNITY_CATEGORY_LABELS[post.category]} tint={meta.tint} icon={meta.icon} />
       </View>
       {post.title ? <AppText variant="subheading">{post.title}</AppText> : null}
-      <AppText numberOfLines={4}>{post.body}</AppText>
+      {post.body ? <AppText numberOfLines={4}>{post.body}</AppText> : null}
+      {post.imageUrl ? <PostPhoto url={post.imageUrl} height={180} /> : null}
       {post.event ? <EventBox event={post.event} /> : null}
       <View style={styles.foot}>
         <View style={styles.stat}>
@@ -45,6 +50,37 @@ export function PostCard({ post }: { post: CommunityPost }) {
         ) : null}
       </View>
     </Pressable>
+  );
+}
+
+/**
+ * The photo of a post or chat message. With `zoomable` a tap opens it full screen; without, the tap
+ * goes to whatever the photo sits in (a card that opens the post).
+ */
+export function PostPhoto({
+  url,
+  height = 220,
+  width,
+  zoomable = false,
+}: {
+  url: string;
+  height?: number;
+  /** Needed inside a bubble that sizes to its content; elsewhere the photo is full width. */
+  width?: number;
+  zoomable?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const image = (
+    <Image source={{ uri: mediaUrl(url) }} style={[styles.photo, { height }, width ? { width } : null]} contentFit="cover" transition={150} accessibilityLabel="Photo" />
+  );
+  if (!zoomable) return image;
+  return (
+    <>
+      <Pressable accessibilityRole="imagebutton" accessibilityLabel="Open photo" onPress={() => setOpen(true)}>
+        {image}
+      </Pressable>
+      <PhotoViewer url={open ? url : null} onClose={() => setOpen(false)} />
+    </>
   );
 }
 
@@ -75,6 +111,7 @@ const styles = StyleSheet.create({
     ...shadows.sm,
   },
   pressed: { opacity: 0.92 },
+  photo: { width: '100%', borderRadius: radius.md, backgroundColor: colors.subtle },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   flex: { flex: 1 },
   foot: { flexDirection: 'row', gap: space.lg, marginTop: space.xs },

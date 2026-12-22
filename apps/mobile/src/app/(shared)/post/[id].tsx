@@ -28,7 +28,7 @@ import {
   type IconName,
 } from '@/components/ui';
 import { CATEGORY_META } from '@/features/community/meta';
-import { EventBox } from '@/features/community/post-card';
+import { EventBox, PostPhoto } from '@/features/community/post-card';
 import { errorMessage, isApiError } from '@/lib/errors';
 import { timeAgo } from '@/lib/format';
 import { useUser } from '@/lib/session';
@@ -184,7 +184,8 @@ export default function PostScreen() {
               </View>
             ) : null}
             {post.title ? <AppText variant="heading">{post.title}</AppText> : null}
-            <AppText color={colors.ink}>{post.body}</AppText>
+            {post.body ? <AppText color={colors.ink}>{post.body}</AppText> : null}
+            {post.imageUrl ? <PostPhoto url={post.imageUrl} height={260} zoomable /> : null}
             {post.event ? <EventBox event={post.event} /> : null}
             <AppText variant="caption">
               {timeAgo(post.createdAt)}

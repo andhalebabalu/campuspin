@@ -21,8 +21,10 @@ import { Icon } from '@/components/ui/icon';
 import { ROUTES } from '@/constants/routes';
 import { useSession } from '@/lib/auth/session-context';
 import { eventTime } from '@/lib/format/time';
+import { CHAT_PHOTO, compressImage } from '@/lib/images/compress-image';
 import { communityService } from '@/services/community.service';
 import { safetyService } from '@/services/safety.service';
+import { uploadsService } from '@/services/uploads.service';
 import { SECTION_HINTS } from '../sections';
 import { CATEGORY_ICONS } from './post-card';
 
@@ -649,8 +651,29 @@ function Bubble({
             <span className="line-clamp-2 block text-xs text-body">{message.replyTo.excerpt}</span>
           </button>
         )}
+        {message.imageUrl && (
+          <a
+            href={message.imageUrl}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(event) => event.stopPropagation()}
+            className="mb-1 block overflow-hidden rounded-xl bg-subtle"
+            aria-label="Open photo in full size"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded photo on the API host */}
+            <img
+              src={message.imageUrl}
+              alt="Photo"
+              loading="lazy"
+              // A fixed size, so the chat does not jump when the photo arrives after scrolling to the end.
+              width={288}
+              height={224}
+              className="h-56 w-72 max-w-full object-cover"
+            />
+          </a>
+        )}
         {message.title && <p className="font-semibold">{message.title}</p>}
-        <p className="whitespace-pre-line break-words">{message.body}</p>
+        {message.body && <p className="whitespace-pre-line break-words">{message.body}</p>}
         {message.event && (
           <p className="mt-1.5 flex flex-wrap gap-x-3 rounded-md bg-accent-50 px-2 py-1 text-xs text-ink">
             <span className="inline-flex items-center gap-1">
@@ -726,23 +749,53 @@ function Composer({
   const [place, setPlace] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // Uploaded as soon as it is picked; `url` is set once the API has stored it.
+  const [photo, setPhoto] = useState<{ preview: string; url: string | null } | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (replyTo) inputRef.current?.focus();
   }, [replyTo]);
 
+  // Free the preview's memory when it is replaced or the composer goes away.
+  useEffect(() => {
+    const preview = photo?.preview;
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [photo?.preview]);
+
+  const uploading = photo !== null && photo.url === null;
+
+  async function addPhoto(file: File | undefined) {
+    if (!file) return;
+    setProblem(null);
+    const preview = URL.createObjectURL(file);
+    setPhoto({ preview, url: null });
+    try {
+      const result = await uploadsService.uploadImage(await compressImage(file, CHAT_PHOTO));
+      setPhoto((current) =>
+        current?.preview === preview ? { ...current, url: result.data.url } : current,
+      );
+    } catch (caught) {
+      setPhoto(null);
+      setProblem(caught instanceof ApiClientError ? caught.message : 'Could not upload the photo.');
+    }
+  }
+
   async function send(event?: FormEvent) {
     event?.preventDefault();
     const text = body.trim();
-    if (!text || busy) return;
+    if ((!text && !photo?.url) || busy || uploading) return;
     setBusy(true);
     setProblem(null);
     try {
       const result = await communityService.create({
         category,
         visibility: 'COLLEGE_ONLY',
-        body: text,
+        ...(text ? { body: text } : {}),
+        ...(photo?.url ? { imageUrl: photo.url } : {}),
         ...(replyTo ? { replyToId: replyTo.id } : {}),
         ...(category === 'EVENT' && withEvent && startsAt
           ? { eventStartsAt: new Date(startsAt).toISOString() }
@@ -753,6 +806,7 @@ function Composer({
       });
       onSent(result.data);
       setBody('');
+      setPhoto(null);
       setWithEvent(false);
       setStartsAt('');
       setPlace('');
@@ -772,7 +826,7 @@ function Composer({
             <p className="text-xs font-semibold text-primary-700">
               Replying to {replyTo.mine ? 'yourself' : replyTo.author.displayName}
             </p>
-            <p className="truncate text-xs text-body">{replyTo.body}</p>
+            <p className="truncate text-xs text-body">{replyTo.body || 'Photo'}</p>
           </div>
           <button type="button" onClick={onCancelReply} aria-label="Cancel reply">
             <Icon name="close" className="size-4 text-muted" />
@@ -802,8 +856,55 @@ function Composer({
           </label>
         </div>
       )}
+      {photo && (
+        <div className="mb-2 flex items-center gap-3 rounded-lg bg-subtle p-1.5">
+          <span className="relative size-14 shrink-0 overflow-hidden rounded-md">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a local preview (blob: URL) */}
+            <img src={photo.preview} alt="" className="size-full object-cover" />
+            {uploading && (
+              <span className="absolute inset-0 flex items-center justify-center bg-ink/40">
+                <span className="size-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              </span>
+            )}
+          </span>
+          <p className="min-w-0 flex-1 text-xs text-body" aria-live="polite">
+            {uploading ? 'Uploading photo…' : 'Photo ready. Add a caption or send.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => setPhoto(null)}
+            aria-label="Remove photo"
+            className="inline-flex size-8 items-center justify-center rounded-full hover:bg-surface"
+          >
+            <Icon name="close" className="size-4 text-muted" />
+          </button>
+        </div>
+      )}
       {problem && <p className="mb-1 text-xs text-danger-700">{problem}</p>}
       <div className="flex items-end gap-2">
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden
+          onChange={(event) => {
+            void addPhoto(event.target.files?.[0]);
+            event.target.value = '';
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          disabled={busy || uploading}
+          aria-label="Add a photo"
+          className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full disabled:opacity-50 ${
+            photo ? 'bg-primary-50 text-primary-700' : 'text-muted hover:bg-subtle'
+          }`}
+        >
+          <Icon name="image" className="size-5" />
+        </button>
         {category === 'EVENT' && (
           <button
             type="button"
@@ -842,7 +943,7 @@ function Composer({
         />
         <button
           type="submit"
-          disabled={busy || !body.trim()}
+          disabled={busy || uploading || (!body.trim() && !photo?.url)}
           aria-label="Send"
           className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-success-600 text-white hover:bg-success-700 disabled:opacity-50"
         >

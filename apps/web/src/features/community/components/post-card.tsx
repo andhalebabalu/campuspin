@@ -70,7 +70,20 @@ export function PostCard({ post }: { post: CommunityPost }) {
         {post.title && (
           <h2 className="text-lg font-bold text-ink group-hover:text-action">{post.title}</h2>
         )}
-        <p className="line-clamp-4 whitespace-pre-line text-sm text-body">{post.body}</p>
+        {post.body && (
+          <p className="line-clamp-4 whitespace-pre-line text-sm text-body">{post.body}</p>
+        )}
+        {post.imageUrl && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded photo on the API host */}
+            <img
+              src={post.imageUrl}
+              alt="Photo"
+              loading="lazy"
+              className="mt-1 max-h-72 w-full rounded-lg bg-subtle object-cover"
+            />
+          </>
+        )}
       </Link>
       {post.event && <EventBox event={post.event} />}
       <div className="flex items-center gap-4 border-t border-line pt-3 text-sm text-muted">

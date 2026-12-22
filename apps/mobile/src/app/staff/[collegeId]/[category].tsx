@@ -25,6 +25,7 @@ import {
   useToast,
 } from '@/components/ui';
 import { CATEGORY_META } from '@/features/community/meta';
+import { PostPhoto } from '@/features/community/post-card';
 import { errorMessage } from '@/lib/errors';
 import { clockTime, dayLabel, plural } from '@/lib/format';
 import { adminService } from '@/services/admin.service';
@@ -319,7 +320,8 @@ function Message({ post, onLongPress }: { post: AdminCommunityPost; onLongPress:
           ) : null}
         </View>
         {post.title ? <AppText variant="bodyStrong">{post.title}</AppText> : null}
-        <AppText color={colors.ink}>{post.body}</AppText>
+        {post.imageUrl ? <PostPhoto url={post.imageUrl} height={190} width={230} zoomable /> : null}
+        {post.body ? <AppText color={colors.ink}>{post.body}</AppText> : null}
         {post.moderationNote ? (
           <AppText variant="caption" color={colors.body}>
             Note: {post.moderationNote}

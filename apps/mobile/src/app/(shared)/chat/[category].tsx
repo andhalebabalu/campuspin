@@ -9,9 +9,11 @@ import {
 } from '@platform/contracts';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   AppState,
   FlatList,
@@ -23,6 +25,8 @@ import {
 } from 'react-native';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { ChatHeader, Composer, DaySeparator, ReplyPreview } from '@/components/chat';
+import { CHAT_PHOTO, pickPhoto, toLocalFile } from '@/components/photo-picker';
+import { PhotoViewer } from '@/components/photo-viewer';
 import { ReportSheet } from '@/components/report-sheet';
 import {
   AppText,
@@ -39,9 +43,11 @@ import { CATEGORY_META } from '@/features/community/meta';
 import { writeSeen } from '@/features/community/seen';
 import { errorMessage } from '@/lib/errors';
 import { clockTime, dayLabel, eventTime } from '@/lib/format';
+import { mediaUrl } from '@/lib/media';
 import { useUser } from '@/lib/session';
 import { communityService } from '@/services/community.service';
 import { safetyService } from '@/services/safety.service';
+import { uploadsService } from '@/services/uploads.service';
 import { colors, palette, radius, space, tints } from '@/theme/tokens';
 
 const POLL_MS = 6_000;
@@ -85,6 +91,7 @@ function ChatPane({ category }: { category: CommunityCategory }) {
   const [replyTo, setReplyTo] = useState<CommunityPost | null>(null);
   const [menuFor, setMenuFor] = useState<CommunityPost | null>(null);
   const [reporting, setReporting] = useState<CommunityPost | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
 
   const fetchLatest = useCallback(
     (signal?: AbortSignal) => communityService.feed({ scope: 'college', category, limit: PAGE }, signal),
@@ -252,6 +259,7 @@ function ChatPane({ category }: { category: CommunityCategory }) {
                       setMenuFor(item);
                     }}
                     onDoubleTap={() => void toggleLike(item)}
+                    onOpenPhoto={setViewing}
                   />
                 </View>
               );
@@ -288,15 +296,27 @@ function ChatPane({ category }: { category: CommunityCategory }) {
                 setMenuFor(null);
               }}
             />
-            <SheetOption
-              icon="copy-outline"
-              label="Copy text"
-              onPress={() => {
-                void Clipboard.setStringAsync(menuFor.body);
-                setMenuFor(null);
-                toast('Copied');
-              }}
-            />
+            {menuFor.body ? (
+              <SheetOption
+                icon="copy-outline"
+                label="Copy text"
+                onPress={() => {
+                  void Clipboard.setStringAsync(menuFor.body);
+                  setMenuFor(null);
+                  toast('Copied');
+                }}
+              />
+            ) : null}
+            {menuFor.imageUrl ? (
+              <SheetOption
+                icon="expand-outline"
+                label="View photo"
+                onPress={() => {
+                  setViewing(menuFor.imageUrl);
+                  setMenuFor(null);
+                }}
+              />
+            ) : null}
             {menuFor.mine ? (
               <SheetOption
                 icon="trash-outline"
@@ -344,6 +364,8 @@ function ChatPane({ category }: { category: CommunityCategory }) {
         ) : null}
       </Sheet>
 
+      <PhotoViewer url={viewing} onClose={() => setViewing(null)} />
+
       <ReportSheet
         visible={reporting !== null}
         title="Report this message"
@@ -360,11 +382,13 @@ function Bubble({
   showName,
   onLongPress,
   onDoubleTap,
+  onOpenPhoto,
 }: {
   message: CommunityPost;
   showName: boolean;
   onLongPress: () => void;
   onDoubleTap: () => void;
+  onOpenPhoto: (url: string) => void;
 }) {
   const mine = message.mine;
   const lastTap = useRef(0);
@@ -398,8 +422,25 @@ function Bubble({
             </AppText>
           </View>
         ) : null}
+        {message.imageUrl ? (
+          <Pressable
+            accessibilityRole="imagebutton"
+            accessibilityLabel="Open photo"
+            onPress={() => onOpenPhoto(message.imageUrl!)}
+            onLongPress={onLongPress}
+            delayLongPress={300}
+          >
+            <Image
+              source={{ uri: mediaUrl(message.imageUrl) }}
+              style={styles.photo}
+              contentFit="cover"
+              transition={150}
+              recyclingKey={message.id}
+            />
+          </Pressable>
+        ) : null}
         {message.title ? <AppText variant="bodyStrong">{message.title}</AppText> : null}
-        <AppText color={colors.ink}>{message.body}</AppText>
+        {message.body ? <AppText color={colors.ink}>{message.body}</AppText> : null}
         {message.event ? (
           <View style={styles.event}>
             <View style={styles.eventLine}>
@@ -452,27 +493,48 @@ function ChatComposer({
   const [startsAt, setStartsAt] = useState<Date | null>(null);
   const [place, setPlace] = useState('');
   const [picker, setPicker] = useState<'date' | 'time' | null>(null);
+  // The photo is uploaded as soon as it is picked, so sending is instant; `url` is set once stored.
+  const [photo, setPhoto] = useState<{ preview: string; url: string | null } | null>(null);
 
   useEffect(() => {
     if (replyTo) inputRef.current?.focus();
   }, [replyTo]);
 
+  async function addPhoto() {
+    const asset = await pickPhoto();
+    if (!asset) return;
+    try {
+      // Small before it leaves the phone (about 1280 px, ~150 KB); the API compresses it again.
+      const file = await toLocalFile(asset, CHAT_PHOTO);
+      setPhoto({ preview: file.uri, url: null });
+      const result = await uploadsService.uploadImage(file);
+      setPhoto((current) => (current?.preview === file.uri ? { ...current, url: result.data.url } : current));
+    } catch (caught) {
+      setPhoto(null);
+      toast(errorMessage(caught, 'Could not upload the photo.'), 'error');
+    }
+  }
+
+  const uploading = photo !== null && photo.url === null;
+
   async function send() {
     const text = body.trim();
-    if (!text || busy) return;
+    if ((!text && !photo?.url) || busy || uploading) return;
     setBusy(true);
     try {
       const withEvent = category === 'EVENT' && eventOpen;
       const result = await communityService.create({
         category,
         visibility: 'COLLEGE_ONLY',
-        body: text,
+        ...(text ? { body: text } : {}),
+        ...(photo?.url ? { imageUrl: photo.url } : {}),
         ...(replyTo ? { replyToId: replyTo.id } : {}),
         ...(withEvent && startsAt ? { eventStartsAt: startsAt.toISOString() } : {}),
         ...(withEvent && place.trim() ? { eventLocation: place.trim() } : {}),
       });
       onSent(result.data);
       setBody('');
+      setPhoto(null);
       setEventOpen(false);
       setStartsAt(null);
       setPlace('');
@@ -519,7 +581,8 @@ function ChatComposer({
       value={body}
       onChangeText={setBody}
       onSend={() => void send()}
-      sending={busy}
+      sending={busy || uploading}
+      hasAttachment={photo?.url != null}
       maxLength={COMMUNITY_BODY_MAX}
       placeholder="Message"
       above={
@@ -527,24 +590,57 @@ function ChatComposer({
           {replyTo ? (
             <ReplyPreview
               name={replyTo.mine ? 'yourself' : replyTo.author.displayName}
-              text={replyTo.body}
+              text={replyTo.body || 'Photo'}
               onCancel={onCancelReply}
             />
+          ) : null}
+          {photo ? (
+            <View style={styles.pending}>
+              <Image source={{ uri: photo.preview }} style={styles.pendingImage} contentFit="cover" />
+              {uploading ? (
+                <View style={styles.pendingBusy}>
+                  <ActivityIndicator color={colors.surface} />
+                </View>
+              ) : null}
+              <AppText variant="small" style={styles.flex}>
+                {uploading ? 'Uploading photo…' : 'Photo ready. Add a caption or send.'}
+              </AppText>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Remove photo"
+                hitSlop={8}
+                onPress={() => setPhoto(null)}
+                style={styles.pendingRemove}
+              >
+                <Icon name="close" size={16} color={colors.body} />
+              </Pressable>
+            </View>
           ) : null}
           {eventFields}
         </>
       }
       leading={
-        category === 'EVENT' ? (
+        <>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Add event date and place"
-            onPress={() => setEventOpen((open) => !open)}
-            style={[styles.attach, eventOpen && { backgroundColor: colors.warningSoft }]}
+            accessibilityLabel="Add a photo"
+            disabled={busy || uploading}
+            onPress={() => void addPhoto()}
+            style={styles.attach}
           >
-            <Icon name="calendar" size={20} color={eventOpen ? colors.warning : colors.muted} />
+            <Icon name="image-outline" size={21} color={photo ? colors.action : colors.muted} />
           </Pressable>
-        ) : undefined
+          {category === 'EVENT' ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Add event date and place"
+              onPress={() => setEventOpen((open) => !open)}
+              style={[styles.attach, eventOpen && { backgroundColor: colors.warningSoft }]}
+            >
+              <Icon name="calendar" size={20} color={eventOpen ? colors.warning : colors.muted} />
+            </Pressable>
+          ) : null}
+        </>
       }
     />
   );
@@ -604,5 +700,27 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 },
   likes: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   eventForm: { gap: space.sm },
-  attach: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  attach: { width: 40, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  photo: { width: 230, height: 190, borderRadius: radius.md, marginVertical: 2, backgroundColor: colors.subtle },
+  pending: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    padding: space.xs,
+    borderRadius: radius.md,
+    backgroundColor: colors.subtle,
+  },
+  pendingImage: { width: 52, height: 52, borderRadius: radius.sm },
+  pendingBusy: {
+    position: 'absolute',
+    left: space.xs,
+    top: space.xs,
+    width: 52,
+    height: 52,
+    borderRadius: radius.sm,
+    backgroundColor: 'rgba(11,18,32,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pendingRemove: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
 });

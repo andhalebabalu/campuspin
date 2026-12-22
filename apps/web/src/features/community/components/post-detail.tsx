@@ -159,7 +159,23 @@ export function PostDetail({ postId }: { postId: string }) {
         </div>
         <div className="flex flex-col gap-2">
           {post.title && <h1 className="text-2xl font-bold text-ink">{post.title}</h1>}
-          <p className="whitespace-pre-line text-body">{post.body}</p>
+          {post.body && <p className="whitespace-pre-line text-body">{post.body}</p>}
+          {post.imageUrl && (
+            <a
+              href={post.imageUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open photo in full size"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded photo on the API host */}
+              <img
+                src={post.imageUrl}
+                alt="Photo"
+                loading="lazy"
+                className="max-h-[32rem] w-full rounded-xl bg-subtle object-contain"
+              />
+            </a>
+          )}
           {post.editedAt && <p className="text-xs text-muted">Edited {timeAgo(post.editedAt)}</p>}
         </div>
         {post.event && <EventBox event={post.event} />}

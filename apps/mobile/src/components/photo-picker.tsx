@@ -12,17 +12,24 @@ import { colors, radius, space } from '@/theme/tokens';
 
 const MAX_EDGE = 1600;
 
+/** Chat photos are smaller still: a phone screen never shows them wider than this. */
+export const CHAT_PHOTO = { maxEdge: 1280, quality: 0.7 } as const;
+
 /**
  * Turns a picked asset into the `{ uri, name, type }` React Native uploads, scaled down to at most
- * 1600 px and re-encoded as JPEG: phone camera photos are often bigger than the API's 5 MB limit.
+ * 1600 px (or `maxEdge`) and re-encoded as JPEG: phone camera photos are often bigger than the API's
+ * 5 MB limit. The API compresses again and strips the metadata before storing it.
  */
-export async function toLocalFile(asset: ImagePicker.ImagePickerAsset): Promise<LocalFile> {
+export async function toLocalFile(
+  asset: ImagePicker.ImagePickerAsset,
+  { maxEdge = MAX_EDGE, quality = 0.8 }: { maxEdge?: number; quality?: number } = {},
+): Promise<LocalFile> {
   const landscape = asset.width >= asset.height;
-  const tooBig = Math.max(asset.width, asset.height) > MAX_EDGE;
+  const tooBig = Math.max(asset.width, asset.height) > maxEdge;
   const context = ImageManipulator.manipulate(asset.uri);
-  if (tooBig) context.resize(landscape ? { width: MAX_EDGE } : { height: MAX_EDGE });
+  if (tooBig) context.resize(landscape ? { width: maxEdge } : { height: maxEdge });
   const image = await context.renderAsync();
-  const result = await image.saveAsync({ compress: 0.8, format: SaveFormat.JPEG });
+  const result = await image.saveAsync({ compress: quality, format: SaveFormat.JPEG });
   return { uri: result.uri, name: 'photo.jpg', type: 'image/jpeg' };
 }
 

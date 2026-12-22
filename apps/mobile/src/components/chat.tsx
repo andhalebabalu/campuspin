@@ -71,6 +71,7 @@ export function Composer({
   leading,
   inputRef,
   disabled = false,
+  hasAttachment = false,
 }: {
   value: string;
   onChangeText: (text: string) => void;
@@ -82,11 +83,13 @@ export function Composer({
   leading?: ReactNode;
   inputRef?: React.RefObject<TextInput | null>;
   disabled?: boolean;
+  /** A photo is attached: the message may be sent without text. */
+  hasAttachment?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   // With the keyboard open there is no home indicator to keep clear of.
   const keyboardOpen = useKeyboardVisible();
-  const canSend = value.trim().length > 0 && !sending && !disabled;
+  const canSend = (value.trim().length > 0 || hasAttachment) && !sending && !disabled;
   return (
     <View style={[styles.composer, { paddingBottom: (keyboardOpen ? space.sm : Math.max(insets.bottom, space.sm)) + space.xs }]}>
       {above}

@@ -666,6 +666,23 @@ function Message({
       >
         {post.body}
       </p>
+      {post.imageUrl && (
+        <a
+          href={post.imageUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-1 block w-fit"
+          aria-label="Open the photo in full size"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded photo on the API host */}
+          <img
+            src={post.imageUrl}
+            alt="Photo sent with the message"
+            loading="lazy"
+            className={`max-h-56 max-w-64 rounded-lg bg-subtle object-cover ${muted ? 'opacity-50' : ''}`}
+          />
+        </a>
+      )}
       {post.moderationNote && (
         <p className="mt-1 text-xs text-muted">Moderation note: {post.moderationNote}</p>
       )}
