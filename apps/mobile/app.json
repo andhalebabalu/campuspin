@@ -2,7 +2,7 @@
   "expo": {
     "name": "CampusPin",
     "slug": "campuspin",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "campuspin",
@@ -17,7 +17,7 @@
     },
     "android": {
       "package": "com.campuspin.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
