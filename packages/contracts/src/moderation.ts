@@ -70,6 +70,8 @@ export const adminCommunityPostSchema = z.object({
   id: z.string(),
   title: z.string().nullable(),
   body: z.string(),
+  /** A photo sent with the message, for the moderator to look at. */
+  imageUrl: z.string().nullable(),
   category: communityCategorySchema,
   visibility: z.enum(['COLLEGE_ONLY', 'PUBLIC']),
   status: communityContentStatusSchema,

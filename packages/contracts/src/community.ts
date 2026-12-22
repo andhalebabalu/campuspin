@@ -57,7 +57,10 @@ export const communityPostSchema = z.object({
   visibility: communityVisibilitySchema,
   /** Chat messages have no title. */
   title: z.string().nullable(),
+  /** Empty when a chat message is only a photo. */
   body: z.string(),
+  /** A photo sent with a chat message (already compressed by the API). */
+  imageUrl: z.string().nullable(),
   /** The message this one quotes, if it is a reply (null when that message is gone). */
   replyTo: z.object({ id: z.string(), authorName: z.string(), excerpt: z.string() }).nullable(),
   /** Always the author's verified college at the time of posting. */
@@ -138,15 +141,29 @@ function eventRule(
   }
 }
 
-/** `POST /community/posts`. There is no college field: it always comes from the verified account. */
+/**
+ * `POST /community/posts`. There is no college field: it always comes from the verified account.
+ * A chat message may be only a photo (`imageUrl` from `POST /uploads/images`), so `body` is
+ * required only when there is no photo.
+ */
 export const createCommunityPostSchema = z
   .strictObject({
     category: communityCategorySchema,
     ...postFields,
+    body: bodyField.optional().meta({ example: 'Looking for the unit 3 and 4 notes.' }),
+    imageUrl: z
+      .url({ protocol: /^https?$/ })
+      .max(500)
+      .optional(),
     /** Reply to another message in the same section of my college's chat. */
     replyToId: uuidSchema.optional(),
   })
-  .superRefine(eventRule);
+  .superRefine(eventRule)
+  .superRefine((value, ctx) => {
+    if (!value.body && !value.imageUrl) {
+      ctx.addIssue({ code: 'custom', path: ['body'], message: 'Write a message or add a photo' });
+    }
+  });
 export type CreateCommunityPostRequest = z.output<typeof createCommunityPostSchema>;
 
 /** `PATCH /community/posts/:id` (author only). The category and college never change. */

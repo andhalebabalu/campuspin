@@ -20,6 +20,7 @@ import { AppException } from '../../common/http/app-exception.js';
 import type { ClientContext } from '../../common/http/request-client.decorator.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infra/database/prisma.service.js';
+import { ImageStorage } from '../../infra/storage/image-storage.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { BlocksService } from '../safety/blocks.service.js';
 import { ReportsService } from '../safety/reports.service.js';
@@ -32,6 +33,7 @@ import {
   eventCategoryFor,
   excerptOf,
   mayReadPost,
+  messageText,
   type Viewer,
 } from './community-rules.js';
 
@@ -50,6 +52,7 @@ const POST_INCLUDE = {
     select: {
       id: true,
       body: true,
+      imageUrl: true,
       status: true,
       authorId: true,
       author: { select: { name: true } },
@@ -72,6 +75,7 @@ export class CommunityService {
     private readonly blocks: BlocksService,
     private readonly reports: ReportsService,
     private readonly notifications: NotificationsService,
+    private readonly images: ImageStorage,
   ) {}
 
   /** Who is asking: their verified college (if any) and whom they must not see. */
@@ -160,6 +164,7 @@ export class CommunityService {
               id: true,
               title: true,
               body: true,
+              imageUrl: true,
               createdAt: true,
               authorId: true,
               author: { select: { name: true } },
@@ -179,7 +184,7 @@ export class CommunityService {
           lastMessage: last
             ? {
                 id: last.id,
-                text: excerptOf(last.title ?? last.body, 80),
+                text: excerptOf(messageText(last), 80),
                 authorName:
                   last.authorId === userId
                     ? 'You'
@@ -212,6 +217,12 @@ export class CommunityService {
       );
     }
 
+    // A photo must be one the uploads endpoint stored (already compressed), never an outside link.
+    if (dto.imageUrl && !this.images.owns(dto.imageUrl)) {
+      throw AppException.validation({ imageUrl: ['Upload the photo again'] });
+    }
+    const body = dto.body ?? '';
+
     // A reply quotes a live message from the same section of the same college chat.
     let replyAuthorId: string | null = null;
     if (dto.replyToId) {
@@ -240,7 +251,8 @@ export class CommunityService {
         visibility: dto.visibility,
         title: dto.title ?? null,
         replyToId: dto.replyToId ?? null,
-        body: dto.body,
+        body,
+        imageUrl: dto.imageUrl ?? null,
         eventStartsAt: dto.eventStartsAt ? new Date(dto.eventStartsAt) : null,
         eventLocation: dto.category === 'EVENT' ? (dto.eventLocation ?? null) : null,
       },
@@ -250,7 +262,7 @@ export class CommunityService {
     // Events and jobs reach the rest of the college (each member can switch these off).
     // An event only notifies once it has a date: plain chat in the Events section does not.
     const category = eventCategoryFor(dto.category);
-    const label = dto.title ?? excerptOf(dto.body, 80);
+    const label = excerptOf(messageText({ title: dto.title, body, imageUrl: dto.imageUrl }), 80);
     if (category && (category !== 'EVENTS' || dto.eventStartsAt)) {
       const classmates = await this.prisma.user.findMany({
         where: {
@@ -280,7 +292,7 @@ export class CommunityService {
         category: 'COMMUNITY',
         type: 'community.reply',
         title: `${toMemberSummary(row.author).displayName} replied to your message`,
-        message: excerptOf(dto.body),
+        message: excerptOf(messageText({ body, imageUrl: dto.imageUrl })),
         link: chatLink(dto.category, row.id),
       });
     }
@@ -629,6 +641,7 @@ export class CommunityService {
         visibility: row.visibility,
         title: row.title,
         body: row.body,
+        imageUrl: row.imageUrl,
         replyTo:
           row.replyTo &&
           row.replyTo.status === 'ACTIVE' &&
@@ -641,7 +654,7 @@ export class CommunityService {
                   studentVerifiedUntil: null,
                   verifiedCollege: null,
                 }).displayName,
-                excerpt: excerptOf(row.replyTo.body),
+                excerpt: excerptOf(messageText(row.replyTo)),
               }
             : null,
         college: row.college,

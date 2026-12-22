@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import sharp from 'sharp';
 import {
   UPLOAD_IMAGE_MAX_BYTES,
   adminPlaceSchema,
@@ -279,14 +280,17 @@ describe('Business owners, enquiries and uploads (e2e, real database)', () => {
         .attach('file', PNG, { filename: '../../evil.php', contentType: 'text/x-php' })
         .expect(201);
       const uploaded = successOf(uploadedImageSchema, response).data;
-      expect(uploaded).toMatchObject({ contentType: 'image/png', sizeBytes: PNG.length });
+      expect(uploaded).toMatchObject({ contentType: 'image/png' });
       // The name comes from the bytes' real type, never from what the client sent.
       expect(uploaded.url).toMatch(/\/uploads\/[0-9a-f-]{36}\.png$/);
 
       const served = await ctx.get(new URL(uploaded.url).pathname).expect(200);
       expect(served.headers['content-type']).toBe('image/png');
       expect(served.headers['x-content-type-options']).toBe('nosniff');
-      expect(Buffer.compare(served.body as Buffer, PNG)).toBe(0);
+      // Stored re-encoded (compressed, no metadata): the same picture, not the same bytes.
+      const stored = served.body as Buffer;
+      expect(stored.length).toBe(uploaded.sizeBytes);
+      expect(await sharp(stored).metadata()).toMatchObject({ format: 'png', width: 1, height: 1 });
     });
 
     it('refuses a non-image with 415, whatever it is named', async () => {

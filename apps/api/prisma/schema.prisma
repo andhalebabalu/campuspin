@@ -1521,6 +1521,8 @@ model CommunityPost {
   // Optional: chat messages have none, longer posts may.
   title          String?                @db.VarChar(150)
   body           String                 @db.Text
+  // A photo sent with the message (chat only), stored by the uploads endpoint already compressed.
+  imageUrl       String?                @db.VarChar(500)
   // The message this one replies to (WhatsApp-style quote), in the same college chat.
   replyToId      String?                @db.Char(36)
   // EVENT posts only.

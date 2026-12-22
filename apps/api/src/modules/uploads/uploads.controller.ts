@@ -10,6 +10,7 @@ import {
 import { AppException } from '../../common/http/app-exception.js';
 import { ResponseMessage } from '../../common/http/response-message.decorator.js';
 import { ApiEnvelopeResponse, ApiErrorResponses } from '../../common/swagger/api-responses.js';
+import { compressImage } from '../../infra/storage/image-compress.js';
 import { ImageStorage } from '../../infra/storage/image-storage.js';
 import { sniffImageType } from '../../infra/storage/image-type.js';
 
@@ -44,8 +45,9 @@ export class UploadsController {
     summary: 'Upload an image',
     description:
       `Multipart form with one field, \`file\`: a JPEG, PNG or WebP image of at most ${MAX_MB} MB. The ` +
-      "type is decided from the file's bytes, never from its name or declared type. Answers the public URL " +
-      'to put in an `imageUrl` field. Limited to 30 uploads per 10 minutes.',
+      "type is decided from the file's bytes, never from its name or declared type. The image is stored " +
+      'compressed: turned upright, at most 1600 px on its longest side, without metadata (no GPS position). ' +
+      'Answers the public URL to put in an `imageUrl` field. Limited to 30 uploads per 10 minutes.',
   })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -95,7 +97,15 @@ export class UploadsController {
         415,
       );
     }
-    const url = await this.storage.save(file.buffer, contentType);
-    return { url, contentType, sizeBytes: file.size };
+    const stored = await compressImage(file.buffer, contentType);
+    if (!stored) {
+      throw new AppException(
+        'UNSUPPORTED_MEDIA_TYPE',
+        'This image could not be read. Try another photo.',
+        415,
+      );
+    }
+    const url = await this.storage.save(stored, contentType);
+    return { url, contentType, sizeBytes: stored.length };
   }
 }

@@ -4,6 +4,7 @@ import {
   eventCategoryFor,
   excerptOf,
   mayReadPost,
+  messageText,
   type Viewer,
 } from './community-rules.js';
 
@@ -81,5 +82,14 @@ describe('excerptOf and chatLink', () => {
   it('points into the right chat section, optionally at one message', () => {
     expect(chatLink('STUDY')).toBe('/community?c=STUDY');
     expect(chatLink('EVENT', 'abc')).toBe('/community?c=EVENT#m-abc');
+  });
+});
+
+describe('messageText', () => {
+  it('prefers the title, then the text, and names a photo-only message', () => {
+    expect(messageText({ title: 'Fest', body: 'Details inside' })).toBe('Fest');
+    expect(messageText({ title: null, body: 'Notes?', imageUrl: 'http://x/a.jpg' })).toBe('Notes?');
+    expect(messageText({ body: '  ', imageUrl: 'http://x/a.jpg' })).toBe('Photo');
+    expect(messageText({ body: '' })).toBe('');
   });
 });

@@ -18,7 +18,7 @@ import { PrismaService } from '../../infra/database/prisma.service.js';
 import type { AuditAction } from '../audit/audit-actions.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthenticatedUser } from '../auth/auth.types.js';
-import { excerptOf } from '../community/community-rules.js';
+import { excerptOf, messageText } from '../community/community-rules.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 
 type Tx = Prisma.TransactionClient;
@@ -70,6 +70,7 @@ export class ContentModerationService {
         id: row.id,
         title: row.title,
         body: row.body,
+        imageUrl: row.imageUrl,
         category: row.category,
         visibility: row.visibility,
         status: row.status,
@@ -165,7 +166,14 @@ export class ContentModerationService {
           this.prisma.communityPost.findFirst({
             where: { collegeId, category },
             orderBy: { id: 'desc' },
-            select: { id: true, title: true, body: true, createdAt: true, author: MEMBER },
+            select: {
+              id: true,
+              title: true,
+              body: true,
+              imageUrl: true,
+              createdAt: true,
+              author: MEMBER,
+            },
           }),
         ),
       ),
@@ -190,7 +198,7 @@ export class ContentModerationService {
         lastMessage: last
           ? {
               id: last.id,
-              text: excerptOf(last.title ?? last.body, 80),
+              text: excerptOf(messageText(last), 80),
               authorName: last.author.name,
               createdAt: last.createdAt.toISOString(),
             }
@@ -436,6 +444,7 @@ export class ContentModerationService {
       id: row.id,
       title: row.title,
       body: row.body,
+      imageUrl: row.imageUrl,
       category: row.category,
       visibility: row.visibility,
       status: row.status,
