@@ -44,6 +44,9 @@ export const ROUTES = {
   meVerification: '/me/verification',
   meSettings: '/me/settings',
   meNotifications: '/me/notifications',
+  /** The student's portfolio editor, and the public page it publishes. */
+  mePortfolio: '/me/portfolio',
+  portfolio: (slug: string) => `/p/${slug}`,
   feed: '/feed',
   /** The signed-in student's daily dashboard. */
   studentHome: '/home',

@@ -3,8 +3,11 @@
 import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-/** Workspaces with their own sidebar and top bar: the site's navbar and footer stay out of them. */
-const WORKSPACE_PREFIXES = ['/business/dashboard', '/admin'];
+/**
+ * Workspaces with their own sidebar and top bar, and pages that stand alone (a student's shared
+ * portfolio reads like a CV, with its own small header): the site's navbar and footer stay out.
+ */
+const WORKSPACE_PREFIXES = ['/business/dashboard', '/admin', '/p'];
 
 export function isWorkspacePath(pathname: string | null): boolean {
   return WORKSPACE_PREFIXES.some(

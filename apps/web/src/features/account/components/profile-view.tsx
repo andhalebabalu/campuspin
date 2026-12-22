@@ -52,6 +52,12 @@ export function ProfileView() {
       icon: 'grid',
     },
     {
+      href: ROUTES.mePortfolio,
+      label: 'My portfolio',
+      hint: 'A CV page to share for jobs and internships',
+      icon: 'file',
+    },
+    {
       href: ROUTES.meVerification,
       label: 'Student verification',
       hint: profile.student.verified ? 'Verified' : 'Get your Verified Student badge',

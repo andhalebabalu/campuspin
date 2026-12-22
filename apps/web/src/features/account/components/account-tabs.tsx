@@ -6,6 +6,7 @@ import { ROUTES } from '@/constants/routes';
 
 const TABS = [
   { href: ROUTES.me, label: 'Profile' },
+  { href: ROUTES.mePortfolio, label: 'Portfolio' },
   { href: ROUTES.meVerification, label: 'Verification' },
   { href: ROUTES.meSettings, label: 'Privacy & notifications' },
   { href: ROUTES.meNotifications, label: 'Notifications' },

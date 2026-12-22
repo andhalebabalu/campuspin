@@ -18,12 +18,13 @@ export function clientIpFrom(headers: Headers): string | null {
 export const SITE_STATUS_HEADER = 'x-campuspin-site-status';
 
 /**
- * Paths that are never closed: staff must always reach the admin panel to switch it back, and
- * every legal page (privacy, terms, refunds, cookies, community rules, grievance, contact) stays
- * readable for anyone.
+ * Paths that are never closed: staff must always reach the admin panel to switch it back, every
+ * legal page (privacy, terms, refunds, cookies, community rules, grievance, contact) stays readable
+ * for anyone, and a student's shared portfolio (/p/<slug>) opens for whoever they sent it to.
  */
 const ALWAYS_OPEN = [
   '/admin',
+  '/p',
   '/site-closed',
   '/site-ip',
   '/privacy',

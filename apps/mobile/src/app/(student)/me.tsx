@@ -71,6 +71,7 @@ export default function Me() {
           ) : null}
 
           <RowGroup>
+            <ListRow icon="document-text-outline" title="My portfolio" subtitle="A CV page to share for jobs" onPress={() => router.push('/portfolio')} />
             <ListRow icon="receipt-outline" title="My orders" subtitle="Food, print, bookings and requests" onPress={() => router.navigate('/orders')} />
             <ListRow icon="heart-outline" title="Saved places" subtitle="Your messes, libraries and shops" onPress={() => router.push('/saved')} />
             <ListRow icon="notifications-outline" title="Notifications" onPress={() => router.push('/notifications')} right={count(unreadNotifications)} />
