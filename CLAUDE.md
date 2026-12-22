@@ -80,7 +80,8 @@ API first. Android APK is built locally and offered on the website `/download` p
 
 `apps/web/src/proxy.ts` asks the API (`GET /site/status?ip=`) whether a visitor's IP may see the
 platform; others get `/site-closed` (launching / maintenance page). Staff manage the mode, allowed
-IPs and early-access requests in Admin → Site access. `/admin` and legal pages are always open.
+IPs and early-access requests in Admin → Site access. `/admin`, the legal pages and shared student
+portfolios (`/p/<slug>`) are always open (list in `apps/web/src/lib/site-access/gate.ts`).
 
 ## Conventions
 

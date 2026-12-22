@@ -37,3 +37,7 @@ Resized and compressed for the web (1600px wide or less). Files ending in `-800.
 | life/chai-stall.jpg | https://www.pexels.com/photo/34052647/ |
 | life/kirana-counter.jpg | https://www.pexels.com/photo/13326556/ |
 | life/chai-cups.jpg | https://www.pexels.com/photo/36662612/ |
+| life/students-bench.jpg | https://www.pexels.com/photo/39006532/ |
+| life/student-reading.jpg | https://www.pexels.com/photo/16461275/ |
+| life/kirana-owner.jpg | https://www.pexels.com/photo/35704478/ |
+| life/friends-outdoors.jpg | https://www.pexels.com/photo/40350770/ |

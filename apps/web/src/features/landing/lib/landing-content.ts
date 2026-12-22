@@ -40,13 +40,25 @@ export const QUICK_CATEGORIES: Array<Omit<Linked, 'href'> & { slug: string | nul
 ];
 
 /** "Your campus. One platform.": the four things CampusPin is. */
-export const PLATFORM_FEATURES: Array<Linked & { body: string }> = [
+/** A stock photo (credited in public/images/CREDITS.md): 1400 px, plus an 800 px copy for phones. */
+export interface StockPhoto {
+  src: string;
+  small: string;
+  alt: string;
+}
+
+export const PLATFORM_FEATURES: Array<Linked & { body: string; photo: StockPhoto }> = [
   {
     label: 'Nearby Amenities',
     body: 'Find mess, rooms, hostel, libraries and more, with distance & location.',
     icon: 'pin',
     tone: 'green',
     href: ROUTES.search,
+    photo: {
+      src: '/images/life/mess-thali.jpg',
+      small: '/images/life/mess-thali-800.jpg',
+      alt: 'A steel thali with chapati, dal, a vegetable and curd',
+    },
   },
   {
     label: 'Student Marketplace',
@@ -54,6 +66,11 @@ export const PLATFORM_FEATURES: Array<Linked & { body: string }> = [
     icon: 'tag',
     tone: 'violet',
     href: ROUTES.marketplace,
+    photo: {
+      src: '/images/life/student-reading.jpg',
+      small: '/images/life/student-reading-800.jpg',
+      alt: 'A student reading a book between library shelves',
+    },
   },
   {
     label: 'Community Platform',
@@ -61,6 +78,11 @@ export const PLATFORM_FEATURES: Array<Linked & { body: string }> = [
     icon: 'chats',
     tone: 'amber',
     href: ROUTES.community,
+    photo: {
+      src: '/images/life/students-bench.jpg',
+      small: '/images/life/students-bench-800.jpg',
+      alt: 'A group of students sitting together on a bench outside a college building',
+    },
   },
   {
     label: 'Business Growth',
@@ -68,6 +90,11 @@ export const PLATFORM_FEATURES: Array<Linked & { body: string }> = [
     icon: 'store',
     tone: 'blue',
     href: ROUTES.registerBusiness,
+    photo: {
+      src: '/images/life/kirana-owner.jpg',
+      small: '/images/life/kirana-owner-800.jpg',
+      alt: 'A shopkeeper standing at the counter of his general store',
+    },
   },
 ];
 

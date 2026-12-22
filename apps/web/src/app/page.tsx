@@ -6,6 +6,7 @@ import { EarlyAccessSection } from '@/features/landing/components/early-access';
 import {
   BusinessSection,
   HowItWorksSection,
+  PortfolioSection,
   WhySection,
 } from '@/features/landing/components/home-sections';
 import { NewAroundCampus } from '@/features/landing/components/new-around-campus';
@@ -51,9 +52,10 @@ async function newestOfEachKind(): Promise<PlaceCard[]> {
 
 /**
  * The landing page, one job per section: Hero + search → Why → How it works → New around campus →
- * For business → Early access. Everything on it that looks like data is real (the college picker,
- * the counts, the places) and every chip and card links into a working page or search. Each fetch
- * fails soft: if the API is down the page still renders, just without the live bits.
+ * Student portfolio → For business → Early access. Everything on it that looks like data is real
+ * (the college picker, the counts, the places) and every chip and card links into a working page or
+ * search. Each fetch fails soft: if the API is down the page still renders, just without the live
+ * bits.
  */
 export default async function HomePage() {
   const [colleges, places, newest] = await Promise.all([
@@ -74,6 +76,7 @@ export default async function HomePage() {
       <WhySection />
       <HowItWorksSection />
       <NewAroundCampus places={newest} />
+      <PortfolioSection />
       <BusinessSection />
       <EarlyAccessSection />
     </main>

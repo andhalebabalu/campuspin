@@ -10,7 +10,25 @@ import { WaitlistForm } from '@/features/site-access/components/waitlist-form';
  */
 export function EarlyAccessSection() {
   return (
-    <section aria-labelledby="early-title" className="section-y bg-ink text-white">
+    <section
+      aria-labelledby="early-title"
+      className="section-y relative isolate overflow-hidden bg-ink text-white"
+    >
+      {/* Stock photo (CREDITS.md) under a navy wash: the text always reads on solid colour. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- static stock photo with an 800 px copy */}
+      <img
+        src="/images/life/friends-outdoors-800.jpg"
+        srcSet="/images/life/friends-outdoors-800.jpg 800w, /images/life/friends-outdoors.jpg 1600w"
+        sizes="100vw"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 -z-20 size-full object-cover object-[70%_40%]"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/92 to-ink/82"
+      />
       <Container className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div data-reveal className="prelaunch-only flex flex-col gap-4">
           <Eyebrow dark>Early access</Eyebrow>
