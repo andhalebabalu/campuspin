@@ -161,6 +161,12 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         permission: 'settings.manage',
       },
       {
+        href: ROUTES.adminAppRelease,
+        label: 'Mobile app',
+        icon: 'phone',
+        permission: 'settings.manage',
+      },
+      {
         href: ROUTES.adminListingLimits,
         label: 'Settings',
         icon: 'settings',

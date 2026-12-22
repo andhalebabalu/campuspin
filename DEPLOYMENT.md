@@ -406,6 +406,15 @@ cd android; .\gradlew.bat assembleRelease --no-daemon
    Rename it `campuspin-<version>.apk`, upload it (8.3), then update `version`, `fileName`,
    `sizeMb`, `sha256` (`certutil -hashfile <file> SHA256`) and `released` in `app-download.ts`.
    Version 1.0.0 is kept at `D:\Devops\campuspin-release\campuspin-1.0.0.apk`.
+4. After the website serves the new APK: **Admin → Mobile app**, set **Latest version** to the new
+   version and save. Installed apps that are older then ask, once, to update (they check on start
+   and every hour). Set **Minimum version** only when older apps would break (for example after an
+   API change they cannot handle): older apps then show only "Update required". The 1.0.0 APK
+   already published does not have this check.
+
+Version 1.0.0 has neither the update check nor the launch gate (Admin → Site access): before
+launch, anyone who installs a 1.0.0 APK gets the full app. Build and upload the next version
+before sharing the APK widely.
 
 ### 8.3 Notes
 

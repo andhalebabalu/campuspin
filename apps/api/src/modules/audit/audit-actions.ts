@@ -119,6 +119,8 @@ export const AUDIT_ACTIONS = [
   'SITE_ACCESS_IP_REMOVED',
   'SITE_ACCESS_REQUEST_APPROVED',
   'SITE_ACCESS_REQUEST_REJECTED',
+  // The mobile app: newest version and the oldest that still works.
+  'APP_RELEASE_UPDATED',
   // Daily-use services
   'SERVICE_TYPE_CREATED',
   'SERVICE_TYPE_UPDATED',

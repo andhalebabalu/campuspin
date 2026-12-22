@@ -15,6 +15,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BootScreen } from '@/components/boot-screen';
 import { ToastProvider } from '@/components/ui';
+import { AppGate } from '@/features/app-gate/app-gate';
 import { useVisitTracker } from '@/hooks/use-visit-tracker';
 import { queryClient } from '@/lib/query';
 import { SessionProvider, useSession } from '@/lib/session';
@@ -90,7 +91,9 @@ export default function RootLayout() {
             <ThemeProvider value={navigationTheme}>
               <ToastProvider>
                 <StatusBar style="dark" />
-                <RootNavigator />
+                <AppGate>
+                  <RootNavigator />
+                </AppGate>
               </ToastProvider>
             </ThemeProvider>
           </SessionProvider>

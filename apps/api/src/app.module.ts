@@ -32,6 +32,7 @@ import { OffersModule } from './modules/offers/offers.module.js';
 import { RequestsModule } from './modules/requests/requests.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
 import { ServicesModule } from './modules/services/services.module.js';
+import { AppReleaseModule } from './modules/app-release/app-release.module.js';
 import { SiteAccessModule } from './modules/site-access/site-access.module.js';
 import { SafetyModule } from './modules/safety/safety.module.js';
 import { PortfoliosModule } from './modules/portfolios/portfolios.module.js';
@@ -74,6 +75,7 @@ import { UploadsModule } from './modules/uploads/uploads.module.js';
     ServicesModule,
     SiteAccessModule,
     PortfoliosModule,
+    AppReleaseModule,
     OrdersModule,
     OffersModule,
     RequestsModule,

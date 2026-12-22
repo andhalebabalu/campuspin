@@ -2,6 +2,7 @@ export * from './admin.js';
 export * from './admin-crm.js';
 export * from './analytics.js';
 export * from './api.js';
+export * from './app-release.js';
 export * from './auth.js';
 export * from './bookings.js';
 export * from './business.js';

@@ -9,7 +9,7 @@ export const WAITLIST_ROLES = ['STUDENT', 'BUSINESS'] as const;
 export type WaitlistRole = (typeof WAITLIST_ROLES)[number];
 
 /** Where a signup came from, for counting only. */
-export const WAITLIST_SOURCES = ['home', 'launch-page', 'gate-modal', 'business'] as const;
+export const WAITLIST_SOURCES = ['home', 'launch-page', 'gate-modal', 'business', 'app'] as const;
 export type WaitlistSource = (typeof WAITLIST_SOURCES)[number];
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
