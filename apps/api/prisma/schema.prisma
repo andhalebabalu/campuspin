@@ -301,6 +301,7 @@ model User {
   offerRedemptions             OfferRedemption[]            @relation("RedemptionStudent")
   verifiedRedemptions          OfferRedemption[]            @relation("RedemptionVerifiedBy")
   assignedSubscriptions        BusinessSubscription[]       @relation("SubscriptionAssignedBy")
+  portfolio                    StudentPortfolio?
 
   refreshTokens           RefreshToken[]
   emailVerificationTokens EmailVerificationToken[]
@@ -1842,6 +1843,32 @@ model SiteAccessRequest {
   @@index([status, createdAt])
   @@index([ip])
   @@map("site_access_requests")
+}
+
+// A student's one-page portfolio (CV), public at /p/<slug> only while `published`. Holds only what
+// the student typed into it; the name, photo and verified college come from the account.
+model StudentPortfolio {
+  id           String    @id @default(uuid(7)) @db.Char(36)
+  userId       String    @unique @db.Char(36)
+  slug         String    @unique @db.VarChar(40)
+  published    Boolean   @default(false)
+  headline     String?   @db.VarChar(120)
+  about        String?   @db.Text
+  location     String?   @db.VarChar(80)
+  // Contact details the student chose to show (never copied from the account).
+  contactEmail String?   @db.VarChar(254)
+  contactPhone String?   @db.VarChar(20)
+  // skills, links, projects, experience, education, achievements: validated by the contract
+  // (savePortfolioSchema) on every save, so the shape is always the current one.
+  sections     Json
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([published])
+  @@map("student_portfolios")
 }
 
 enum CreditReason {

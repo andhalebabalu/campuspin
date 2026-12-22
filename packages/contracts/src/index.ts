@@ -21,6 +21,7 @@ export * from './offers.js';
 export * from './orders.js';
 export * from './pagination.js';
 export * from './places.js';
+export * from './portfolio.js';
 export * from './promotions.js';
 export * from './rbac.js';
 export * from './requests.js';
