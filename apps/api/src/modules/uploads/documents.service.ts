@@ -24,13 +24,29 @@ const DOCUMENT_SELECT = {
 
 /** A display-only file name: no path, no control or markup characters, at most 120 characters. */
 export function cleanFileName(raw: string | undefined, fallback: string): string {
-  const base = (raw ?? '').split(/[\\/]/).pop() ?? '';
+  const base =
+    percentDecoded(raw ?? '')
+      .split(/[\\/]/)
+      .pop() ?? '';
   const cleaned = base
-    .replace(/[^\p{L}\p{N} ._()-]/gu, '')
+    .replace(/[^\p{L}\p{M}\p{N} ._()-]/gu, '') // \p{M}: Devanagari vowel signs
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 120);
   return cleaned || fallback;
+}
+
+/**
+ * The mobile app's fetch (expo/fetch) sends multipart filenames percent-encoded ("Notes%20unit.pdf").
+ * Decoded when the name holds an escape; a name that is not valid encoding is kept as it came.
+ */
+function percentDecoded(name: string): string {
+  if (!/%[0-9A-Fa-f]{2}/.test(name)) return name;
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
 }
 
 /**
