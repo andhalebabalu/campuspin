@@ -18,7 +18,7 @@ import { PrismaService } from '../../infra/database/prisma.service.js';
 import type { AuditAction } from '../audit/audit-actions.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthenticatedUser } from '../auth/auth.types.js';
-import { excerptOf } from '../community/community.service.js';
+import { excerptOf } from '../community/community-rules.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 
 type Tx = Prisma.TransactionClient;

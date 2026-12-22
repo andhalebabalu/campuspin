@@ -58,3 +58,13 @@ export function cursorPage<T extends { id: string }>(
     nextCursor: rows.length > limit ? (items[items.length - 1]?.id ?? null) : null,
   };
 }
+
+/** A short, single-line preview of a message. */
+export const excerptOf = (text: string, max = 120) => {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+};
+
+/** Where a message lives in the app: its section of the college chat. */
+export const chatLink = (category: string, postId?: string) =>
+  `/community?c=${category}${postId ? `#m-${postId}` : ''}`;

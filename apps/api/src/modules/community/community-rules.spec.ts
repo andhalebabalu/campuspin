@@ -1,4 +1,11 @@
-import { cursorPage, eventCategoryFor, mayReadPost, type Viewer } from './community-rules.js';
+import {
+  chatLink,
+  cursorPage,
+  eventCategoryFor,
+  excerptOf,
+  mayReadPost,
+  type Viewer,
+} from './community-rules.js';
 
 const post = {
   authorId: 'author',
@@ -66,14 +73,12 @@ describe('cursorPage', () => {
 });
 
 describe('excerptOf and chatLink', () => {
-  it('flattens whitespace, keeps letters and cuts long text with an ellipsis', async () => {
-    const { excerptOf } = await import('./community.service.js');
+  it('flattens whitespace, keeps letters and cuts long text with an ellipsis', () => {
     expect(excerptOf('Anyone has\n\n DBMS   notes?')).toBe('Anyone has DBMS notes?');
     expect(excerptOf('x'.repeat(200), 10)).toBe(`${'x'.repeat(9)}…`);
   });
 
-  it('points into the right chat section, optionally at one message', async () => {
-    const { chatLink } = await import('./community.service.js');
+  it('points into the right chat section, optionally at one message', () => {
     expect(chatLink('STUDY')).toBe('/community?c=STUDY');
     expect(chatLink('EVENT', 'abc')).toBe('/community?c=EVENT#m-abc');
   });

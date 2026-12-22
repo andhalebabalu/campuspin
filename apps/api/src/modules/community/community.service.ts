@@ -27,8 +27,10 @@ import { DEFAULT_SETTINGS } from '../students/profile.service.js';
 import { StudentAccessService, toMemberSummary } from '../students/student-access.service.js';
 import {
   POSTS_PER_HOUR,
+  chatLink,
   cursorPage,
   eventCategoryFor,
+  excerptOf,
   mayReadPost,
   type Viewer,
 } from './community-rules.js';
@@ -54,16 +56,6 @@ const POST_INCLUDE = {
     },
   },
 } as const;
-
-/** A short, single-line preview of a message. */
-export const excerptOf = (text: string, max = 120) => {
-  const flat = text.replace(/\s+/g, ' ').trim();
-  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
-};
-
-/** Where a message lives in the app: its section of the college chat. */
-export const chatLink = (category: string, postId?: string) =>
-  `/community?c=${category}${postId ? `#m-${postId}` : ''}`;
 
 type PostRow = Prisma.CommunityPostGetPayload<{ include: typeof POST_INCLUDE }>;
 
