@@ -72,11 +72,11 @@ export function NewAroundCampus({ places }: { places: PlaceCard[] }) {
   return (
     <section id="for-students" aria-labelledby="new-title" className="scroll-mt-20 pb-16 lg:pb-20">
       <Container>
-        <div className="rounded-3xl bg-primary-50/70 p-5 sm:p-8">
+        <div>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div data-reveal className="flex flex-col gap-2">
-              <Eyebrow>For Students</Eyebrow>
-              <h2 id="new-title" className="text-2xl font-extrabold text-primary-800 sm:text-3xl">
+              <Eyebrow>Explore nearby</Eyebrow>
+              <h2 id="new-title" className="text-2xl font-extrabold !text-primary-800 sm:text-3xl">
                 New around campus
               </h2>
               <p className="max-w-md text-sm text-body">
@@ -85,7 +85,7 @@ export function NewAroundCampus({ places }: { places: PlaceCard[] }) {
             </div>
             <Link
               href={searchHref({ sort: 'newest' })}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-primary-700 hover:text-primary-800"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-accent-600/40 bg-surface px-4 text-sm font-semibold text-accent-600 transition-colors hover:bg-accent-50"
             >
               View All
               <Icon name="arrowRight" className="size-4" />

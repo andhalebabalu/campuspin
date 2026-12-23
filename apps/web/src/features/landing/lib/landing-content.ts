@@ -39,7 +39,6 @@ export const QUICK_CATEGORIES: Array<Omit<Linked, 'href'> & { slug: string | nul
   { label: 'More', icon: 'more', tone: 'blue', slug: null },
 ];
 
-/** "Your campus. One platform.": the four things CampusPin is. */
 /** A stock photo (credited in public/images/CREDITS.md): 1400 px, plus an 800 px copy for phones. */
 export interface StockPhoto {
   src: string;
@@ -47,13 +46,15 @@ export interface StockPhoto {
   alt: string;
 }
 
-export const PLATFORM_FEATURES: Array<Linked & { body: string; photo: StockPhoto }> = [
+/** "Your campus, on one platform": the four things CampusPin is, each with its own call to action. */
+export const PLATFORM_FEATURES: Array<Linked & { body: string; cta: string; photo: StockPhoto }> = [
   {
     label: 'Nearby Amenities',
     body: 'Find mess, rooms, hostel, libraries and more, with distance & location.',
     icon: 'pin',
     tone: 'green',
     href: ROUTES.search,
+    cta: 'Explore',
     photo: {
       src: '/images/life/mess-thali.jpg',
       small: '/images/life/mess-thali-800.jpg',
@@ -66,6 +67,7 @@ export const PLATFORM_FEATURES: Array<Linked & { body: string; photo: StockPhoto
     icon: 'tag',
     tone: 'violet',
     href: ROUTES.marketplace,
+    cta: 'Explore',
     photo: {
       src: '/images/life/student-reading.jpg',
       small: '/images/life/student-reading-800.jpg',
@@ -78,6 +80,7 @@ export const PLATFORM_FEATURES: Array<Linked & { body: string; photo: StockPhoto
     icon: 'chats',
     tone: 'amber',
     href: ROUTES.community,
+    cta: 'Join Community',
     photo: {
       src: '/images/life/students-bench.jpg',
       small: '/images/life/students-bench-800.jpg',
@@ -90,6 +93,7 @@ export const PLATFORM_FEATURES: Array<Linked & { body: string; photo: StockPhoto
     icon: 'store',
     tone: 'blue',
     href: ROUTES.registerBusiness,
+    cta: 'Grow Business',
     photo: {
       src: '/images/life/kirana-owner.jpg',
       small: '/images/life/kirana-owner-800.jpg',

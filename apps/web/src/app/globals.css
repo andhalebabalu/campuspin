@@ -741,6 +741,17 @@ html:has(dialog[open]) {
     linear-gradient(to right, transparent, black 38%), linear-gradient(to top, transparent 4%, black 40%);
   mask-composite: intersect;
 }
+/* Hero columns: the text, search and tiles side gets more room on wide screens; the phone keeps enough below 1280px. */
+@media (min-width: 64rem) {
+  .hero-grid {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+@media (min-width: 80rem) {
+  .hero-grid {
+    grid-template-columns: 1.42fr 1fr;
+  }
+}
 /* Cards around the hero phone bob gently, each on its own beat. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-chip {

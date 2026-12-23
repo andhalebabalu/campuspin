@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Logo } from '@/components/ui/logo';
 import { BRAND } from '@/constants/brand';
@@ -184,9 +183,14 @@ function AccountActions({ onNavigate }: { onNavigate?: () => void }) {
             Dashboard
           </Link>
         )}
-        <Button variant="ghost" size="sm" onClick={() => void logout()}>
+        <button
+          type="button"
+          onClick={() => void logout()}
+          className="btn-primary !h-10 !px-4 !text-sm whitespace-nowrap"
+        >
           Sign out
-        </Button>
+          <Icon name="logout" className="size-4" />
+        </button>
       </div>
     );
   }

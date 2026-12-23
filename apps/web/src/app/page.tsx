@@ -4,9 +4,8 @@ import { BRAND } from '@/constants/brand';
 import { HeroSection } from '@/features/landing/components/hero-section';
 import { EarlyAccessSection } from '@/features/landing/components/early-access';
 import {
-  BusinessSection,
   HowItWorksSection,
-  PortfolioSection,
+  PortfolioPrintSection,
   WhySection,
 } from '@/features/landing/components/home-sections';
 import { NewAroundCampus } from '@/features/landing/components/new-around-campus';
@@ -52,33 +51,24 @@ async function newestOfEachKind(): Promise<PlaceCard[]> {
 
 /**
  * The landing page, one job per section: Hero + search → Why → How it works → New around campus →
- * Student portfolio → For business → Early access. Everything on it that looks like data is real
- * (the college picker, the counts, the places) and every chip and card links into a working page or
+ * Portfolio + Print & book → Get started. Everything on it that looks like data is real
+ * (the college picker, the places) and every chip and card links into a working page or
  * search. Each fetch fails soft: if the API is down the page still renders, just without the live
  * bits.
  */
 export default async function HomePage() {
-  const [colleges, places, newest] = await Promise.all([
+  const [colleges, newest] = await Promise.all([
     collegesService.list({ sort: 'popular', limit: 50 }).catch(() => null),
-    placesService.list({ limit: 1 }).catch(() => null),
     newestOfEachKind(),
   ]);
 
   return (
     <main className="flex-1">
-      <HeroSection
-        colleges={colleges?.data ?? []}
-        stats={{
-          colleges: colleges ? (colleges.meta?.total ?? colleges.data.length) : null,
-          places: places ? (places.meta?.total ?? places.data.length) : null,
-        }}
-        places={newest}
-      />
+      <HeroSection colleges={colleges?.data ?? []} places={newest} />
       <WhySection />
       <HowItWorksSection />
       <NewAroundCampus places={newest} />
-      <PortfolioSection />
-      <BusinessSection />
+      <PortfolioPrintSection />
       <EarlyAccessSection />
     </main>
   );
