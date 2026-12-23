@@ -53,6 +53,7 @@ export const BUSINESS_CAPABILITIES = [
   'MEMBERSHIP',
   'APPOINTMENT',
   'REVENUE_ANALYTICS',
+  'QUICK_PRINT',
 ] as const;
 export type BusinessCapability = (typeof BUSINESS_CAPABILITIES)[number];
 export const businessCapabilitySchema = z.enum(BUSINESS_CAPABILITIES);
@@ -85,6 +86,10 @@ export const CAPABILITY_INFO: Readonly<
     label: 'Revenue analytics',
     description: 'Revenue from completed orders on the dashboard',
   },
+  QUICK_PRINT: {
+    label: 'Quick Print',
+    description: 'Students scan the shop’s code and send files to print; files are deleted after an hour',
+  },
 };
 
 /**
@@ -96,7 +101,7 @@ export const DEFAULT_TYPE_CAPABILITIES: Readonly<
 > = {
   HOTEL_RESTAURANT: ['ORDER_MANAGEMENT', 'TABLE_ORDER', 'INVOICE', 'PAYMENT', 'REVENUE_ANALYTICS'],
   MESS: ['ORDER_MANAGEMENT', 'INVOICE', 'PAYMENT', 'REVENUE_ANALYTICS'],
-  PRINTING_XEROX: ['ORDER_MANAGEMENT', 'INVOICE', 'PAYMENT'],
+  PRINTING_XEROX: ['ORDER_MANAGEMENT', 'INVOICE', 'PAYMENT', 'QUICK_PRINT'],
   PG: ['ENQUIRY', 'BOOKING', 'SERVICE_REQUEST', 'PAYMENT'],
   ROOM_RENTAL: ['ENQUIRY', 'BOOKING', 'PAYMENT'],
   LIBRARY: ['ENQUIRY', 'BOOKING', 'MEMBERSHIP', 'PAYMENT'],

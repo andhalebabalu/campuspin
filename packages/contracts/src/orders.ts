@@ -41,7 +41,7 @@ export type UpdateTableRequest = z.output<typeof updateTableSchema>;
 
 // ── QR codes ─────────────────────────────────────────────────────────────────────────────────────
 
-export const QR_KINDS = ['BUSINESS', 'TABLE'] as const;
+export const QR_KINDS = ['BUSINESS', 'TABLE', 'QUICK_PRINT'] as const;
 export type QrKind = (typeof QR_KINDS)[number];
 export const qrKindSchema = z.enum(QR_KINDS);
 
@@ -69,6 +69,8 @@ export type OwnerQrCode = z.infer<typeof ownerQrCodeSchema>;
 export const createQrSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('BUSINESS') }),
   z.strictObject({ kind: z.literal('TABLE'), tableId: uuidSchema }),
+  // Needs the QUICK_PRINT capability: students scan it to send files to print.
+  z.strictObject({ kind: z.literal('QUICK_PRINT') }),
 ]);
 export type CreateQrRequest = z.output<typeof createQrSchema>;
 

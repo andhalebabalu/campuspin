@@ -19,12 +19,16 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 /**
  * A printable card (A6 proportions, 1240×1748) for a table or the counter: the CampusPin logo,
- * "Scan to order", the QR code, the business name and the table. Returns a PNG data URL.
+ * "Scan to order", the QR code, the business name and the table (or another label in the green
+ * pill, such as "Quick Print"). `headline` and `subline` replace the ordering text. Returns a PNG
+ * data URL.
  */
 export async function renderQrCard(options: {
   token: string;
   placeName: string;
   table: string | null;
+  headline?: string;
+  subline?: string;
 }): Promise<string> {
   const width = 1240;
   const height = 1748;
@@ -66,10 +70,14 @@ export async function renderQrCard(options: {
   ctx.textAlign = 'center';
   ctx.fillStyle = navy;
   ctx.font = `800 92px ${font}`;
-  ctx.fillText(options.table ? 'Scan to order' : 'Scan to order & use', width / 2, 450);
+  ctx.fillText(
+    options.headline ?? (options.table ? 'Scan to order' : 'Scan to order & use'),
+    width / 2,
+    450,
+  );
   ctx.fillStyle = '#4f586b';
   ctx.font = `400 42px ${font}`;
-  ctx.fillText('with the CampusPin app or your phone camera', width / 2, 515);
+  ctx.fillText(options.subline ?? 'with the CampusPin app or your phone camera', width / 2, 515);
 
   const qrSize = 780;
   const qr = await loadImage(

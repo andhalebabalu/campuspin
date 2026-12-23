@@ -24,6 +24,7 @@ export * from './pagination.js';
 export * from './places.js';
 export * from './portfolio.js';
 export * from './promotions.js';
+export * from './quick-print.js';
 export * from './rbac.js';
 export * from './requests.js';
 export * from './reviews.js';

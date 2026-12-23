@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { EmptyState, ErrorState, LoadingView } from '@/components/ui';
 import { OfferCard } from '@/features/offers/offer-card';
@@ -38,6 +38,10 @@ export default function UseScreen() {
         )}
       </View>
     );
+  }
+  // A print shop's Quick Print code opens Quick Print, not the menu.
+  if (resolved.data.kind === 'QUICK_PRINT') {
+    return <Redirect href={{ pathname: '/quick-print/[token]', params: { token } }} />;
   }
   const table = resolved.data.kind === 'TABLE' ? resolved.data.table?.label : undefined;
   return (

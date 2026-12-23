@@ -48,6 +48,12 @@ const TOOLS = [
     body: 'Students send PDFs with copies, colour and binding; you print and hand over.',
   },
   {
+    icon: 'printer' as const,
+    tone: 'green' as const,
+    title: 'Quick Print',
+    body: 'Students scan your counter code and send files; you preview and print. Files delete after an hour.',
+  },
+  {
     icon: 'utensils' as const,
     tone: 'amber' as const,
     title: 'Daily menu',

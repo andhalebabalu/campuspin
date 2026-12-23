@@ -74,6 +74,13 @@ export const MODULES: readonly DashboardModule[] = [
     group: 'Operations',
     requires: ['SERVICE_REQUEST', 'TABLE_ORDER'],
   },
+  {
+    href: DASHBOARD.quickPrint,
+    label: 'Quick Print',
+    icon: 'printer',
+    group: 'Operations',
+    requires: ['QUICK_PRINT'],
+  },
   { href: DASHBOARD.qr, label: 'QR codes', icon: 'qr', group: 'Operations' },
 
   {

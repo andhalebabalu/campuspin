@@ -63,6 +63,8 @@ describe('Swagger documentation of business owners, enquiries and uploads (e2e)'
     'invoices',
     'summary',
     'tables',
+    // Quick Print (scan & print), tagged "Business: Quick Print".
+    'quick-print',
   ];
 
   it('documents exactly the 9 business routes', () => {

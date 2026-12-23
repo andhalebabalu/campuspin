@@ -8,6 +8,7 @@ import { EnquiriesPanel } from '@/features/business/components/enquiries-panel';
 import { ADD_LISTING_CLASSES, ListingsPanel } from '@/features/business/components/listings-panel';
 import { OffersPanel } from '@/features/business/components/offers-panel';
 import { QrPanel } from '@/features/business/components/qr-panel';
+import { QuickPrintPanel } from '@/features/business/components/quick-print-panel';
 import { ReviewsPanel } from '@/features/business/components/reviews-panel';
 import { DASHBOARD } from '../routes';
 import { useWorkspace } from '../workspace';
@@ -90,6 +91,19 @@ export function QrSection() {
         description="Printable codes for your counter and tables: students scan to order, ask for service or review."
       />
       <QrPanel listings={listings} />
+    </>
+  );
+}
+
+export function QuickPrintSection() {
+  const { listings } = useWorkspace();
+  return (
+    <>
+      <PageHeader
+        title="Quick Print"
+        description="Students scan your Quick Print code and send PDFs and photos. Preview and print them here; each file is deleted an hour after it was sent."
+      />
+      <QuickPrintPanel listings={listings} />
     </>
   );
 }

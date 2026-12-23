@@ -219,6 +219,8 @@ export class TablesQrService {
     const tableId = dto.kind === 'TABLE' ? dto.tableId : null;
     if (dto.kind === 'TABLE')
       await this.capabilities.require(place.businessProfileId, ['TABLE_ORDER']);
+    if (dto.kind === 'QUICK_PRINT')
+      await this.capabilities.require(place.businessProfileId, ['QUICK_PRINT']);
     if (tableId) {
       const table = await this.prisma.placeTable.findFirst({
         where: { id: tableId, placeId: place.id },

@@ -296,6 +296,7 @@ model User {
   createdQrCodes               PlaceQrCode[]                @relation("QrCreatedBy")
   serviceRequests              ServiceRequest[]             @relation("ServiceRequestStudent")
   privateDocuments             PrivateDocument[]
+  quickPrintSessions           QuickPrintSession[]
   bookings                     Booking[]                    @relation("BookingStudent")
   createdOffers                StudentOffer[]               @relation("OfferCreatedBy")
   offerRedemptions             OfferRedemption[]            @relation("RedemptionStudent")
@@ -684,6 +685,7 @@ model Place {
   tables          PlaceTable[]
   qrCodes         PlaceQrCode[]
   serviceOrders   ServiceOrder[]
+  quickPrint      QuickPrintSession[]
   dailyStats      PlaceDailyStat[]
   requestTypes    TableRequestType[]
   serviceRequests ServiceRequest[]
@@ -860,6 +862,7 @@ model BusinessProfile {
   claims              PlaceClaim[]
   leads               Lead[]
   serviceOrders       ServiceOrder[]
+  quickPrintSessions  QuickPrintSession[]
   serviceRequests     ServiceRequest[]
   offers              StudentOffer[]
   redemptions         OfferRedemption[]
@@ -961,6 +964,8 @@ enum BusinessCapability {
   MEMBERSHIP
   APPOINTMENT
   REVENUE_ANALYTICS
+  // Quick Print: students scan the shop’s code and send files straight to its dashboard.
+  QUICK_PRINT
 }
 
 // The default capabilities of each business type. Data, so a type's modules change without code.
@@ -2105,6 +2110,8 @@ model PlaceTable {
 enum QrKind {
   BUSINESS
   TABLE
+  // Opens the shop’s Quick Print (scan, upload, the shop prints).
+  QUICK_PRINT
 }
 
 enum QrStatus {
@@ -2562,4 +2569,58 @@ model WaitlistSignup {
 
   @@index([createdAt])
   @@map("waitlist_signups")
+}
+
+// ── Quick Print ──────────────────────────────────────────────────────────────────────────────────
+
+// A student's visit to a print shop, started by scanning its Quick Print code. Files sent in it go
+// to that shop only. Uploads are accepted until expiresAt; rows are purged a day after it.
+model QuickPrintSession {
+  id                String   @id @default(uuid(7)) @db.Char(36)
+  // Short code both sides see, so the shop knows whose files are whose ("QP-7K2Q").
+  code              String   @unique @db.VarChar(12)
+  placeId           String   @db.Char(36)
+  businessProfileId String   @db.Char(36)
+  userId            String   @db.Char(36)
+  expiresAt         DateTime
+  createdAt         DateTime @default(now())
+
+  place           Place            @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  businessProfile BusinessProfile  @relation(fields: [businessProfileId], references: [id], onDelete: Cascade)
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files           QuickPrintFile[]
+
+  @@index([userId, placeId, expiresAt])
+  @@index([businessProfileId, createdAt])
+  @@index([expiresAt])
+  @@map("quick_print_sessions")
+}
+
+// One file sent to a shop with Quick Print. The bytes live in private storage and are deleted an
+// hour after upload (or earlier, by the student or the shop); the row stays until the session is
+// purged, so both sides can see that it was removed.
+model QuickPrintFile {
+  id            String    @id @default(uuid(7)) @db.Char(36)
+  sessionId     String    @db.Char(36)
+  // Key in the private store; null once the file was deleted.
+  fileKey       String?   @db.VarChar(80)
+  // As the student named it, cleaned for display only (never used as a path).
+  fileName      String    @db.VarChar(120)
+  contentType   String    @db.VarChar(40)
+  sizeBytes     Int
+  pageCount     Int?
+  // The student's choice: false = the shop may only preview and print it.
+  allowDownload Boolean   @default(false)
+  printedAt     DateTime?
+  expiresAt     DateTime
+  deletedAt     DateTime?
+  // EXPIRED, STUDENT or SHOP: who or what removed the file.
+  deletedBy     String?   @db.VarChar(10)
+  createdAt     DateTime  @default(now())
+
+  session QuickPrintSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+  @@index([deletedAt, expiresAt])
+  @@map("quick_print_files")
 }

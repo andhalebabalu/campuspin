@@ -120,6 +120,7 @@ describe('Business capabilities, orders and invoices (e2e, real database)', () =
         'INVOICE',
         'ORDER_MANAGEMENT',
         'PAYMENT',
+        'QUICK_PRINT',
       ]);
     });
 
