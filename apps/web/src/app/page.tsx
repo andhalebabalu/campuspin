@@ -72,6 +72,7 @@ export default async function HomePage() {
           colleges: colleges ? (colleges.meta?.total ?? colleges.data.length) : null,
           places: places ? (places.meta?.total ?? places.data.length) : null,
         }}
+        places={newest}
       />
       <WhySection />
       <HowItWorksSection />

@@ -28,15 +28,18 @@ interface MenuItem {
 interface NavItem {
   href: string;
   label: string;
+  /** Shown before the label (Home). */
+  icon?: IconName;
   /** A dropdown: the item still links to its own page, the menu adds shortcuts. */
   menu?: MenuItem[];
 }
 
 /**
- * One set of links on every page: Explore, For students, For business, About. Each top item is a
- * page of its own; the menu under it adds shortcuts.
+ * One set of links on every page: Home, Explore, For Students, For Business, About. Each top item
+ * is a page of its own; the menu under it adds shortcuts.
  */
 const NAV_ITEMS: NavItem[] = [
+  { href: ROUTES.home, label: 'Home', icon: 'home' },
   {
     href: ROUTES.search,
     label: 'Explore',
@@ -75,7 +78,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     href: ROUTES.forStudents,
-    label: 'For students',
+    label: 'For Students',
     menu: [
       {
         href: ROUTES.forStudents,
@@ -111,7 +114,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     href: ROUTES.forBusinesses,
-    label: 'For business',
+    label: 'For Business',
     menu: [
       {
         href: ROUTES.forBusinesses,
@@ -193,23 +196,25 @@ function AccountActions({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         href={ROUTES.signIn}
         onClick={onNavigate}
-        className="launched-only btn-secondary !h-10 !px-5 !text-sm"
+        className="launched-only btn-secondary !h-11 !border-line !bg-surface !px-4 !text-[0.9375rem] whitespace-nowrap shadow-sm xl:!px-5"
       >
-        Log in
+        <Icon name="user" className="size-4.5" />
+        Login
       </Link>
       <Link
         href={ROUTES.register}
         onClick={onNavigate}
         data-magnetic
-        className="launched-only btn-primary !h-10 !px-5 !text-sm"
+        className="launched-only btn-primary !h-11 !px-4 !text-[0.9375rem] whitespace-nowrap xl:!px-5"
       >
-        Get started
+        <Icon name="send" className="size-4.5" />
+        Sign Up
       </Link>
     </div>
   );
 }
 
-/** Signed-in students also get their daily dashboard first. */
+/** Signed-in students get their daily dashboard first. */
 function useNavItems(): NavItem[] {
   const { status, user } = useSession();
   const student =
@@ -217,7 +222,11 @@ function useNavItems(): NavItem[] {
     user !== null &&
     !user.roles.includes('BUSINESS_OWNER') &&
     !isStaff(user);
-  return student ? [{ href: ROUTES.studentHome, label: 'My day' }, ...NAV_ITEMS] : NAV_ITEMS;
+  // Their daily dashboard takes the place of Home (the logo still links home), so the bar keeps
+  // five links next to the account buttons.
+  return student
+    ? [{ href: ROUTES.studentHome, label: 'My day', icon: 'home' }, ...NAV_ITEMS.slice(1)]
+    : NAV_ITEMS;
 }
 
 /** True once the page has scrolled a little: the bar turns into frosted glass and shrinks. */
@@ -240,7 +249,7 @@ function useScrolled(offset = 8): boolean {
 }
 
 const LINK_CLASSES =
-  'relative flex items-center gap-1 rounded-full px-3 py-2 text-[0.9375rem] font-medium text-body transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-250 after:ease-brand hover:after:scale-x-100 aria-[current=page]:after:scale-x-100';
+  'relative flex items-center gap-1 rounded-full px-2.5 py-2 text-[0.875rem] font-medium whitespace-nowrap xl:px-3 xl:text-[0.9375rem] text-body transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-250 after:ease-brand hover:after:scale-x-100 aria-[current=page]:bg-surface aria-[current=page]:px-4 aria-[current=page]:font-semibold aria-[current=page]:text-primary-800 aria-[current=page]:shadow-[0_4px_14px_-6px_rgb(4_35_73/0.25)] aria-[current=page]:ring-1 aria-[current=page]:ring-line aria-[current=page]:after:hidden';
 
 /** A top-level link with a hover/focus dropdown of shortcuts. */
 function MenuLink({ item, menu, pathname }: { item: NavItem; menu: MenuItem[]; pathname: string }) {
@@ -415,7 +424,7 @@ export function Navbar() {
             <Logo className="h-7 sm:h-8" priority decorative />
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex xl:gap-1">
             {items.map((item) =>
               item.menu ? (
                 <MenuLink key={item.href} item={item} menu={item.menu} pathname={pathname} />
@@ -426,13 +435,15 @@ export function Navbar() {
                   aria-current={isCurrent(pathname, item.href) ? 'page' : undefined}
                   className={LINK_CLASSES}
                 >
+                  {item.icon && <Icon name={item.icon} className="size-4.5" />}
                   {item.label}
                 </Link>
               ),
             )}
           </nav>
 
-          <div className="hidden lg:block">
+          <div className="hidden items-center gap-3 lg:flex xl:gap-5">
+            <span aria-hidden="true" className="h-8 w-px bg-line" />
             <AccountActions />
           </div>
 

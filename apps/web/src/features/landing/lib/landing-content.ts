@@ -116,29 +116,3 @@ export const HOW_IT_WORKS: Array<{ title: string; body: string; icon: IconName }
     icon: 'navigation',
   },
 ];
-
-/** The floating labels around the hero map: what a student finds near their gate. */
-export const HERO_MAP_LABELS: Array<{
-  label: string;
-  distance: string;
-  icon: IconName;
-  tone: Tone;
-  slug: string;
-  /** Position around the phone, in percent of the hero visual. */
-  x: number;
-  y: number;
-}> = [
-  { label: 'Mess', distance: '300 m', icon: 'utensils', tone: 'blue', slug: 'mess', x: 14, y: 24 },
-  { label: 'Rooms', distance: '400 m', icon: 'bed', tone: 'blue', slug: 'rooms', x: 86, y: 18 },
-  {
-    label: 'Library',
-    distance: '450 m',
-    icon: 'book',
-    tone: 'blue',
-    slug: 'libraries',
-    x: 90,
-    y: 56,
-  },
-  { label: 'Café', distance: '200 m', icon: 'coffee', tone: 'blue', slug: 'cafes', x: 10, y: 66 },
-  { label: 'Xerox', distance: '150 m', icon: 'printer', tone: 'blue', slug: 'xerox', x: 78, y: 88 },
-];

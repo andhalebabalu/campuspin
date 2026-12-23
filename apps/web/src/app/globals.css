@@ -735,7 +735,13 @@ html:has(dialog[open]) {
   background-size: 24px 24px;
   mask-image: radial-gradient(ellipse 80% 70% at 60% 40%, black 10%, transparent 75%);
 }
-/* Place chips around the hero phone bob gently, each on its own beat. */
+/* The campus photo behind the hero phone fades out towards the headline and the bottom. */
+.hero-campus {
+  mask-image:
+    linear-gradient(to right, transparent, black 38%), linear-gradient(to top, transparent 4%, black 40%);
+  mask-composite: intersect;
+}
+/* Cards around the hero phone bob gently, each on its own beat. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-chip {
     animation: bob var(--bob-duration, 5s) ease-in-out var(--bob-delay, 0s) infinite;
