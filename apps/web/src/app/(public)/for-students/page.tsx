@@ -6,6 +6,7 @@ import { Container } from '@/features/landing/components/primitives';
 import {
   ClosingCta,
   Faq,
+  FeatureLinks,
   Heading,
   IconCardGrid,
   StepRow,
@@ -84,7 +85,7 @@ const PERKS = [
     icon: 'printer' as const,
     tone: 'violet' as const,
     title: 'Prints in a tap',
-    body: 'Send a PDF to a xerox shop and pick it up on the way.',
+    body: 'Send a PDF to a xerox shop, or scan its Quick Print code at the counter.',
     href: searchHref({ category: 'xerox' }),
   },
   {
@@ -108,6 +109,13 @@ const PERKS = [
     body: 'Deals at places near you, just for CampusPin students.',
     href: ROUTES.offers,
   },
+];
+
+/** The rest of what students can open from here (these used to sit in the top menu). */
+const MORE = [
+  { href: ROUTES.suggestPlace, label: 'Suggest a place', icon: 'plus' as const },
+  { href: ROUTES.mePortfolio, label: 'Student portfolio', icon: 'user' as const },
+  { href: ROUTES.download, label: 'Get the Android app', icon: 'download' as const },
 ];
 
 const VERIFY = [
@@ -226,6 +234,7 @@ export default function ForStudentsPage() {
         <Container className="flex flex-col gap-10">
           <Heading center eyebrow="What you get" title="Six things you will use every week" />
           <IconCardGrid items={PERKS} />
+          <FeatureLinks label="Also for students" links={MORE} />
         </Container>
       </section>
 

@@ -17,129 +17,42 @@ import { JoinWaitlistButton } from '@/features/site-access/components/join-waitl
 
 type IconName = Parameters<typeof Icon>[0]['name'];
 
-interface MenuItem {
-  href: string;
-  label: string;
-  hint: string;
-  icon: IconName;
-}
-
 interface NavItem {
   href: string;
   label: string;
   /** Shown before the label (Home). */
   icon?: IconName;
-  /** A dropdown: the item still links to its own page, the menu adds shortcuts. */
-  menu?: MenuItem[];
+  /** Pages reached from this item's page that keep it highlighted (Community under For Students). */
+  activeOn?: string[];
 }
 
 /**
- * One set of links on every page: Home, Explore, For Students, For Business, About. Each top item
- * is a page of its own; the menu under it adds shortcuts.
+ * One set of plain links on every page: Home, Explore, For Students, For Business, About. No
+ * dropdowns: each page carries the links to its own features (the Discover page links colleges,
+ * menus and offers; For Students links the community, marketplace and app; For Business links
+ * sign-up and login).
  */
 const NAV_ITEMS: NavItem[] = [
   { href: ROUTES.home, label: 'Home', icon: 'home' },
   {
     href: ROUTES.search,
     label: 'Explore',
-    menu: [
-      {
-        href: ROUTES.search,
-        label: 'Discover places',
-        hint: 'Messes, rooms, xerox and more',
-        icon: 'search',
-      },
-      {
-        href: ROUTES.colleges,
-        label: 'Colleges',
-        hint: 'Find yours and what is around it',
-        icon: 'graduation',
-      },
-      {
-        href: ROUTES.todaysMenus,
-        label: 'Today’s menus',
-        hint: 'What every mess is serving',
-        icon: 'utensils',
-      },
-      {
-        href: ROUTES.offers,
-        label: 'Student offers',
-        hint: 'Deals at places near you',
-        icon: 'receipt',
-      },
-      {
-        href: ROUTES.features,
-        label: 'All features',
-        hint: 'Everything CampusPin does',
-        icon: 'layers',
-      },
-    ],
+    activeOn: [ROUTES.colleges, ROUTES.todaysMenus, ROUTES.offers, ROUTES.features],
   },
   {
     href: ROUTES.forStudents,
     label: 'For Students',
-    menu: [
-      {
-        href: ROUTES.forStudents,
-        label: 'For students',
-        hint: 'What CampusPin does for you',
-        icon: 'graduation',
-      },
-      {
-        href: ROUTES.community,
-        label: 'Community',
-        hint: 'Your college’s group chats',
-        icon: 'chats',
-      },
-      {
-        href: ROUTES.marketplace,
-        label: 'Marketplace',
-        hint: 'Buy & sell with students',
-        icon: 'tag',
-      },
-      {
-        href: ROUTES.suggestPlace,
-        label: 'Suggest a place',
-        hint: 'Add what is missing',
-        icon: 'plus',
-      },
-      {
-        href: ROUTES.download,
-        label: 'Android app',
-        hint: 'Download the free app',
-        icon: 'download',
-      },
-    ],
+    activeOn: [ROUTES.community, ROUTES.marketplace, ROUTES.suggestPlace, ROUTES.download],
   },
-  {
-    href: ROUTES.forBusinesses,
-    label: 'For Business',
-    menu: [
-      {
-        href: ROUTES.forBusinesses,
-        label: 'For businesses',
-        hint: 'Reach students near you',
-        icon: 'store',
-      },
-      {
-        href: ROUTES.registerBusiness,
-        label: 'List your business',
-        hint: 'Free to start',
-        icon: 'plus',
-      },
-      {
-        href: ROUTES.businessLogin,
-        label: 'Business login',
-        hint: 'Open your dashboard',
-        icon: 'panel',
-      },
-    ],
-  },
+  { href: ROUTES.forBusinesses, label: 'For Business' },
   { href: ROUTES.about, label: 'About' },
 ];
 
 const isCurrent = (pathname: string, href: string) =>
   pathname === href || (href !== ROUTES.home && pathname.startsWith(`${href}/`));
+
+const itemCurrent = (pathname: string, item: NavItem) =>
+  [item.href, ...(item.activeOn ?? [])].some((href) => isCurrent(pathname, href));
 
 function AccountActions({ onNavigate }: { onNavigate?: () => void }) {
   const { status, user, logout } = useSession();
@@ -255,48 +168,6 @@ function useScrolled(offset = 8): boolean {
 const LINK_CLASSES =
   'relative flex items-center gap-1 rounded-full px-2.5 py-2 text-[0.875rem] font-medium whitespace-nowrap xl:px-3 xl:text-[0.9375rem] text-body transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-250 after:ease-brand hover:after:scale-x-100 aria-[current=page]:bg-surface aria-[current=page]:px-4 aria-[current=page]:font-semibold aria-[current=page]:text-primary-800 aria-[current=page]:shadow-[0_4px_14px_-6px_rgb(4_35_73/0.25)] aria-[current=page]:ring-1 aria-[current=page]:ring-line aria-[current=page]:after:hidden';
 
-/** A top-level link with a hover/focus dropdown of shortcuts. */
-function MenuLink({ item, menu, pathname }: { item: NavItem; menu: MenuItem[]; pathname: string }) {
-  const current = menu.some((entry) => isCurrent(pathname, entry.href));
-  return (
-    <div className="group/menu relative">
-      <Link
-        href={item.href}
-        aria-current={current ? 'page' : undefined}
-        aria-haspopup="true"
-        className={LINK_CLASSES}
-      >
-        {item.label}
-        <Icon
-          name="chevronDown"
-          className="size-3.5 transition-transform duration-250 group-focus-within/menu:rotate-180 group-hover/menu:rotate-180"
-        />
-      </Link>
-      {/* The top padding is a bridge that keeps the menu open while the mouse crosses the gap. */}
-      <div className="invisible absolute top-full left-1/2 z-40 w-80 -translate-x-1/2 translate-y-1 pt-3 opacity-0 transition-all duration-250 ease-brand group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100">
-        <ul className="flex flex-col gap-0.5 rounded-xl border border-border bg-surface p-2 shadow-lg">
-          {menu.map((entry) => (
-            <li key={entry.href + entry.label}>
-              <Link
-                href={entry.href}
-                className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors duration-150 hover:bg-surface-2"
-              >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-ink">
-                  <Icon name={entry.icon} className="size-4" />
-                </span>
-                <span className="flex flex-col leading-tight">
-                  <span className="text-sm font-semibold text-ink">{entry.label}</span>
-                  <span className="text-xs text-muted">{entry.hint}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
 /**
  * The phone menu: a full-height sheet. A native modal <dialog>, so focus stays inside it and Esc
  * closes it; the page behind does not scroll (globals.css). Links rise in 40ms apart.
@@ -361,27 +232,11 @@ function MobileMenu({
                 <Link
                   href={item.href}
                   onClick={onClose}
-                  aria-current={isCurrent(pathname, item.href) ? 'page' : undefined}
+                  aria-current={itemCurrent(pathname, item) ? 'page' : undefined}
                   className="rounded-lg px-2 py-3 font-display text-xl font-bold text-ink hover:bg-surface-2"
                 >
                   {item.label}
                 </Link>
-                {item.menu && (
-                  <ul className="mb-3 grid grid-cols-2 gap-1 pl-2">
-                    {item.menu.slice(1).map((entry) => (
-                      <li key={entry.href + entry.label}>
-                        <Link
-                          href={entry.href}
-                          onClick={onClose}
-                          className="flex items-center gap-2 rounded-lg px-2 py-2.5 text-[0.9375rem] text-body hover:bg-surface-2"
-                        >
-                          <Icon name={entry.icon} className="size-4 text-ink" />
-                          {entry.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </li>
             ))}
           </ul>
@@ -429,21 +284,17 @@ export function Navbar() {
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex xl:gap-1">
-            {items.map((item) =>
-              item.menu ? (
-                <MenuLink key={item.href} item={item} menu={item.menu} pathname={pathname} />
-              ) : (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={isCurrent(pathname, item.href) ? 'page' : undefined}
-                  className={LINK_CLASSES}
-                >
-                  {item.icon && <Icon name={item.icon} className="size-4.5" />}
-                  {item.label}
-                </Link>
-              ),
-            )}
+            {items.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={itemCurrent(pathname, item) ? 'page' : undefined}
+                className={LINK_CLASSES}
+              >
+                {item.icon && <Icon name={item.icon} className="size-4.5" />}
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           <div className="hidden items-center gap-3 lg:flex xl:gap-5">

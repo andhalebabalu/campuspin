@@ -1,4 +1,14 @@
+import Link from 'next/link';
 import { Icon } from '@/components/ui/icon';
+import { ROUTES } from '@/constants/routes';
+
+/** Where Explore leads besides the place search (these used to sit in the top menu). */
+const EXPLORE_LINKS = [
+  { href: ROUTES.colleges, label: 'Colleges', icon: 'graduation' },
+  { href: ROUTES.todaysMenus, label: 'Today’s menus', icon: 'utensils' },
+  { href: ROUTES.offers, label: 'Student offers', icon: 'receipt' },
+  { href: ROUTES.features, label: 'All features', icon: 'layers' },
+] as const;
 
 /**
  * The Discover page's header: the title on the left, the campus photo on the right with a pin on
@@ -36,6 +46,18 @@ export function SearchHero({ area }: { area: { name: string; city: string } | nu
           <p className="max-w-lg text-base text-body sm:text-lg">
             Find rooms, PGs, messes, libraries, gyms, cafes, services and more.
           </p>
+          <nav aria-label="Explore more" className="mt-1 flex flex-wrap gap-2">
+            {EXPLORE_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3.5 py-1.5 text-sm font-semibold text-primary-800 shadow-xs transition-colors hover:border-primary-200 hover:bg-primary-50"
+              >
+                <Icon name={link.icon} className="size-4 text-primary-700" />
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </div>
 
         <div className="relative hidden min-h-40 md:block">

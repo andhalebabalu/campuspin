@@ -231,3 +231,28 @@ export function ClosingCta({
     </section>
   );
 }
+
+/** A centred row of pill links under a features section: the pages it leads on to. */
+export function FeatureLinks({
+  label,
+  links,
+}: {
+  label: string;
+  links: Array<{ href: string; label: string; icon: IconName }>;
+}) {
+  return (
+    <nav aria-label={label} className="flex flex-wrap items-center justify-center gap-2">
+      <span className="mr-1 text-sm font-semibold text-muted">{label}:</span>
+      {links.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-primary-800 shadow-xs transition-colors hover:border-primary-200 hover:bg-primary-50"
+        >
+          <Icon name={link.icon} className="size-4 text-primary-700" />
+          {link.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
