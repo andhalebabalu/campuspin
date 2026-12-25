@@ -160,7 +160,7 @@ export function CampusSearch({
       className={
         hero
           ? 'flex flex-col'
-          : 'rounded-2xl border border-line bg-surface p-5 shadow-[0_24px_60px_-28px_rgb(4_35_73/0.35)] sm:p-7'
+          : 'rounded-2xl border border-line bg-surface p-5 shadow-[0_24px_60px_-28px_rgb(8_52_29/0.35)] sm:p-7'
       }
     >
       {!hero && (
@@ -180,7 +180,7 @@ export function CampusSearch({
         role="search"
         className={
           hero
-            ? 'grid gap-2 rounded-2xl border border-white/80 bg-surface p-2 shadow-[0_24px_50px_-26px_rgb(4_35_73/0.45)] sm:grid-cols-2 2xl:grid-cols-[1.3fr_1fr_0.95fr_auto]'
+            ? 'grid gap-2 rounded-2xl border border-white/80 bg-surface p-2 shadow-[0_24px_50px_-26px_rgb(8_52_29/0.45)] sm:grid-cols-2 2xl:grid-cols-[1.3fr_1fr_0.95fr_auto]'
             : 'mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-[0.8fr_1fr_1.5fr_auto]'
         }
       >
@@ -280,7 +280,7 @@ export function CampusSearch({
       {hero ? (
         // The design's row of category tiles: icon over label, in one white strip.
         <ul
-          className="mt-4 grid grid-cols-4 gap-1 rounded-2xl border border-white/80 bg-surface/95 p-2 shadow-[0_18px_40px_-28px_rgb(4_35_73/0.5)] sm:grid-cols-8"
+          className="mt-4 grid grid-cols-4 gap-1 rounded-2xl border border-white/80 bg-surface/95 p-2 shadow-[0_18px_40px_-28px_rgb(8_52_29/0.5)] sm:grid-cols-8"
           aria-label="Popular categories"
         >
           {QUICK_CATEGORIES.map((chip) => (

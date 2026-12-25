@@ -13,7 +13,7 @@ import { BRAND } from '@/constants/brand';
 
 export const metadata: Metadata = {
   title: 'Colleges',
-  description: `Discover colleges in Pune, Nashik and Ahilyanagar (Ahmednagar) districts on ${BRAND.name}, and everything a student needs around them.`,
+  description: `Discover colleges in Pune, Navi Mumbai, Nashik, Ahilyanagar (Ahmednagar) and Chhatrapati Sambhajinagar (Aurangabad) on ${BRAND.name}, and everything a student needs around them.`,
 };
 
 const SORTS: ReadonlyArray<DirectoryQuery['sort']> = ['relevance', 'name', 'popular', 'newest'];
@@ -66,21 +66,23 @@ export default async function CollegesPage({
   ]);
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+    <main className="flex flex-1 flex-col pb-16">
       <CollegesHero facets={facets} />
-      <CollegeDirectory
-        initialColleges={result.data}
-        initialMeta={
-          result.meta ?? {
-            page: query.page,
-            limit: DIRECTORY_PAGE_SIZE,
-            total: result.data.length,
-            totalPages: 1,
+      <div className="mx-auto w-full max-w-site px-4 sm:px-6 lg:px-8">
+        <CollegeDirectory
+          initialColleges={result.data}
+          initialMeta={
+            result.meta ?? {
+              page: query.page,
+              limit: DIRECTORY_PAGE_SIZE,
+              total: result.data.length,
+              totalPages: 1,
+            }
           }
-        }
-        initialQuery={query}
-        facets={facets}
-      />
+          initialQuery={query}
+          facets={facets}
+        />
+      </div>
     </main>
   );
 }

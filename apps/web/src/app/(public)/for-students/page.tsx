@@ -1,19 +1,35 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import { ROUTES } from '@/constants/routes';
 import { BRAND } from '@/constants/brand';
-import { ChatPhone, HeroPhone, MarketPhone } from '@/features/landing/components/device-mockups';
+import {
+  CafePhone,
+  ChatPhone,
+  HeroPhone,
+  MarketPhone,
+  MessMenuPhone,
+  NearbyPhone,
+  PrintPhone,
+  TrackPhone,
+} from '@/features/landing/components/device-mockups';
 import { Container } from '@/features/landing/components/primitives';
 import {
   ClosingCta,
   Faq,
   FeatureLinks,
   Heading,
-  IconCardGrid,
   StepRow,
 } from '@/features/marketing/components/blocks';
 import { MarketingHero } from '@/features/marketing/components/marketing-hero';
-import { ScrollTimeline } from '@/features/marketing/components/scroll-timeline';
-import { PhoneFan, PhotoStory } from '@/features/marketing/components/visuals';
+import { SnapScroll } from '@/features/marketing/components/snap-scroll';
+import {
+  PhotoWithDevice,
+  StackSlide,
+  stackHeroClass,
+  stackPanelClass,
+  type StackFeature,
+} from '@/features/marketing/components/stack-slide';
+import { PhoneFan } from '@/features/marketing/components/visuals';
 import { searchHref } from '@/features/search/lib/search-filters';
 
 export const metadata: Metadata = {
@@ -21,93 +37,148 @@ export const metadata: Metadata = {
   description: `How ${BRAND.name} makes college life easier: places near your college, food, prints, your college community and a student marketplace.`,
 };
 
-const DAY = [
-  {
-    time: '8:30 am',
-    title: 'Check the breakfast menu',
-    body: 'See what every mess near your hostel is serving before you leave the room.',
-    icon: 'utensils' as const,
-    tone: 'amber' as const,
-  },
-  {
-    time: '10:00 am',
-    title: 'Send your notes to print',
-    body: 'Upload the PDF to the xerox shop on the way to class. Collect it at lunch.',
-    icon: 'printer' as const,
-    tone: 'violet' as const,
-  },
-  {
-    time: '1:00 pm',
-    title: 'Lunch, ready when you are',
-    body: 'Order a thali and watch it go from preparing to ready. No standing in line.',
-    icon: 'clock' as const,
-    tone: 'rose' as const,
-  },
-  {
-    time: '3:00 pm',
-    title: 'Find a quiet place to study',
-    body: 'Libraries and reading rooms near your college, with timings and prices.',
-    icon: 'book' as const,
-    tone: 'teal' as const,
-  },
-  {
-    time: '5:00 pm',
-    title: 'Catch up with your college',
-    body: 'Fest volunteers, notes for tomorrow, a lost bottle: it is all in your college chats.',
-    icon: 'chats' as const,
-    tone: 'blue' as const,
-  },
-  {
-    time: '8:00 pm',
-    title: 'Sell last semester’s books',
-    body: 'List them on the marketplace and chat with juniors who need them.',
-    icon: 'tag' as const,
-    tone: 'green' as const,
-  },
-];
+type Feature = StackFeature & { photo: { src: string; alt: string }; phone: ReactNode };
 
-const PERKS = [
+const phoneSize = 'h-[21.5rem] w-[11.5rem]';
+
+/** One slide each, in the order a student meets them. */
+const FEATURES: Feature[] = [
   {
-    icon: 'pin' as const,
-    tone: 'blue' as const,
-    title: 'Everything near your gate',
-    body: 'Rooms, PGs, messes, libraries, gyms and more, nearest first from your college.',
-    href: ROUTES.search,
+    label: 'Places near you',
+    icon: 'pin',
+    tone: 'green',
+    glow: '20 149 63',
+    title: 'Everything near your college gate',
+    lead: 'Rooms, PGs, hostels, messes, libraries, gyms, laundry and more, sorted nearest first from your own college.',
+    details: [
+      'Distance from your college on every place',
+      'Prices, timings, photos and student reviews',
+      'Save places and get directions in one tap',
+    ],
+    photo: { src: '/images/amenities/pg.jpg', alt: 'A tidy shared room with beds in a PG' },
+    phone: <NearbyPhone className={phoneSize} />,
+    cta: { href: ROUTES.search, label: 'Explore places' },
   },
   {
-    icon: 'utensils' as const,
-    tone: 'amber' as const,
-    title: 'Food without the wait',
-    body: 'Daily mess menus, food orders and table ordering at cafes.',
-    href: ROUTES.todaysMenus,
+    label: 'Mess menus',
+    icon: 'utensils',
+    tone: 'amber',
+    glow: '242 154 11',
+    title: 'Today’s menu, before you leave the room',
+    lead: 'Messes and tiffin services post what they are serving today, so you know where breakfast, lunch and dinner are worth it.',
+    details: [
+      'Daily menus from the messes around your college',
+      'Prices next to every dish',
+      'Save your mess and hear when it posts the menu',
+    ],
+    photo: {
+      src: '/images/life/mess-thali.jpg',
+      alt: 'A steel thali with chapati, dal, a vegetable and curd',
+    },
+    phone: <MessMenuPhone className={phoneSize} />,
+    cta: { href: ROUTES.todaysMenus, label: 'See today’s menus' },
   },
   {
-    icon: 'printer' as const,
-    tone: 'violet' as const,
-    title: 'Prints in a tap',
-    body: 'Send a PDF to a xerox shop, or scan its Quick Print code at the counter.',
-    href: searchHref({ category: 'xerox' }),
+    label: 'Order food',
+    icon: 'clock',
+    tone: 'pink',
+    glow: '222 47 125',
+    title: 'Lunch, ready when you are',
+    lead: 'Order ahead from places that take orders and watch it go from preparing to ready. No standing in line between lectures.',
+    details: [
+      'Order from the menu on the place’s page',
+      'Live status: accepted, preparing, ready',
+      'Pay at the counter when you collect it',
+    ],
+    photo: { src: '/images/amenities/tiffin.jpg', alt: 'Tiffin boxes packed with home-style food' },
+    phone: <TrackPhone className={phoneSize} />,
+    cta: { href: searchHref({ category: 'mess' }), label: 'Find places to order from' },
   },
   {
-    icon: 'chats' as const,
-    tone: 'teal' as const,
-    title: 'Your college, together',
-    body: 'Group chats for discussions, notes, events, jobs and lost & found.',
-    href: ROUTES.community,
+    label: 'Prints',
+    icon: 'printer',
+    tone: 'violet',
+    glow: '116 68 224',
+    title: 'Notes printed before you reach the shop',
+    lead: 'Send a PDF to a xerox shop near your college, or scan the Quick Print code at its counter and send files straight from your phone.',
+    details: [
+      'Choose copies, colour and binding',
+      'Quick Print: scan, send, collect',
+      'Your files are deleted an hour after',
+    ],
+    photo: { src: '/images/amenities/xerox.jpg', alt: 'A photocopier in a xerox shop' },
+    phone: <PrintPhone className={phoneSize} />,
+    cta: { href: searchHref({ category: 'xerox' }), label: 'Find a xerox shop' },
   },
   {
-    icon: 'tag' as const,
-    tone: 'green' as const,
-    title: 'A marketplace you can trust',
-    body: 'Buy and sell with verified students only. Your number stays private.',
-    href: ROUTES.marketplace,
+    label: 'Community',
+    icon: 'chats',
+    tone: 'blue',
+    glow: '37 99 235',
+    title: 'Your college, in one place',
+    lead: 'Group chats for your own college: discussions, notes, events, jobs and lost & found. Everyone in them is a verified student.',
+    details: [
+      'Only verified students of your college',
+      'Share notes and photos in the chat',
+      'Fest updates, internships and lost & found',
+    ],
+    photo: {
+      src: '/images/life/students-campus.jpg',
+      alt: 'Three students studying together on the lawn in front of a college building',
+    },
+    phone: <ChatPhone className={phoneSize} />,
+    cta: { href: ROUTES.community, label: 'Open the community' },
   },
   {
-    icon: 'receipt' as const,
-    tone: 'rose' as const,
-    title: 'Student offers',
-    body: 'Deals at places near you, just for CampusPin students.',
-    href: ROUTES.offers,
+    label: 'Buy & sell',
+    icon: 'tag',
+    tone: 'teal',
+    glow: '13 148 136',
+    title: 'Sell last semester’s books to juniors',
+    lead: 'A campus marketplace for books, gadgets, cycles and hostel stuff, open to verified students only.',
+    details: [
+      'List an item with photos and a price',
+      'Chat in the app; your number stays private',
+      'Buyers and sellers are verified students',
+    ],
+    photo: {
+      src: '/images/life/students-bench.jpg',
+      alt: 'Students sitting together on a bench on campus',
+    },
+    phone: <MarketPhone className={phoneSize} />,
+    cta: { href: ROUTES.marketplace, label: 'Browse the marketplace' },
+  },
+  {
+    label: 'Offers & cafés',
+    icon: 'receipt',
+    tone: 'orange',
+    glow: '242 104 26',
+    title: 'Student deals and table ordering',
+    lead: 'Offers at places near your college, just for CampusPin students. At cafés with a table QR, order and call for service from your phone.',
+    details: [
+      'Deals from the places around your campus',
+      'Scan the table QR to see the menu and order',
+      'Ask for water, cleaning or the bill',
+    ],
+    photo: { src: '/images/life/chai-cups.jpg', alt: 'Cups of chai on a tray at a tea stall' },
+    phone: <CafePhone className={phoneSize} />,
+    cta: { href: ROUTES.offers, label: 'See student offers' },
+  },
+  {
+    label: 'Portfolio',
+    icon: 'user',
+    tone: 'green',
+    glow: '20 149 63',
+    title: 'Your CV at your own link',
+    lead: 'Build a digital portfolio with your education, skills and projects, and share one link with recruiters and seniors.',
+    details: [
+      'Education, skills and projects',
+      'A public page at your own link',
+      'Update it any time from your account',
+    ],
+    photo: { src: '/images/life/student-reading.jpg', alt: 'A student reading at a desk' },
+    phone: <HeroPhone className={phoneSize} />,
+    cta: { href: ROUTES.mePortfolio, label: 'Build your portfolio' },
   },
 ];
 
@@ -148,7 +219,7 @@ const FAQ = [
   },
   {
     q: 'Which colleges are on CampusPin?',
-    a: 'Colleges across Pune, Nashik and Ahilyanagar (Ahmednagar) districts, from the official government lists. Search for yours on the Colleges page.',
+    a: 'Colleges across Pune, Navi Mumbai, Nashik, Ahilyanagar (Ahmednagar) and Chhatrapati Sambhajinagar (Aurangabad), from the official government lists. Search for yours on the Colleges page.',
   },
   {
     q: 'Why do I need to verify my college?',
@@ -164,81 +235,53 @@ const FAQ = [
   },
 ];
 
+/** Hero, the feature slides, then verify, questions and the closing call to action. */
+const SLIDE_COUNT = FEATURES.length + 4;
+
+const panelClass = stackPanelClass;
+
 export default function ForStudentsPage() {
   return (
     <main className="flex-1">
-      <MarketingHero
-        eyebrow="For students"
-        eyebrowIcon="graduation"
-        title="College life, sorted. Everything near your campus."
-        highlight={['sorted', 'campus']}
-        lead="Find a room, eat well, print notes, meet your college and trade with seniors. One app for the everyday things of student life."
-        primary={{ href: ROUTES.registerStudent, label: 'Join free as a student' }}
-        secondary={{ href: ROUTES.search, label: 'Explore places', icon: 'search' }}
-        visual={
-          <PhoneFan
-            left={<ChatPhone className="h-[21rem] w-full" />}
-            center={<HeroPhone className="h-[26rem] w-full" />}
-            right={<MarketPhone className="h-[21rem] w-full" />}
-            note="Made for your campus!"
-          />
-        }
-      />
+      <SnapScroll count={SLIDE_COUNT} />
+      <div id="snap-0" data-snap-panel className={stackHeroClass}>
+        <MarketingHero
+          eyebrow="For students"
+          eyebrowIcon="graduation"
+          title="College life, sorted. Everything near your campus."
+          highlight={['sorted', 'campus']}
+          lead="Find a room, eat well, print notes, meet your college and trade with seniors. One app for the everyday things of student life."
+          primary={{ href: ROUTES.registerStudent, label: 'Join free as a student' }}
+          secondary={{ href: ROUTES.search, label: 'Explore places', icon: 'search' }}
+          visual={
+            <PhoneFan
+              left={<ChatPhone className="h-[21rem] w-full" />}
+              center={<HeroPhone className="h-[26rem] w-full" />}
+              right={<MarketPhone className="h-[21rem] w-full" />}
+              note="Made for your campus!"
+            />
+          }
+        />
+      </div>
 
-      <section className="py-12 lg:py-16">
-        <Container className="flex flex-col gap-10">
-          <Heading
-            center
-            eyebrow="Life around campus"
-            title="The places you use between lectures"
-            lead="Study spots, the mess down the road, the chai after class. CampusPin puts them all on one map around your college."
-          />
-          <PhotoStory
-            photos={[
-              {
-                src: '/images/life/students-campus.jpg',
-                small: '/images/life/students-campus-800.jpg',
-                alt: 'Three students studying together on the lawn in front of a college building',
-                label: 'Your college, your people',
-                note: 'Join the community of your own campus',
-              },
-              {
-                src: '/images/life/mess-thali.jpg',
-                small: '/images/life/mess-thali-800.jpg',
-                alt: 'A steel thali with chapati, dal, a vegetable and curd',
-                label: 'Mess and tiffin menus',
-              },
-              {
-                src: '/images/amenities/libraries.jpg',
-                alt: 'A student reading a book between library shelves',
-                label: 'Libraries and reading rooms',
-              },
-            ]}
-          />
-        </Container>
-      </section>
+      {FEATURES.map((feature, index) => (
+        <StackSlide
+          key={feature.label}
+          feature={feature}
+          index={index}
+          id={`snap-${index + 1}`}
+          visual={
+            <PhotoWithDevice
+              feature={feature}
+              photo={feature.photo}
+              device={feature.phone}
+              flip={index % 2 === 1}
+            />
+          }
+        />
+      ))}
 
-      <section className="py-12 lg:py-16">
-        <Container className="flex flex-col gap-12">
-          <Heading
-            center
-            eyebrow="A day with CampusPin"
-            title="From breakfast to bedtime"
-            lead="Keep scrolling: this is what a normal day looks like with CampusPin in your pocket."
-          />
-          <ScrollTimeline entries={DAY} />
-        </Container>
-      </section>
-
-      <section className="py-12 lg:py-16">
-        <Container className="flex flex-col gap-10">
-          <Heading center eyebrow="What you get" title="Six things you will use every week" />
-          <IconCardGrid items={PERKS} />
-          <FeatureLinks label="Also for students" links={MORE} />
-        </Container>
-      </section>
-
-      <section className="py-12 lg:py-16">
+      <section id="snap-9" data-snap-panel className={`py-12 lg:py-16 ${panelClass}`}>
         <Container className="flex flex-col gap-12">
           <Heading
             center
@@ -247,10 +290,11 @@ export default function ForStudentsPage() {
             lead="Verification keeps the community and the marketplace for real students only."
           />
           <StepRow steps={VERIFY} />
+          <FeatureLinks label="Also for students" links={MORE} />
         </Container>
       </section>
 
-      <section className="py-12 lg:py-16">
+      <section id="snap-10" data-snap-panel className={`py-12 lg:py-16 ${panelClass}`}>
         <Container className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <Heading
             eyebrow="Questions"
@@ -261,12 +305,14 @@ export default function ForStudentsPage() {
         </Container>
       </section>
 
-      <ClosingCta
-        title="Your campus is waiting"
-        lead="Create your free account and see everything around your college."
-        primary={{ href: ROUTES.registerStudent, label: 'Create a free account' }}
-        secondary={{ href: ROUTES.colleges, label: 'Find your college' }}
-      />
+      <div id="snap-11" data-snap-panel className={panelClass}>
+        <ClosingCta
+          title="Your campus is waiting"
+          lead="Create your free account and see everything around your college."
+          primary={{ href: ROUTES.registerStudent, label: 'Create a free account' }}
+          secondary={{ href: ROUTES.colleges, label: 'Find your college' }}
+        />
+      </div>
     </main>
   );
 }

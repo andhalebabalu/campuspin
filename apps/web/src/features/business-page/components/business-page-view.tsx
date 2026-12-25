@@ -225,7 +225,7 @@ export function BusinessPageView({
     <div className="bg-canvas sm:pb-12">
       {trackSlug && <PageViewTracker slug={trackSlug} />}
 
-      <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+      <div className="mx-auto w-full max-w-site px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
         {/* Cover */}
         <div className="relative h-48 overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 sm:h-64 lg:h-80">
           {cover ? (

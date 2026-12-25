@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function CommunityPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl px-2 py-4 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-site px-2 py-4 sm:px-6 sm:py-6">
       {/* The open chat lives in `?c=`, read on the client. */}
       <Suspense fallback={<Skeleton className="h-[70dvh] w-full" />}>
         <CommunityChat />

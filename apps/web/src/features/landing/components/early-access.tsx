@@ -13,7 +13,7 @@ export function EarlyAccessSection() {
   return (
     <section aria-labelledby="early-title" className="pb-16 lg:pb-20">
       <Container>
-        <div className="relative isolate overflow-hidden rounded-[28px] bg-ink px-6 py-10 text-white shadow-[0_30px_70px_-35px_rgb(4_35_73/0.8)] sm:px-10 lg:py-12">
+        <div className="relative isolate overflow-hidden rounded-[28px] bg-ink px-6 py-10 text-white shadow-[0_30px_70px_-35px_rgb(8_52_29/0.8)] sm:px-10 lg:py-12">
           {/* Stock photo (CREDITS.md) under a navy wash: the text always reads on solid colour. */}
           {/* eslint-disable-next-line @next/next/no-img-element -- static stock photo with an 800 px copy */}
           <img

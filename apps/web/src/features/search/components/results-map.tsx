@@ -56,7 +56,7 @@ export function ResultsMap({ places }: { places: PlaceCard[] }) {
           title: place.name,
         })
           .bindPopup(
-            `<a href="${ROUTES.placeDetail(place.slug)}" style="font-weight:700;color:#052f63">${escapeHtml(place.name)}</a><br/><span style="color:#4f586b">${escapeHtml(place.primaryCategory?.name ?? '')}${place.primaryCategory ? ' · ' : ''}${escapeHtml(place.city)}</span>`,
+            `<a href="${ROUTES.placeDetail(place.slug)}" style="font-weight:700;color:#0b4a28">${escapeHtml(place.name)}</a><br/><span style="color:#4f586b">${escapeHtml(place.primaryCategory?.name ?? '')}${place.primaryCategory ? ' · ' : ''}${escapeHtml(place.city)}</span>`,
           )
           .addTo(map);
       }

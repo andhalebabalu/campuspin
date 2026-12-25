@@ -121,7 +121,9 @@ export function StudentHome() {
             {greeting()}
             {user ? `, ${user.name.split(' ')[0]}` : ''}
           </p>
-          <h1 className="mt-1 text-2xl font-bold sm:text-3xl">What do you need today?</h1>
+          <h1 className="mt-1 text-2xl font-bold !text-white sm:text-3xl">
+            What do you need today?
+          </h1>
           {user?.college && (
             <p className="mt-2 flex items-center gap-1.5 text-sm text-primary-100">
               <Icon name="graduation" className="size-4" />

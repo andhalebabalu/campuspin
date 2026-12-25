@@ -35,7 +35,8 @@ function safeNext(next: string | undefined): string | null {
 /** Where to land after signing in when no `next` was given. */
 function homeFor(roles: readonly RoleKey[]): string {
   if (isStaff({ roles: [...roles] })) return ROUTES.admin;
-  return roles.includes('BUSINESS_OWNER') ? ROUTES.dashboard : ROUTES.home;
+  // Students land on their dashboard (My day), as business owners land on theirs.
+  return roles.includes('BUSINESS_OWNER') ? ROUTES.dashboard : ROUTES.studentHome;
 }
 
 interface FormError {

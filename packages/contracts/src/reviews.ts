@@ -133,6 +133,18 @@ export const reviewPlaceSummarySchema = z.object({
 export type ReviewPlaceSummary = z.infer<typeof reviewPlaceSummarySchema>;
 
 /**
+ * The home page's "latest reviews": recent published reviews of 4 or 5 stars that have a written
+ * comment, across all active places, newest first. Real reviews only, with the place they are about.
+ */
+export const recentReviewSchema = publicReviewSchema.extend({ place: reviewPlaceSummarySchema });
+export type RecentReview = z.infer<typeof recentReviewSchema>;
+
+export const listRecentReviewsQuerySchema = z
+  .object({ limit: z.coerce.number().int().min(1).max(12).default(6) })
+  .strict();
+export type ListRecentReviewsQuery = z.output<typeof listRecentReviewsQuerySchema>;
+
+/**
  * A review with its moderation state: what the author sees of their own reviews, and what staff
  * see. The same shape for both (as with submissions), since nothing in it is staff-only beyond the
  * moderator's id, which the author is already told about through `status` and `moderationNote`.

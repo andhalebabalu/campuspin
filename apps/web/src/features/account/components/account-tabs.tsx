@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ROUTES } from '@/constants/routes';
+import { useStudentWorkspace } from '@/features/student-dashboard/student-workspace';
 
 const TABS = [
   { href: ROUTES.me, label: 'Profile' },
@@ -12,9 +13,11 @@ const TABS = [
   { href: ROUTES.meNotifications, label: 'Notifications' },
 ];
 
-/** The /me section tabs. */
+/** The /me section tabs. In the student dashboard the sidebar lists these pages, so they hide. */
 export function AccountTabs() {
   const pathname = usePathname();
+  const inWorkspace = useStudentWorkspace();
+  if (inWorkspace) return null;
   return (
     <nav aria-label="Your account" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <ul className="flex min-w-max gap-1 border-b border-line">

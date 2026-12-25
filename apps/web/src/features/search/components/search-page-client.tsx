@@ -15,9 +15,10 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { Pagination } from '@/components/shared/pagination';
 import { CollegePicker, type PickedCollege } from '@/features/colleges/components/college-picker';
-import { PlaceCard } from '@/features/places/components/place-card';
 import { PlaceCardSkeleton } from '@/features/places/components/place-card-skeleton';
-import { CATEGORY_TONES, categoryVisual } from '@/features/places/lib/category-visual';
+import { Icon3D } from '@/features/landing/components/icon-3d';
+import { categoryVisual } from '@/features/places/lib/category-visual';
+import { ExplorePlaceCard, exploreTone } from '@/features/search/components/explore-place-card';
 import { searchHref, toPlaceListParams, type Applied } from '@/features/search/lib/search-filters';
 import { useSavedPlaceIds } from '@/features/services/components/save-place-button';
 import { placesService } from '@/services/places.service';
@@ -222,7 +223,7 @@ export function SearchPageClient({
         onSubmit={handleSubmit}
         role="search"
         data-spotlight
-        className="relative z-10 -mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[0_24px_60px_-28px_rgb(4_35_73/0.35)] sm:p-6"
+        className="relative z-10 -mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[0_24px_60px_-28px_rgb(8_52_29/0.35)] sm:p-6"
       >
         <div className="grid gap-3 lg:grid-cols-[1.6fr_1.4fr_auto]">
           <div className="relative">
@@ -378,7 +379,7 @@ export function SearchPageClient({
 
       {/* Category chips. */}
       <ul
-        className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible"
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pt-1 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
         aria-label="Categories"
       >
         <li>
@@ -386,9 +387,11 @@ export function SearchPageClient({
             type="button"
             onClick={() => update({ category: '' })}
             aria-pressed={applied.category === ''}
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold whitespace-nowrap text-ink shadow-xs transition-colors hover:border-primary-200 aria-pressed:border-accent-600 aria-pressed:bg-accent-600 aria-pressed:text-white"
+            className="group inline-flex h-12 items-center gap-2 rounded-full border border-line bg-surface py-1 pr-3.5 pl-1.5 text-sm font-semibold whitespace-nowrap text-ink shadow-xs transition hover:-translate-y-0.5 hover:border-primary-200 aria-pressed:border-ink-900 aria-pressed:bg-ink-900 aria-pressed:text-white"
           >
-            <Icon name="grid" className="size-4" />
+            <span className="grid size-9 place-items-center rounded-full bg-primary-50 text-primary-700 group-aria-pressed:bg-white/15 group-aria-pressed:text-white">
+              <Icon name="grid" className="size-4" />
+            </span>
             All
           </button>
         </li>
@@ -401,13 +404,13 @@ export function SearchPageClient({
                 type="button"
                 onClick={() => update({ category: active ? '' : chip.slug })}
                 aria-pressed={active}
-                className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface py-1 pr-3.5 pl-1 text-sm font-semibold whitespace-nowrap text-ink shadow-xs transition-colors hover:border-primary-200 aria-pressed:border-accent-600 aria-pressed:bg-accent-50"
+                className="group inline-flex h-12 items-center gap-2 rounded-full border border-line bg-surface py-1 pr-3.5 pl-1.5 text-sm font-semibold whitespace-nowrap text-ink shadow-xs transition hover:-translate-y-0.5 hover:border-primary-200 aria-pressed:border-brand aria-pressed:bg-primary-50 aria-pressed:text-primary-800 aria-pressed:ring-2 aria-pressed:ring-primary-200"
               >
-                <span
-                  className={`flex size-8 items-center justify-center rounded-full ${CATEGORY_TONES[visual.tone]}`}
-                >
-                  <Icon name={chip.icon ?? visual.icon} className="size-4" />
-                </span>
+                <Icon3D
+                  name={chip.icon ?? visual.icon}
+                  tone={exploreTone(chip.slug)}
+                  className="!size-9 !rounded-full [&_svg]:!size-4"
+                />
                 {chip.label}
               </button>
             </li>
@@ -430,7 +433,7 @@ export function SearchPageClient({
                 }
               });
             }}
-            className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold whitespace-nowrap text-ink shadow-xs transition-colors hover:border-primary-200"
+            className="inline-flex h-12 items-center gap-1.5 rounded-full border border-dashed border-primary-300 bg-surface px-4 text-sm font-semibold whitespace-nowrap text-primary-800 transition hover:-translate-y-0.5 hover:bg-primary-50"
           >
             <Icon name="more" className="size-4" />
             More
@@ -447,7 +450,7 @@ export function SearchPageClient({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2
             id="results-title"
-            className="text-xl font-extrabold text-primary-800 sm:text-2xl"
+            className="font-display text-xl font-extrabold text-ink sm:text-2xl"
             aria-live="polite"
           >
             {status === 'loading'
@@ -458,7 +461,7 @@ export function SearchPageClient({
           </h2>
           <div className="flex items-center gap-2">
             <div
-              className="flex rounded-xl border border-line bg-surface p-1"
+              className="flex rounded-full border border-line bg-surface p-1 shadow-xs"
               role="group"
               aria-label="View"
             >
@@ -473,14 +476,14 @@ export function SearchPageClient({
                   type="button"
                   onClick={() => setView(value)}
                   aria-pressed={view === value}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold text-body transition-colors aria-pressed:bg-primary-50 aria-pressed:text-primary-700"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-body transition-colors aria-pressed:bg-ink-900 aria-pressed:text-white"
                 >
                   <Icon name={icon} className="size-4" />
                   {label}
                 </button>
               ))}
             </div>
-            <div className="relative flex h-11 items-center rounded-xl border border-line bg-surface pr-3 pl-3.5">
+            <div className="relative flex h-11 items-center rounded-full border border-line bg-surface pr-3 pl-4 shadow-xs">
               <label htmlFor="results-sort" className="sr-only">
                 Sort results
               </label>
@@ -513,10 +516,10 @@ export function SearchPageClient({
         ) : view === 'map' ? (
           <ResultsMap places={places} />
         ) : (
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {places.map((place) => (
               <li key={place.id}>
-                <PlaceCard place={place} saved={savedIds.has(place.id)} layout="list" />
+                <ExplorePlaceCard place={place} saved={savedIds.has(place.id)} />
               </li>
             ))}
           </ul>

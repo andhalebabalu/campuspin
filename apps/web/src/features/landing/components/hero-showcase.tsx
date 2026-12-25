@@ -92,7 +92,7 @@ export function AppHomePhone({
   return (
     <div
       aria-hidden="true"
-      className={`rounded-[2.6rem] bg-ink-900 p-[0.55rem] shadow-[0_40px_80px_-24px_rgb(4_35_73/0.6)] ring-1 ring-white/10 ${className}`}
+      className={`rounded-[2.6rem] bg-ink-900 p-[0.55rem] shadow-[0_40px_80px_-24px_rgb(8_52_29/0.6)] ring-1 ring-white/10 ${className}`}
     >
       <div className="relative flex h-full flex-col overflow-hidden rounded-[2.1rem] bg-surface-2">
         <div className="absolute top-2 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-ink-900" />
@@ -305,7 +305,7 @@ export function HeroShowcase({
               '--bob-delay': `${index * -1.1}s`,
             } as CSSProperties
           }
-          className="hero-chip absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-2xl border border-white/70 bg-surface/95 py-3 pr-5 pl-3.5 shadow-[0_18px_40px_-18px_rgb(4_35_73/0.45)] transition-[border-color,box-shadow] duration-150 hover:border-brand/40 hover:shadow-xl"
+          className="hero-chip absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-2xl border border-white/70 bg-surface/95 py-3 pr-5 pl-3.5 shadow-[0_18px_40px_-18px_rgb(8_52_29/0.45)] transition-[border-color,box-shadow] duration-150 hover:border-brand/40 hover:shadow-xl"
         >
           <Icon name={card.icon} className={`size-8 ${card.tint}`} />
           <span className="flex flex-col text-[0.95rem] leading-tight font-bold text-ink">

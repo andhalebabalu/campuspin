@@ -38,7 +38,7 @@ export function PageHero({
         />
         <div className="absolute inset-0 bg-linear-to-r from-canvas/85 via-canvas/35 to-transparent" />
       </div>
-      <div className="mx-auto flex w-full max-w-6xl animate-fade-up flex-col gap-3 px-4 pt-8 sm:px-6 lg:px-8 lg:pt-10">
+      <div className="mx-auto flex w-full max-w-site animate-fade-up flex-col gap-3 px-4 pt-8 sm:px-6 lg:px-8 lg:pt-10">
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700 ring-1 ring-primary-100">
           <Icon name={eyebrowIcon} className="size-3.5" />
           {eyebrow}

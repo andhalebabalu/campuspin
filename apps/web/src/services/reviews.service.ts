@@ -1,5 +1,6 @@
 import {
   publicReviewSchema,
+  recentReviewSchema,
   reviewSchema,
   reviewSummarySchema,
   reviewWithdrawnSchema,
@@ -16,6 +17,13 @@ const reviewListSchema = z.array(reviewSchema);
 const place = (idOrSlug: string) => `/places/${encodeURIComponent(idOrSlug)}`;
 
 export const reviewsService = {
+  /** `GET /reviews/recent`: the latest 4-5 star reviews with a comment, across places (home page). */
+  recent: (limit = 6) =>
+    apiClient.get('/reviews/recent', {
+      query: { limit },
+      schema: z.array(recentReviewSchema),
+      init: { next: { revalidate: 300 } },
+    }),
   /** `GET /places/:idOrSlug/reviews`: published reviews, paginated (public, never cached — a new review shows at once). */
   listForPlace: (
     idOrSlug: string,

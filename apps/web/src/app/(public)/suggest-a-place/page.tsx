@@ -22,7 +22,7 @@ export default function SuggestPlacePage() {
         }
         lead="Know a mess, PG, library or shop near your college that isn’t listed yet? Tell us about it and we’ll review it."
       />
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-site px-4 sm:px-6 lg:px-8">
         <SuggestPlaceGate />
       </div>
     </main>

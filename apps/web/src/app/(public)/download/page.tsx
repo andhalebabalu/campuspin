@@ -76,7 +76,7 @@ async function pageQrSvg(): Promise<string> {
     type: 'svg',
     margin: 0,
     errorCorrectionLevel: 'M',
-    color: { dark: '#052f63', light: '#ffffff' },
+    color: { dark: '#0b4a28', light: '#ffffff' },
   });
 }
 

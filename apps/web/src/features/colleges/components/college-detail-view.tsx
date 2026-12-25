@@ -183,7 +183,7 @@ export function CollegeDetailView({
             <h2 id="about-heading" className="mb-3 text-xl font-bold text-ink">
               About college
             </h2>
-            <div className="flex flex-col gap-3 text-body">
+            <div className="flex flex-col gap-3 text-body [overflow-wrap:anywhere]">
               {aboutText(college, facts).map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}

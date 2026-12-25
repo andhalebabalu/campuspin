@@ -9,9 +9,9 @@ export const BRAND = {
 } as const;
 
 /**
- * Where CampusPin has colleges and places today: the three districts its data covers (towns such
- * as Yeola, Niphad or Junnar sit inside them). Keep every "where" line on the site to this.
+ * Where CampusPin has colleges and places today: four districts and Navi Mumbai (towns such as
+ * Yeola, Niphad, Junnar or Paithan sit inside them). Keep every "where" line on the site to this.
  */
-export const COVERAGE = 'Pune, Nashik & Ahilyanagar';
+export const COVERAGE = 'Pune, Navi Mumbai, Nashik, Ahilyanagar & Sambhajinagar';
 export const COVERAGE_LINE =
-  'Colleges and places across Pune, Nashik and Ahilyanagar (Ahmednagar) districts, Maharashtra.';
+  'Colleges and places across Pune, Nashik, Ahilyanagar (Ahmednagar) and Chhatrapati Sambhajinagar (Aurangabad) districts and Navi Mumbai, Maharashtra.';

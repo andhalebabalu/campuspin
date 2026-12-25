@@ -98,7 +98,7 @@ export default async function SearchPage({
       <SearchHero
         area={selectedCollege ? { name: selectedCollege.name, city: selectedCollege.city } : null}
       />
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-site px-4 sm:px-6 lg:px-8">
         <SearchPageClient
           initialApplied={applied}
           initialPlaces={initialPlaces}

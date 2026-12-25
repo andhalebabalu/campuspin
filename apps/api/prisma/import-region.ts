@@ -1,13 +1,18 @@
 /**
- * Imports the REAL college and nearby-place data of one district in `prisma/data/<region>/`:
+ * Imports the REAL college and nearby-place data of one district (or city) in `prisma/data/<region>/`:
  *
  *   npm run db:import:ahmednagar        (tsx prisma/import-region.ts ahmednagar)
  *   npm run db:import:pune              (tsx prisma/import-region.ts pune)
  *   npm run db:import:nashik            (tsx prisma/import-region.ts nashik)
+ *   npm run db:import:sambhajinagar     (tsx prisma/import-region.ts sambhajinagar)
+ *   npm run db:import:navi-mumbai       (tsx prisma/import-region.ts navi-mumbai)
  *
  * - colleges.json: every college in the Directorate of Higher Education's aided and non-aided lists
  *   and the State CET Cell's institute lists for the district (Pune adds the OpenStreetMap colleges
- *   and universities those lists do not carry).
+ *   and universities those lists do not carry; Chhatrapati Sambhajinagar adds Wikidata's universities,
+ *   medical, nursing, ayurved and agriculture colleges, kinds the lists do not cover; Navi Mumbai,
+ *   the NMMC and Panvel municipal areas plus Ulwe, adds reviewed OSM and Wikidata medical, dental,
+ *   nursing and university campuses).
  * - places.json: named OpenStreetMap features (© OpenStreetMap contributors, ODbL) near those
  *   colleges — eateries, stationery and xerox shops, medical stores, hostels, grocery, bus stands, ...
  *
@@ -44,6 +49,17 @@ interface CollegeRow {
   courses: string[] | null;
   source: string;
   sourceUrl: string;
+  /** Free-licence photos of this college (Wikimedia Commons), each credited on the college page. */
+  photos?: CollegePhoto[];
+}
+
+interface CollegePhoto {
+  url: string;
+  pageUrl: string;
+  author: string;
+  license: string;
+  licenseUrl: string | null;
+  caption: string;
 }
 
 interface PlaceRow {
@@ -71,6 +87,11 @@ const REGIONS: Readonly<Record<string, Region>> = {
   ahmednagar: { label: 'Ahmednagar (Ahilyanagar) district' },
   pune: { label: 'Pune district', serviceRadiusMeters: 2000 },
   nashik: { label: 'Nashik district', serviceRadiusMeters: 2000 },
+  sambhajinagar: {
+    label: 'Chhatrapati Sambhajinagar (Aurangabad) district',
+    serviceRadiusMeters: 2000,
+  },
+  'navi-mumbai': { label: 'Navi Mumbai (with Panvel)', serviceRadiusMeters: 2000 },
 };
 
 const DATA_ROOT = new URL('./data/', import.meta.url);
@@ -92,12 +113,18 @@ function collegeDescription(c: CollegeRow): string {
     c.courses?.length ? `Courses: ${c.courses.join(', ')}.` : null,
     c.university ? `Affiliated to ${c.university}.` : null,
     c.kind ? `Type: ${c.kind}.` : null,
-    c.source.startsWith('OpenStreetMap')
+    c.source.startsWith('OpenStreetMap') || c.source.startsWith('Wikidata')
       ? `Listed from ${c.source} (${c.sourceUrl}).`
       : `Listed from the official ${c.source} (${c.sourceUrl}).`,
     c.locationPrecision === 'exact'
-      ? 'Map location from OpenStreetMap.'
+      ? c.locationNote.startsWith('Wikidata')
+        ? 'Map location from Wikidata.'
+        : 'Map location from OpenStreetMap.'
       : `Map location is APPROXIMATE (${c.locationNote.replace(/^approximate \(|\)$/g, '')}), not the campus itself; distances to nearby places are measured from that point until staff correct it.`,
+    ...(c.photos ?? []).map(
+      (photo) =>
+        `Photo (${photo.caption.toLowerCase()}): ${photo.author}, ${photo.license}, via Wikimedia Commons (${photo.pageUrl}).`,
+    ),
     'Not yet verified by CampusPin staff.',
   ];
   return lines.filter(Boolean).join('\n');
@@ -107,6 +134,18 @@ const PLACE_DESCRIPTION =
   'Listed from OpenStreetMap (© OpenStreetMap contributors, ODbL). Not yet verified by CampusPin ' +
   'staff: prices, opening hours and contact details may be missing. Know this place? Staff can ' +
   'update it.';
+
+/** Gallery rows for a college's credited photos (the URL only; the bytes stay on Commons). */
+const photoRows = (collegeId: string, photos: CollegePhoto[]) =>
+  photos.map((photo, index) => ({
+    collegeId,
+    imageUrl: photo.url,
+    altText: `${photo.caption}. Photo: ${photo.author}, ${photo.license}, Wikimedia Commons`.slice(
+      0,
+      200,
+    ),
+    sortOrder: index,
+  }));
 
 /** Still exactly as an import wrote it: staff have not saved it since. */
 const untouched = (row: { createdAt: Date; updatedAt: Date }) =>
@@ -154,6 +193,10 @@ try {
   let collegesCreated = 0;
   let collegesKept = 0;
   let collegesCorrected = 0;
+  let photosAdded = 0;
+  // Only this region's towns: colleges of different regions share names ("Government College of
+  // Education" is in Panvel and in Chhatrapati Sambhajinagar).
+  const regionCities = [...new Set(colleges.map((c) => c.city))];
   for (const c of colleges) {
     const root = slugRoot(c.name, {
       reservedWords: RESERVED_COLLEGE_SLUGS,
@@ -163,11 +206,18 @@ try {
       .replace(/-+$/, '');
     const description = collegeDescription(c);
     const existing = await db.college.findFirst({
-      where: { OR: [{ slug: root }, { name: c.name, city: c.city }] },
+      where: { city: { in: regionCities }, OR: [{ slug: root }, { name: c.name, city: c.city }] },
       select: { id: true, description: true, createdAt: true, updatedAt: true, isDemo: true },
     });
     if (existing) {
       collegesKept += 1;
+      if (c.photos?.length && !existing.isDemo) {
+        const hasImages = await db.collegeImage.count({ where: { collegeId: existing.id } });
+        if (!hasImages) {
+          await db.collegeImage.createMany({ data: photoRows(existing.id, c.photos) });
+          photosAdded += c.photos.length;
+        }
+      }
       // A corrected snapshot (a better description) reaches rows nobody has edited since import.
       if (!existing.isDemo && untouched(existing) && existing.description !== description) {
         await db.college.update({
@@ -181,7 +231,7 @@ try {
     }
     const slug = pickFreeSlug(root, collegeSlugs);
     collegeSlugs.add(slug);
-    await db.college.create({
+    const created = await db.college.create({
       data: {
         name: c.name,
         slug,
@@ -196,7 +246,12 @@ try {
         verificationStatus: 'PENDING',
         isDemo: false,
       },
+      select: { id: true },
     });
+    if (c.photos?.length) {
+      await db.collegeImage.createMany({ data: photoRows(created.id, c.photos) });
+      photosAdded += c.photos.length;
+    }
     collegesCreated += 1;
   }
 
@@ -388,7 +443,7 @@ try {
   }
 
   console.log(
-    `\nColleges: ${collegesCreated} added, ${collegesKept} already there (${collegesCorrected} descriptions corrected), ${collegesPruned.count} no longer in any snapshot removed` +
+    `\nColleges: ${collegesCreated} added, ${collegesKept} already there (${collegesCorrected} descriptions corrected), ${collegesPruned.count} no longer in any snapshot removed, ${photosAdded} photos added` +
       `\nPlaces:   ${placesCreated} added, ${placesKept} already there (${placesRecategorised} recategorised), ${pruned.count} no longer in any snapshot removed` +
       `\nLinks:    ${linked} new college-place links (of ${links.length} within range)` +
       `\n\nAll imported rows are ACTIVE and NOT verified. Sources and licences: prisma/data/${regionKey}/*.json`,

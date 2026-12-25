@@ -22,7 +22,7 @@ export default function SavedPage() {
         }
         lead="The places you bookmarked, all in one list."
       />
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-site flex-col gap-6 px-4 sm:px-6 lg:px-8">
         <RequireSession title="Sign in to see your saved places">
           <SavedPlaces />
         </RequireSession>

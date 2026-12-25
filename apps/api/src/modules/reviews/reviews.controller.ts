@@ -4,7 +4,9 @@ import {
   type CreateReviewRequest,
   type ListMyReviewsQuery,
   type ListPlaceReviewsQuery,
+  type ListRecentReviewsQuery,
   type PublicReview,
+  type RecentReview,
   type Review,
   type ReviewSummary,
   type ReviewWithdrawn,
@@ -12,8 +14,10 @@ import {
   createReviewRequestSchema,
   listMyReviewsQuerySchema,
   listPlaceReviewsQuerySchema,
+  listRecentReviewsQuerySchema,
   placeIdOrSlugSchema,
   publicReviewSchema,
+  recentReviewSchema,
   reviewSchema,
   reviewSummarySchema,
   reviewWithdrawnSchema,
@@ -127,6 +131,23 @@ export class ReviewsController {
     @Query({ schema: listPlaceReviewsQuerySchema }) query: ListPlaceReviewsQuery,
   ): Promise<Paginated<PublicReview>> {
     return this.reviews.listForPlace(idOrSlug, query);
+  }
+
+  @Public()
+  @Get('reviews/recent')
+  @ResponseMessage('Reviews retrieved')
+  @ApiOperation({
+    summary: 'Latest well-rated reviews',
+    description:
+      'Recent published reviews of 4 or 5 stars that have a comment, across all active places, newest first, ' +
+      'with the place each one is about. For the home page. Authors by display name only.',
+  })
+  @ApiEnvelopeResponse(z.array(recentReviewSchema), { description: 'The reviews (may be empty).' })
+  @ApiErrorResponses(429)
+  recent(
+    @Query({ schema: listRecentReviewsQuerySchema }) query: ListRecentReviewsQuery,
+  ): Promise<RecentReview[]> {
+    return this.reviews.recent(query);
   }
 
   @Public()

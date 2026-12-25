@@ -20,7 +20,7 @@ export function PhoneFrame({
   return (
     <div
       aria-hidden="true"
-      className={`rounded-[2.2rem] bg-ink-900 p-[0.45rem] shadow-[0_30px_60px_-20px_rgb(4_35_73/0.55)] ring-1 ring-white/10 ${className}`}
+      className={`rounded-[2.2rem] bg-ink-900 p-[0.45rem] shadow-[0_30px_60px_-20px_rgb(8_52_29/0.55)] ring-1 ring-white/10 ${className}`}
     >
       <div className="relative flex h-full flex-col overflow-hidden rounded-[1.8rem] bg-surface">
         <div className="absolute top-1.5 left-1/2 h-4 w-20 -translate-x-1/2 rounded-full bg-ink-900" />

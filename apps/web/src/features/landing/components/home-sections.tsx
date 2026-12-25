@@ -213,7 +213,7 @@ function PortfolioSample() {
   return (
     <figure
       aria-label="Example of a student portfolio page"
-      className="relative overflow-hidden rounded-2xl bg-surface shadow-[0_20px_50px_-26px_rgb(5_47_99/0.5)] ring-1 ring-line"
+      className="relative overflow-hidden rounded-2xl bg-surface shadow-[0_20px_50px_-26px_rgb(11_74_40/0.5)] ring-1 ring-line"
     >
       <div className="relative h-14 bg-gradient-to-br from-primary-900 via-primary-700 to-[#1d6b4f]">
         <span className="absolute top-2 right-2 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white">

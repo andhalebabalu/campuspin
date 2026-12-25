@@ -4,7 +4,9 @@ import type {
   DimensionRatingInput,
   ListMyReviewsQuery,
   ListPlaceReviewsQuery,
+  ListRecentReviewsQuery,
   PublicReview,
+  RecentReview,
   Review,
   ReviewSummary,
   ReviewWithdrawn,
@@ -85,6 +87,26 @@ export class ReviewsService {
       }),
     ]);
     return Paginated.of(rows.map(toPublicReview), { page: query.page, limit: query.limit, total });
+  }
+
+  /** Recent well-rated reviews with a comment, across active places (the home page). */
+  async recent(query: ListRecentReviewsQuery): Promise<RecentReview[]> {
+    const rows = await this.prisma.review.findMany({
+      where: {
+        ...visibleOnly,
+        rating: { gte: 4 },
+        comment: { not: null },
+        NOT: { comment: '' },
+        place: { status: 'ACTIVE' },
+      },
+      orderBy: PUBLIC_ORDER_BY.recent,
+      take: query.limit,
+      select: { ...PUBLIC_REVIEW_SELECT, place: { select: { id: true, slug: true, name: true } } },
+    });
+    return rows.map((row) => ({
+      ...toPublicReview(row),
+      place: { id: row.place.id, slug: row.place.slug, name: row.place.name },
+    }));
   }
 
   async summary(idOrSlug: string): Promise<ReviewSummary> {

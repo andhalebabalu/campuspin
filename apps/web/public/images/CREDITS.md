@@ -41,3 +41,15 @@ Resized and compressed for the web (1600px wide or less). Files ending in `-800.
 | life/student-reading.jpg | https://www.pexels.com/photo/16461275/ |
 | life/kirana-owner.jpg | https://www.pexels.com/photo/35704478/ |
 | life/friends-outdoors.jpg | https://www.pexels.com/photo/40350770/ |
+
+## CampusPin's own artwork
+
+| File | Source |
+|---|---|
+| hero/student-campuspin.webp | Student picture supplied by the site owner for the home page hero (Dec 2026) |
+| hero/about-students.webp | Students-with-phone "About Us" picture supplied by the site owner for the home page About section (Dec 2026) |
+| hero/community-students.webp | Students-chatting community picture supplied by the site owner for the home page community section (Dec 2026) |
+| hero/explore-students.webp | Students-finding-places picture supplied by the site owner for the Explore page hero (Dec 2026) |
+| hero/about-hero-students.webp | Five-students-with-phone picture supplied by the site owner for the About page hero (Dec 2026) |
+| hero/business-hero.webp | Shop-owner-and-student picture supplied by the site owner for the For businesses page hero (Dec 2026) |
+| hero/business-home.webp | Shop-owner-at-counter picture supplied by the site owner for the home page business section (Dec 2026) |

@@ -142,7 +142,7 @@ function useNavItems(): NavItem[] {
   // Their daily dashboard takes the place of Home (the logo still links home), so the bar keeps
   // five links next to the account buttons.
   return student
-    ? [{ href: ROUTES.studentHome, label: 'My day', icon: 'home' }, ...NAV_ITEMS.slice(1)]
+    ? [{ href: ROUTES.studentHome, label: 'Dashboard', icon: 'home' }, ...NAV_ITEMS.slice(1)]
     : NAV_ITEMS;
 }
 
@@ -166,7 +166,7 @@ function useScrolled(offset = 8): boolean {
 }
 
 const LINK_CLASSES =
-  'relative flex items-center gap-1 rounded-full px-2.5 py-2 text-[0.875rem] font-medium whitespace-nowrap xl:px-3 xl:text-[0.9375rem] text-body transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-250 after:ease-brand hover:after:scale-x-100 aria-[current=page]:bg-surface aria-[current=page]:px-4 aria-[current=page]:font-semibold aria-[current=page]:text-primary-800 aria-[current=page]:shadow-[0_4px_14px_-6px_rgb(4_35_73/0.25)] aria-[current=page]:ring-1 aria-[current=page]:ring-line aria-[current=page]:after:hidden';
+  'relative flex items-center gap-1 rounded-full px-2.5 py-2 text-[0.875rem] font-medium whitespace-nowrap xl:px-3 xl:text-[0.9375rem] text-body transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-250 after:ease-brand hover:after:scale-x-100 aria-[current=page]:bg-primary-100 aria-[current=page]:px-4 aria-[current=page]:font-semibold aria-[current=page]:text-primary-800 aria-[current=page]:after:hidden';
 
 /**
  * The phone menu: a full-height sheet. A native modal <dialog>, so focus stays inside it and Esc
@@ -271,7 +271,7 @@ export function Navbar() {
         }`}
       >
         <div
-          className={`mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-4 transition-[height] duration-200 ease-brand sm:px-6 lg:px-8 ${
+          className={`mx-auto flex w-full max-w-site items-center justify-between gap-6 px-4 transition-[height] duration-200 ease-brand sm:px-6 lg:px-8 ${
             scrolled ? 'h-[60px]' : 'h-[72px]'
           }`}
         >

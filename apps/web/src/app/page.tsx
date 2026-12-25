@@ -1,16 +1,22 @@
 import type { PlaceCard } from '@platform/contracts';
 import type { Metadata } from 'next';
 import { BRAND } from '@/constants/brand';
-import { HeroSection } from '@/features/landing/components/hero-section';
-import { EarlyAccessSection } from '@/features/landing/components/early-access';
 import {
-  HowItWorksSection,
-  PortfolioPrintSection,
-  WhySection,
-} from '@/features/landing/components/home-sections';
-import { NewAroundCampus } from '@/features/landing/components/new-around-campus';
+  CommunitySection,
+  CompanionHero,
+  FeatureStrip,
+  WhyCompanionSection,
+} from '@/features/landing/components/campus-home';
+import {
+  AboutSection,
+  BusinessSection,
+  ExploreNearbySection,
+  NEARBY_KINDS,
+  ReviewsSection,
+} from '@/features/landing/components/home-extra';
 import { collegesService } from '@/services/colleges.service';
 import { placesService } from '@/services/places.service';
+import { reviewsService } from '@/services/reviews.service';
 
 export const metadata: Metadata = {
   title: { absolute: `${BRAND.name}: everything around your campus` },
@@ -36,6 +42,19 @@ const NEW_AROUND_KINDS = [
   'laundry',
 ];
 
+/** How many places of each kind on the home page (0 when the API could not be reached). */
+async function countsByKind(): Promise<Record<string, number>> {
+  const totals = await Promise.all(
+    NEARBY_KINDS.map(({ category }) =>
+      placesService
+        .list({ categorySlug: category, limit: 1 })
+        .then((page) => [category, page.meta?.total ?? 0] as const)
+        .catch(() => [category, 0] as const),
+    ),
+  );
+  return Object.fromEntries(totals);
+}
+
 async function newestOfEachKind(): Promise<PlaceCard[]> {
   const results = await Promise.all(
     NEW_AROUND_KINDS.map((categorySlug) =>
@@ -50,26 +69,39 @@ async function newestOfEachKind(): Promise<PlaceCard[]> {
 }
 
 /**
- * The landing page, one job per section: Hero + search → Why → How it works → New around campus →
- * Portfolio + Print & book → Get started. Everything on it that looks like data is real
- * (the college picker, the places) and every chip and card links into a working page or
- * search. Each fetch fails soft: if the API is down the page still renders, just without the live
- * bits.
+ * The landing page (the green "campus companion" design): Hero → feature cards → why CampusPin
+ * (with the app card) → explore nearby (live counts) → community → for businesses → real student
+ * reviews. Every number and review on it is real; each fetch fails soft, so the page renders
+ * without the API too.
  */
 export default async function HomePage() {
-  const [colleges, newest] = await Promise.all([
-    collegesService.list({ sort: 'popular', limit: 50 }).catch(() => null),
+  const [colleges, allPlaces, newest, counts, reviews] = await Promise.all([
+    collegesService.list({ sort: 'popular', limit: 1 }).catch(() => null),
+    placesService.list({ limit: 1 }).catch(() => null),
     newestOfEachKind(),
+    countsByKind(),
+    reviewsService
+      .recent(3)
+      .then((result) => result.data)
+      .catch(() => []),
   ]);
+  const collegeName = colleges?.data[0]?.name ?? null;
 
   return (
     <main className="flex-1">
-      <HeroSection colleges={colleges?.data ?? []} places={newest} />
-      <WhySection />
-      <HowItWorksSection />
-      <NewAroundCampus places={newest} />
-      <PortfolioPrintSection />
-      <EarlyAccessSection />
+      <CompanionHero
+        collegeCount={colleges?.meta?.total ?? 0}
+        placeCount={allPlaces?.meta?.total ?? 0}
+        collegeName={collegeName}
+        places={newest}
+      />
+      <FeatureStrip />
+      <WhyCompanionSection collegeName={collegeName} places={newest} />
+      <ExploreNearbySection counts={counts} />
+      <AboutSection collegeCount={colleges?.meta?.total ?? 0} />
+      <CommunitySection />
+      <BusinessSection placeCount={allPlaces?.meta?.total ?? 0} />
+      <ReviewsSection reviews={reviews} />
     </main>
   );
 }

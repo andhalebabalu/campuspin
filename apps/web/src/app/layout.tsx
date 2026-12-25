@@ -9,6 +9,7 @@ import { SpotlightEffects } from '@/components/motion/spotlight-effects';
 import { ToastProvider } from '@/components/ui/toast';
 import { BRAND } from '@/constants/brand';
 import { LaunchGate } from '@/features/site-access/components/launch-gate';
+import { StudentWorkspace } from '@/features/student-dashboard/student-workspace';
 import { PRELAUNCH_SCRIPT } from '@/lib/site-access/launch';
 import { VisitTracker } from '@/lib/analytics/visit-tracker';
 import { SessionProvider } from '@/lib/auth/session-context';
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#052f63',
+  themeColor: '#0b4a28',
   width: 'device-width',
   initialScale: 1,
 };
@@ -54,7 +55,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <SiteChrome>
               <Navbar />
             </SiteChrome>
-            {children}
+            <StudentWorkspace>{children}</StudentWorkspace>
             <SiteChrome>
               <Footer />
             </SiteChrome>

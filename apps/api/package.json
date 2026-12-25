@@ -33,6 +33,8 @@
     "db:import:ahmednagar": "tsx prisma/import-region.ts ahmednagar",
     "db:import:pune": "tsx prisma/import-region.ts pune",
     "db:import:nashik": "tsx prisma/import-region.ts nashik",
+    "db:import:sambhajinagar": "tsx prisma/import-region.ts sambhajinagar",
+    "db:import:navi-mumbai": "tsx prisma/import-region.ts navi-mumbai",
     "db:purge-demo": "tsx scripts/purge-demo.ts",
     "auth:purge-tokens": "tsx scripts/purge-expired-tokens.ts",
     "db:studio": "prisma studio"

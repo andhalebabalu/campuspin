@@ -48,7 +48,7 @@ export function MarketingHero({
         <div className="absolute inset-0 bg-[radial-gradient(var(--color-primary-200)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_70%)] bg-[size:22px_22px] opacity-50" />
       </div>
 
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:pt-16 lg:pb-20">
+      <div className="mx-auto grid w-full max-w-site items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:pt-16 lg:pb-20">
         <div className="flex min-w-0 flex-col gap-6">
           <span className="inline-flex w-fit animate-fade-up items-center gap-1.5 rounded-full border border-primary-200 bg-surface/90 px-3 py-1 text-xs font-semibold text-primary-800 shadow-xs">
             <Icon name={eyebrowIcon} className="size-3.5 text-accent-600" />

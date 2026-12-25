@@ -50,7 +50,7 @@ export function LegalPage({
   return (
     <main className="flex-1 bg-canvas">
       <header className="border-b border-line bg-linear-to-b from-primary-50/70 to-surface">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-site flex-col gap-4 px-4 py-12 sm:px-6 lg:px-8">
           <nav aria-label="Legal" className="flex flex-wrap gap-2">
             {LEGAL_PAGES.map((page) => (
               <Link
@@ -70,7 +70,7 @@ export function LegalPage({
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[240px_1fr] lg:px-8">
+      <div className="mx-auto grid w-full max-w-site gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[240px_1fr] lg:px-8">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <nav aria-label="On this page" className="flex flex-col gap-1">
             <p className="mb-2 text-xs font-bold tracking-[0.12em] text-muted uppercase">

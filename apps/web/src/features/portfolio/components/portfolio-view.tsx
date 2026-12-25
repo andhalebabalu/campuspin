@@ -61,7 +61,7 @@ export function PortfolioView({ portfolio }: { portfolio: PublicPortfolio }) {
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-3 py-6 sm:px-6 sm:py-10 print:max-w-none print:p-0">
-        <article className="overflow-hidden rounded-[28px] bg-white shadow-[0_24px_60px_-28px_rgb(5_47_99/0.35)] ring-1 ring-line/80 print:rounded-none print:shadow-none print:ring-0">
+        <article className="overflow-hidden rounded-[28px] bg-white shadow-[0_24px_60px_-28px_rgb(11_74_40/0.35)] ring-1 ring-line/80 print:rounded-none print:shadow-none print:ring-0">
           {/* Cover band */}
           <div
             aria-hidden

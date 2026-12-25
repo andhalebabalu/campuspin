@@ -63,6 +63,7 @@ export function AppShell({
   groups,
   topBar,
   account,
+  bare = false,
   children,
 }: {
   /** Shown under the logo, e.g. "Business" or "Admin". */
@@ -72,6 +73,9 @@ export function AppShell({
   topBar: ReactNode;
   /** The signed-in person at the bottom of the sidebar (name, sign out). */
   account: (collapsed: boolean) => ReactNode;
+  /** The pages bring their own `<main>`, padding and width (the student pages, shared with the
+   * website); the shell only gives them the room next to the sidebar. */
+  bare?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -241,9 +245,13 @@ export function AppShell({
           </button>
           <div className="flex min-w-0 flex-1 items-center gap-3">{topBar}</div>
         </header>
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
-        </main>
+        {bare ? (
+          <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+        ) : (
+          <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <div className="mx-auto w-full max-w-site">{children}</div>
+          </main>
+        )}
       </div>
     </div>
   );

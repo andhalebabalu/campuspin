@@ -2,6 +2,7 @@
 
 import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { useStudentWorkspace } from '@/features/student-dashboard/student-workspace';
 
 /**
  * Workspaces with their own sidebar and top bar, and pages that stand alone (a student's shared
@@ -16,13 +17,14 @@ export function isWorkspacePath(pathname: string | null): boolean {
 }
 
 /**
- * Renders the site chrome (navbar or footer) everywhere except inside a workspace and on the
- * closed page (site access). The closed page answers any URL, so it is recognised by the route
+ * Renders the site chrome (navbar or footer) everywhere except inside a workspace (including a
+ * signed-in student's dashboard pages) and on the closed page (site access). The closed page answers any URL, so it is recognised by the route
  * actually rendered, not by the address in the browser.
  */
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const segment = useSelectedLayoutSegment();
-  if (segment === 'site-closed' || isWorkspacePath(pathname)) return null;
+  const studentWorkspace = useStudentWorkspace();
+  if (segment === 'site-closed' || isWorkspacePath(pathname) || studentWorkspace) return null;
   return <>{children}</>;
 }

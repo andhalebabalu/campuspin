@@ -12,7 +12,9 @@ import { Icon, type IconName } from '@/components/ui/icon';
 import { ROUTES } from '@/constants/routes';
 import { collegesService } from '@/services/colleges.service';
 import { DIRECTORY_PAGE_SIZE, type DirectoryQuery } from '../lib/directory-query';
+import { Icon3D } from '@/features/landing/components/icon-3d';
 import { STREAM_STYLE } from '../lib/college-streams';
+import { STREAM_TONE } from '../lib/stream-tone';
 import { CollegeCard } from './college-card';
 import { CollegeCardSkeleton } from './college-card-skeleton';
 
@@ -32,9 +34,10 @@ export interface CollegeDirectoryProps {
   facets: CollegeFacets | null;
 }
 
-const PANEL = 'rounded-xl border border-line bg-surface p-5 shadow-xs';
+const PANEL =
+  'rounded-2xl bg-surface p-5 shadow-[0_10px_30px_-20px_rgb(8_52_29/0.3)] ring-1 ring-border';
 const SELECT =
-  'h-11 w-full rounded-md border border-control bg-surface px-3.5 text-sm text-ink focus-visible:outline-2';
+  'h-12 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink focus-visible:outline-2';
 
 const toggle = <T,>(list: readonly T[], value: T): T[] =>
   list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
@@ -172,7 +175,7 @@ export function CollegeDirectory({
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
       {/* ── Results ────────────────────────────────────────────────────────────────────── */}
       <div id="college-results" className="flex min-w-0 scroll-mt-6 flex-col gap-5">
         <div className={`${PANEL} flex flex-col gap-4`}>
@@ -181,14 +184,14 @@ export function CollegeDirectory({
               <span className="sr-only">Search colleges</span>
               <Icon
                 name="search"
-                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted"
+                className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-brand"
               />
               <input
                 type="search"
                 value={qInput}
                 onChange={(event) => setQInput(event.target.value)}
                 placeholder="Search by name, short name (PICT) or area…"
-                className="h-11 w-full rounded-md border border-control bg-surface pl-10 pr-3.5 text-sm text-ink placeholder:text-muted"
+                className="h-12 w-full rounded-xl border border-line bg-surface pr-3.5 pl-11 text-sm text-ink placeholder:text-muted"
               />
             </label>
             <label className="block">
@@ -228,13 +231,23 @@ export function CollegeDirectory({
                 type="button"
                 aria-pressed={query.stream.length === 0}
                 onClick={() => apply({ stream: [] })}
-                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`inline-flex h-11 items-center gap-2 rounded-full border py-1 pr-3.5 pl-1.5 text-sm font-semibold transition hover:-translate-y-0.5 ${
                   query.stream.length === 0
-                    ? 'border-accent-600 bg-accent-600 text-white'
-                    : 'border-line bg-surface text-body hover:border-control'
+                    ? 'border-ink-900 bg-ink-900 text-white'
+                    : 'border-line bg-surface text-ink hover:border-primary-200'
                 }`}
               >
-                All ({facets?.total ?? meta.total})
+                <span
+                  className={`grid size-8 place-items-center rounded-full ${
+                    query.stream.length === 0 ? 'bg-white/15' : 'bg-primary-50 text-primary-700'
+                  }`}
+                >
+                  <Icon name="grid" className="size-4" />
+                </span>
+                All
+                <span className="text-xs font-medium opacity-70">
+                  {(facets?.total ?? meta.total).toLocaleString('en-IN')}
+                </span>
               </button>
               {streamCounts.map((stream) => {
                 const active = query.stream.length === 1 && query.stream[0] === stream.key;
@@ -244,14 +257,19 @@ export function CollegeDirectory({
                     type="button"
                     aria-pressed={active}
                     onClick={() => apply({ stream: active ? [] : [stream.key] })}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                    className={`inline-flex h-11 items-center gap-2 rounded-full border py-1 pr-3.5 pl-1.5 text-sm font-semibold transition hover:-translate-y-0.5 ${
                       active
-                        ? 'border-accent-600 bg-accent-600 text-white'
-                        : 'border-line bg-surface text-body hover:border-control'
+                        ? 'border-brand bg-primary-50 text-primary-800 ring-2 ring-primary-200'
+                        : 'border-line bg-surface text-ink hover:border-primary-200'
                     }`}
                   >
-                    <Icon name={STREAM_STYLE[stream.key].icon} className="size-3.5" />
-                    {stream.label} ({stream.count})
+                    <Icon3D
+                      name={STREAM_STYLE[stream.key].icon}
+                      tone={STREAM_TONE[stream.key]}
+                      className="!size-8 !rounded-full [&_svg]:!size-4"
+                    />
+                    {stream.label}
+                    <span className="text-xs font-medium text-muted">{stream.count}</span>
                   </button>
                 );
               })}
@@ -316,7 +334,7 @@ export function CollegeDirectory({
                         onClick={() => apply({ page: item })}
                         className={`flex size-9 items-center justify-center rounded-full text-sm font-medium ${
                           item === meta.page
-                            ? 'bg-accent-600 text-white'
+                            ? 'bg-brand text-white'
                             : 'border border-line bg-surface text-body hover:border-control'
                         }`}
                       >
@@ -435,7 +453,7 @@ export function CollegeDirectory({
                 onClick={() =>
                   apply({ city: draft.city, stream: draft.stream, management: draft.management })
                 }
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-accent-600 text-sm font-semibold text-white transition-colors hover:bg-accent-650 disabled:opacity-50"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
               >
                 <Icon name="check" className="size-4" />
                 Apply filters
@@ -444,18 +462,16 @@ export function CollegeDirectory({
           </section>
         )}
 
-        <section className="rounded-xl border border-line bg-gradient-to-br from-accent-50 to-surface p-5 shadow-xs">
-          <span className="mb-3 flex size-12 items-center justify-center rounded-full bg-surface text-primary-700 shadow-xs">
-            <Icon name="graduation" className="size-6" />
-          </span>
+        <section className="rounded-2xl bg-gradient-to-br from-primary-50 to-surface p-5 shadow-[0_10px_30px_-20px_rgb(8_52_29/0.3)] ring-1 ring-primary-100">
+          <Icon3D name="graduation" tone="green" className="mb-3" />
           <h2 className="text-lg font-bold text-ink">Not sure which college is right for you?</h2>
           <p className="mt-1 text-sm text-body">
             Filter by course and taluka, then open a college to see the hostels, messes and buses
             around it.
           </p>
           <Link
-            href={`${ROUTES.home}#how-it-works`}
-            className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-md border border-action text-sm font-semibold text-action hover:bg-primary-50"
+            href={ROUTES.forStudents}
+            className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-brand text-sm font-semibold text-brand hover:bg-primary-50"
           >
             How it works <Icon name="arrowRight" className="size-4" />
           </Link>
@@ -497,14 +513,14 @@ export function CollegeDirectory({
           </ul>
         </section>
 
-        <section className="overflow-hidden rounded-xl bg-gradient-to-br from-primary-800 to-accent-700 p-5 text-white shadow-md">
-          <h2 className="text-lg font-bold">Explore nearby amenities</h2>
+        <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-primary-800 to-primary-900 p-5 text-white shadow-md">
+          <h2 className="text-lg font-bold !text-white">Explore nearby amenities</h2>
           <p className="mt-1 text-sm text-white/80">
             Find messes, PGs, hostels, libraries and more near your college.
           </p>
           <Link
             href={ROUTES.search}
-            className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-white/60 px-4 text-sm font-semibold hover:bg-white/10"
+            className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-[#3ddc84] px-4 text-sm font-bold text-primary-900 hover:bg-[#5fe69b]"
           >
             Explore now <Icon name="arrowRight" className="size-4" />
           </Link>
