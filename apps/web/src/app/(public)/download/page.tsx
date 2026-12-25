@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import QRCode from 'qrcode';
 import { BRAND } from '@/constants/brand';
 import { ANDROID_APP } from '@/constants/app-download';
+import { downloadQrSvg } from '@/lib/download-qr';
 import { ROUTES } from '@/constants/routes';
 import { Icon } from '@/components/ui/icon';
 import { ChatPhone, HeroPhone, MarketPhone } from '@/features/landing/components/device-mockups';
@@ -13,7 +13,6 @@ import {
 } from '@/features/landing/components/primitives';
 import { Faq, Heading, StepRow } from '@/features/marketing/components/blocks';
 import { PhoneFan } from '@/features/marketing/components/visuals';
-import { env } from '@/lib/env';
 
 export const metadata: Metadata = {
   title: 'Download the Android app',
@@ -70,18 +69,8 @@ const FAQ = [
   },
 ];
 
-/** A QR code to this page, so someone on a computer can open it on their phone. */
-async function pageQrSvg(): Promise<string> {
-  return QRCode.toString(`${env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, '')}${ROUTES.download}`, {
-    type: 'svg',
-    margin: 0,
-    errorCorrectionLevel: 'M',
-    color: { dark: '#0b4a28', light: '#ffffff' },
-  });
-}
-
 export default async function DownloadPage() {
-  const qr = await pageQrSvg();
+  const qr = await downloadQrSvg();
   const ready = ANDROID_APP.url.length > 0;
   const facts = [
     `Version ${ANDROID_APP.version}`,

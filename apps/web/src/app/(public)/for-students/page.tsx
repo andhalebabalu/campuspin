@@ -12,6 +12,9 @@ import {
   PrintPhone,
   TrackPhone,
 } from '@/features/landing/components/device-mockups';
+import { AppCommunityPhone } from '@/features/landing/components/app-community-phone';
+import { AppMarketPhone } from '@/features/landing/components/app-market-phone';
+import { AppPortfolioPhone } from '@/features/landing/components/app-portfolio-phone';
 import { Container } from '@/features/landing/components/primitives';
 import {
   ClosingCta,
@@ -23,6 +26,7 @@ import {
 import { MarketingHero } from '@/features/marketing/components/marketing-hero';
 import { SnapScroll } from '@/features/marketing/components/snap-scroll';
 import {
+  IllustrationWithDevice,
   PhotoWithDevice,
   StackSlide,
   stackHeroClass,
@@ -37,7 +41,12 @@ export const metadata: Metadata = {
   description: `How ${BRAND.name} makes college life easier: places near your college, food, prints, your college community and a student marketplace.`,
 };
 
-type Feature = StackFeature & { photo: { src: string; alt: string }; phone: ReactNode };
+type Feature = StackFeature & {
+  photo: { src: string; alt: string };
+  /** A transparent illustration shown whole in place of the photo. */
+  art?: { src: string; alt: string; width: number; height: number };
+  phone: ReactNode;
+};
 
 const phoneSize = 'h-[21.5rem] w-[11.5rem]';
 
@@ -126,7 +135,13 @@ const FEATURES: Feature[] = [
       src: '/images/life/students-campus.jpg',
       alt: 'Three students studying together on the lawn in front of a college building',
     },
-    phone: <ChatPhone className={phoneSize} />,
+    art: {
+      src: '/images/hero/community-section.webp',
+      alt: 'Four students with books talking together, with chat, notes, events, jobs and lost & found icons above them',
+      width: 923,
+      height: 741,
+    },
+    phone: <AppCommunityPhone className={phoneSize} />,
     cta: { href: ROUTES.community, label: 'Open the community' },
   },
   {
@@ -145,7 +160,13 @@ const FEATURES: Feature[] = [
       src: '/images/life/students-bench.jpg',
       alt: 'Students sitting together on a bench on campus',
     },
-    phone: <MarketPhone className={phoneSize} />,
+    art: {
+      src: '/images/hero/market-section.webp',
+      alt: 'A student handing a stack of books to another student, with a cycle, a study lamp and a bag beside them',
+      width: 883,
+      height: 950,
+    },
+    phone: <AppMarketPhone className={phoneSize} />,
     cta: { href: ROUTES.marketplace, label: 'Browse the marketplace' },
   },
   {
@@ -177,7 +198,13 @@ const FEATURES: Feature[] = [
       'Update it any time from your account',
     ],
     photo: { src: '/images/life/student-reading.jpg', alt: 'A student reading at a desk' },
-    phone: <HeroPhone className={phoneSize} />,
+    art: {
+      src: '/images/hero/portfolio-section.webp',
+      alt: 'A laptop showing a student portfolio page, with a folder of papers, a pen, a graduation cap on a book and a link symbol',
+      width: 957,
+      height: 524,
+    },
+    phone: <AppPortfolioPhone className={phoneSize} />,
     cta: { href: ROUTES.mePortfolio, label: 'Build your portfolio' },
   },
 ];
@@ -271,12 +298,21 @@ export default function ForStudentsPage() {
           index={index}
           id={`snap-${index + 1}`}
           visual={
-            <PhotoWithDevice
-              feature={feature}
-              photo={feature.photo}
-              device={feature.phone}
-              flip={index % 2 === 1}
-            />
+            feature.art ? (
+              <IllustrationWithDevice
+                feature={feature}
+                art={feature.art}
+                device={feature.phone}
+                flip={index % 2 === 1}
+              />
+            ) : (
+              <PhotoWithDevice
+                feature={feature}
+                photo={feature.photo}
+                device={feature.phone}
+                flip={index % 2 === 1}
+              />
+            )
           }
         />
       ))}

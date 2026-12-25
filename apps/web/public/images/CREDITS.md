@@ -53,3 +53,6 @@ Resized and compressed for the web (1600px wide or less). Files ending in `-800.
 | hero/about-hero-students.webp | Five-students-with-phone picture supplied by the site owner for the About page hero (Dec 2026) |
 | hero/business-hero.webp | Shop-owner-and-student picture supplied by the site owner for the For businesses page hero (Dec 2026) |
 | hero/business-home.webp | Shop-owner-at-counter picture supplied by the site owner for the home page business section (Dec 2026) |
+| hero/community-section.webp | Four-students-with-icons picture supplied by the site owner for the For students page Community section (Dec 2026) |
+| hero/market-section.webp | Student-handing-books picture supplied by the site owner for the For students page Buy & sell section (Dec 2026) |
+| hero/portfolio-section.webp | Laptop-with-portfolio desk picture supplied by the site owner for the For students page Portfolio section (Dec 2026) |

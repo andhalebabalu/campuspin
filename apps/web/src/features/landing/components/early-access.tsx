@@ -3,15 +3,17 @@ import { Icon } from '@/components/ui/icon';
 import { COVERAGE } from '@/constants/brand';
 import { ROUTES } from '@/constants/routes';
 import { Container, Eyebrow } from '@/features/landing/components/primitives';
+import { LaunchCountdown } from '@/features/site-access/components/launch-countdown';
 import { WaitlistForm } from '@/features/site-access/components/waitlist-form';
 
 /**
- * The closing band of the home page. Before launch: early access for the first students, a real
- * signup (the launch waitlist, see Admin → Site access). After launch: create an account.
+ * The launch band of the home page, just under the hero. Before launch: the time left to launch and
+ * early access, a real signup (the launch waitlist, see Admin → Site access). After launch: create
+ * an account.
  */
 export function EarlyAccessSection() {
   return (
-    <section aria-labelledby="early-title" className="pb-16 lg:pb-20">
+    <section aria-labelledby="early-title" className="py-12 lg:py-16">
       <Container>
         <div className="relative isolate overflow-hidden rounded-[28px] bg-ink px-6 py-10 text-white shadow-[0_30px_70px_-35px_rgb(8_52_29/0.8)] sm:px-10 lg:py-12">
           {/* Stock photo (CREDITS.md) under a navy wash: the text always reads on solid colour. */}
@@ -31,7 +33,7 @@ export function EarlyAccessSection() {
           />
           <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12">
             <div data-reveal className="prelaunch-only flex flex-col gap-4">
-              <Eyebrow dark>Early access</Eyebrow>
+              <Eyebrow dark>Launching 1 January 2027</Eyebrow>
               <h2
                 id="early-title"
                 className="text-3xl leading-[1.15] font-extrabold tracking-tight !text-white sm:text-4xl lg:text-[2.75rem]"
@@ -42,6 +44,12 @@ export function EarlyAccessSection() {
                 Opening 1 January 2027 across {COVERAGE}. Leave your email or mobile number and
                 we’ll tell you the moment it opens. One message, no spam.
               </p>
+              <div className="mt-2 flex flex-col gap-2.5">
+                <span className="text-xs font-bold tracking-[0.16em] text-[#7bd389] uppercase">
+                  Opens in
+                </span>
+                <LaunchCountdown />
+              </div>
             </div>
             <div data-reveal className="prelaunch-only w-full max-w-lg lg:justify-self-end">
               <WaitlistForm source="home" showRole dark submitLabel="Join waitlist" />

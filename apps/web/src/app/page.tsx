@@ -14,6 +14,9 @@ import {
   NEARBY_KINDS,
   ReviewsSection,
 } from '@/features/landing/components/home-extra';
+import { AppDownloadSection } from '@/features/landing/components/app-download-section';
+import { EarlyAccessSection } from '@/features/landing/components/early-access';
+import { downloadQrSvg } from '@/lib/download-qr';
 import { collegesService } from '@/services/colleges.service';
 import { placesService } from '@/services/places.service';
 import { reviewsService } from '@/services/reviews.service';
@@ -86,6 +89,7 @@ export default async function HomePage() {
       .catch(() => []),
   ]);
   const collegeName = colleges?.data[0]?.name ?? null;
+  const qr = await downloadQrSvg();
 
   return (
     <main className="flex-1">
@@ -96,10 +100,12 @@ export default async function HomePage() {
         places={newest}
       />
       <FeatureStrip />
+      <EarlyAccessSection />
       <WhyCompanionSection collegeName={collegeName} places={newest} />
       <ExploreNearbySection counts={counts} />
       <AboutSection collegeCount={colleges?.meta?.total ?? 0} />
       <CommunitySection />
+      <AppDownloadSection collegeName={collegeName} places={newest} qrSvg={qr} />
       <BusinessSection placeCount={allPlaces?.meta?.total ?? 0} />
       <ReviewsSection reviews={reviews} />
     </main>

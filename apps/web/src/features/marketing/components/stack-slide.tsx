@@ -175,6 +175,58 @@ export function PhotoWithDevice({
   );
 }
 
+/**
+ * A transparent illustration on a light panel, shown whole (never cropped like a photo), with the
+ * device floating over one corner. The illustration keeps clear of the device's side.
+ */
+export function IllustrationWithDevice({
+  feature,
+  art,
+  device,
+  flip,
+}: {
+  feature: Pick<StackFeature, 'icon' | 'tone' | 'label'>;
+  art: { src: string; alt: string; width: number; height: number };
+  device: ReactNode;
+  flip: boolean;
+}) {
+  return (
+    <>
+      <div
+        data-snap-in
+        className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-gradient-to-b from-primary-50 to-surface shadow-[0_40px_80px_-40px_rgb(8_52_29/0.35)] ring-1 ring-black/5 sm:aspect-[5/4] lg:aspect-auto lg:h-[min(66vh,34rem)]"
+      >
+        <div
+          className={`absolute inset-x-0 top-12 bottom-0 flex justify-center px-4 sm:px-6 ${
+            // A wide scene (a desk) sits in the middle; people stand on the bottom edge.
+            art.width / art.height > 1.4 ? 'items-center pb-12' : 'items-end'
+          } ${flip ? 'sm:pl-[17%]' : 'sm:pr-[17%]'}`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- local illustration. */}
+          <img
+            data-snap-photo
+            src={art.src}
+            alt={art.alt}
+            width={art.width}
+            height={art.height}
+            loading="lazy"
+            decoding="async"
+            className="max-h-full w-auto max-w-full object-contain"
+          />
+        </div>
+        <PhotoTag feature={feature} />
+      </div>
+      <div
+        data-snap-in
+        style={snapDelay(180)}
+        className={`absolute -bottom-8 hidden sm:block ${flip ? '-left-6 lg:-left-10' : '-right-6 lg:-right-10'}`}
+      >
+        <div className="phone-float">{device}</div>
+      </div>
+    </>
+  );
+}
+
 export function PhotoTag({ feature }: { feature: Pick<StackFeature, 'icon' | 'tone' | 'label'> }) {
   return (
     <span className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/90 py-1 pr-3.5 pl-1 text-xs font-bold text-ink shadow-sm backdrop-blur">
